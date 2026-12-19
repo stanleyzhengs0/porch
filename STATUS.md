@@ -1,7 +1,7 @@
 # Status
 
-The board is the status: [`tracker/board.json`](tracker/board.json), opened with `npm run board`. Each step's history is in
-[`docs/run-log.md`](docs/run-log.md). This file keeps only the decisions still waiting on the owner.
+The board is the status: [the Porch project on GitHub](https://github.com/users/stanleyzhengs0/projects/3); each story's history
+is on its issue and pull request. This file keeps only what's waiting on the owner.
 
 ## Waiting on the owner
 

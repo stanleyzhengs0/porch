@@ -41,7 +41,7 @@ production. Paused from the old backlog: P-3 to P-8 are R3 to R5, rebuilt for ma
 
 ## 4. How the work runs
 
-**Tracker: GitHub Issues and a GitHub Projects board** (replaces `tracker/`).
+**Tracker: GitHub Issues and [the Porch project](https://github.com/users/stanleyzhengs0/projects/3)** (replaced the local board on 2026-12-19).
 - Epics are parent issues (one per release); stories are issues under them; subtasks are sub-issues.
 - Fields: Status (To do, In progress, In QA, In review, Done, Blocked), Release (R1…), Size (S/M/L).
 - Labels: `story`, `epic`, `bug`, `blocked-on-owner`.

@@ -8,8 +8,7 @@
     "start": "next start",
     "test": "node --test src/**/*.test.ts",
     "e2e": "playwright test",
-    "check": "node tracker/board.mjs && npm test && npx tsc --noEmit && npm run build && npm run e2e",
-    "board": "node tracker/board.mjs --open",
+    "check": "npm test && npx tsc --noEmit && npm run build && npm run e2e",
     "lighthouse": "node tools/lighthouse.mjs",
     "gates": "npm run check && npm run lighthouse"
   },
