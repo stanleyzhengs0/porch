@@ -46,8 +46,13 @@ test.describe(() => {
     await page.getByRole("link", { name: /YouTube/ }).click();
     await (await tab).close();
     await expect.poll(() => clicksOf(page, "YouTube")).toBe(before + 1);
-    const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
-    await expect(row.locator(".num b")).toHaveText("2 views");
+    // Each beacon lands on its own; reload until both views are in, rather than reading the page drawn while the click was awaited.
+    const views = async () => {
+      await page.goto("/stats");
+      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
+      return (await row.count()) ? row.locator(".num b").textContent() : null;
+    };
+    await expect.poll(views).toBe("2 views");
   });
 
   test("bots aren't counted, people are", async ({ request }, info) => {
@@ -97,3 +102,17 @@ async function clicksOf(page: import("@playwright/test").Page, label: string) {
   const row = page.getByRole("region", { name: "Links" }).getByRole("listitem").filter({ hasText: label });
   return parseInt((await row.locator(".num b").textContent())!);
 }
+
+test.describe("before the page's JavaScript loads", () => {
+  test.use({ httpCredentials: { username: "owner", password: "e2e" }, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
+
+  test("a visitor who leaves at once is still counted", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");
+    const from = `https://quick-${Date.now()}.test/`;
+    await page.route(/\/_next\/static\/.*\.js$/, () => {}); // React never arrives: the page is only its HTML
+    await page.goto("/", { referer: from, waitUntil: "commit" });
+    await page.waitForResponse((r) => r.url().endsWith("/api/hit"));
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await expect.poll(async () => (await (await page.request.get("/stats")).text()).includes(new URL(from).hostname)).toBe(true);
+  });
+});

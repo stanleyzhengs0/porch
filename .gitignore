@@ -9,4 +9,3 @@ playwright-report/
 next-env.d.ts
 data/
 .env.local
-tracker/board.html

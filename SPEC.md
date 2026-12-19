@@ -2,7 +2,7 @@
 
 Porch is Stanley's own link-in-bio page: the one link in every social bio, opening a page with his other
 places. Modelled on Linktree's free page and its paid features, for one owner only. This file is the
-product requirement the AI team builds against; each backlog item below becomes GitHub Issues.
+product requirement the AI team builds against: the decisions, the shipped stories, and each release's acceptance criteria.
 
 ## Decisions
 
@@ -14,7 +14,7 @@ product requirement the AI team builds against; each backlog item below becomes 
 | Runs | Locally first. Vercel URL, custom domain and database are stubbed until their items. |
 | Later storage | Neon Postgres via the Vercel Marketplace; owner login with GitHub, his account only. Not installed until an item needs it. |
 | Not planned | Commerce, tips, payments, affiliate shop, multiple admins, billing. |
-| Local build (2026-12-19) | Every item is built and finished locally with stand-ins: the /stats password guards the editor too (P-3), SQLite is the database, P-7's confirmation email is written to `data/outbox/` instead of sent, P-9 ends deploy-ready (config and a step-by-step guide) but nothing goes live. |
+| Releases (2026-12-19) | [`docs/plan.md`](docs/plan.md) holds the releases and the architecture; it replaces the local-only build. R1 goes live with real services: Neon, Auth.js with GitHub (one owner), Vercel, the product domain. |
 | Where the spec is silent | Do what Linktree does, and say so in the commit. Don't ask the owner. |
 | Design | New screens stay in the portfolio's family (the mock's tokens, pills and circles); the QA agent grades them; the owner reviews the finished app once, at the end. |
 | SEO gate | Lighthouse SEO ≥ 95 applies to public pages only; private ones (/stats, the editor) are noindex on purpose. |

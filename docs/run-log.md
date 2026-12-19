@@ -23,3 +23,4 @@ One line per step, newest last: `date time · item · step · outcome`.
 2026-12-19 01:55 · loop · setup · requirements agent, evals first, self-check, QA, review, acceptance briefs (docs/agents.md); npm run gates incl. Lighthouse; permissions allowlist; local-build decisions in SPEC.md; gates green
 2026-12-19 02:20 · plan · write · docs/plan.md: releases R1–R6, SaaS-shaped R1, GitHub Projects, CI, the loop, the owner's setup list
 2026-12-19 10:45 · setup · CI · first run on GitHub green: 21 unit, 87 e2e, Lighthouse 96-100; master protected (gates required)
+2026-12-19 11:20 · setup · tracker · moved to GitHub: project 3, issues #1–#15; from here the history is on the issues

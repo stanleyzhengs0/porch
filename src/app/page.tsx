@@ -3,13 +3,14 @@ import { porch } from "@/config/porch";
 import { marks } from "@/components/marks";
 import { PorchLight } from "@/components/porch-light";
 import { Share } from "@/components/share";
-import { Beacon } from "@/components/beacon";
+import { beaconScript } from "@/lib/beacon-script";
 
 export default function Page() {
   return (
     <>
       <Share title={porch.name} />
-      <Beacon />
+      {/* Runs only on a full page load: React never runs a script it renders on the client, so never link to "/" with <Link>. */}
+      <script dangerouslySetInnerHTML={{ __html: beaconScript }} />
       <main>
         <div className="pin">
           <figure className="polaroid">

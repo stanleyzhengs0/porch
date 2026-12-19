@@ -1,0 +1,14 @@
+// The page's beacon, inlined into its HTML so it runs as the page arrives: waiting for React to load lost the views and
+// clicks of anyone who tapped a link within the first second, which on an in-app browser over cellular is most visitors.
+// touch: iPadOS Safari says "Macintosh"; a Mac with a touch screen is an iPad.
+export const beaconScript = `(() => {
+  const send = (b) => navigator.sendBeacon("/api/hit", new Blob([JSON.stringify({ ...b, ref: document.referrer, touch: navigator.maxTouchPoints > 1 })], { type: "application/json" }));
+  send({ kind: "view" });
+  const click = (e) => {
+    if (e.type === "auxclick" && e.button !== 1) return; // a right-click is "copy link", not a visit
+    const a = e.target.closest && e.target.closest("a[data-link]");
+    if (a) send({ kind: "click", link: a.dataset.link });
+  };
+  document.addEventListener("click", click, true);
+  document.addEventListener("auxclick", click, true);
+})()`;
