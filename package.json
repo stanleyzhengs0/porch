@@ -10,10 +10,14 @@
     "e2e": "playwright test",
     "check": "npm test && npx tsc --noEmit && npm run build && npm run e2e",
     "lighthouse": "node tools/lighthouse.mjs",
-    "gates": "npm run check && npm run lighthouse"
+    "gates": "npm run check && npm run lighthouse",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node src/db/seed.ts"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "next": "16.1.1",
+    "postgres": "^4.3.0",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
@@ -23,6 +27,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^5"
   }
 }

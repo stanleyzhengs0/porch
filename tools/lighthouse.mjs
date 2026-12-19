@@ -3,6 +3,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { withDatabase } from "../src/db/fresh.ts";
 
 const pages = [
   { path: "/", public: true },
@@ -11,7 +12,10 @@ const pages = [
 ];
 const dir = mkdtempSync(join(tmpdir(), "porch-lh-"));
 const port = 3109;
-const server = spawn("npx", ["next", "start", "-p", String(port)], { env: { ...process.env, PORCH_DB: join(dir, "lh.db"), PORCH_STATS_PASSWORD: "lh" }, stdio: "ignore", detached: true });
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (CLAUDE.md, Commands)");
+const env = { ...process.env, DATABASE_URL: withDatabase(process.env.DATABASE_URL, "porch_lh"), PORCH_STATS_PASSWORD: "lh" };
+execFileSync("node", ["src/db/fresh.ts"], { env, stdio: "inherit" }); // a fresh database, migrated and seeded
+const server = spawn("npx", ["next", "start", "-p", String(port)], { env, stdio: "ignore", detached: true });
 const stop = () => { try { process.kill(-server.pid); } catch {} };
 process.on("exit", stop);
 
