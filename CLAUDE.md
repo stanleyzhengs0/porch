@@ -27,20 +27,22 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 
 ## The loop (how the team works)
 
-One item at a time, the next `todo` row in [`STATUS.md`](STATUS.md):
+One story at a time, the next `To do` card on the board ([`tracker/board.json`](tracker/board.json); epic = phase, story = P-n, subtask = P-n.m):
 
-1. **Plan**: read the item in `SPEC.md`; write its tickets as rows under it in `STATUS.md` (small, each one testable).
+1. **Plan**: read the story in `SPEC.md`; add its subtasks to its card (small, each one testable); move it to `In progress`.
 2. **Build**: on a branch `P-n-<slug>`, ponytail's rules (smallest complete change), test first where there is logic.
 3. **Check**: `npm run check`, then Lighthouse ≥ 95.
-4. **QA**: a fresh agent, given only `SPEC.md`, the mock and `e2e/shots/`, grades the screenshots with [`docs/qa.md`](docs/qa.md). Any fail goes back to step 2.
-5. **Review**: ponytail-review and code-review on the branch; fix what they find.
-6. **Land**: merge to `master` locally, mark the row `done` in `STATUS.md` in the same commit. Production deploys wait for the owner.
+4. **QA** (card to `In QA`): a fresh agent, given only `SPEC.md`, the mock and `e2e/shots/`, grades the screenshots with [`docs/qa.md`](docs/qa.md). Any fail goes back to step 2.
+5. **Review** (card to `In review`): ponytail-review and code-review on the branch; fix what they find.
+6. **Land**: merge to `master` locally, the card to `Done` in the same commit. Production deploys wait for the owner.
+
+Move the card at every step and run `node tracker/board.mjs` (the owner's view: `npm run board`). A story waiting on the owner gets `"blocked": "<what they must do>"`.
 
 **Show progress.** Every agent, the QA agent and reviewers included, appends one line to [`docs/run-log.md`](docs/run-log.md)
 as it starts and ends each step: `2026-12-19 02:14 · P-2 · QA · FAIL: dark shot, stats chart unreadable`. The owner reads
 this to follow a run; never batch it up to the end. Name each spawned agent for its job (`QA: P-2`, `build: P-2 ticket 3`).
 
-Stop and tell the owner (push notification, and a line in `STATUS.md`) when: the backlog is done; five items have landed this run;
+Stop and tell the owner (push notification, and `blocked` on the card) when: the backlog is done; five items have landed this run;
 an item fails QA or the gates twice; or it needs a decision only the owner can make (a real handle, a domain, money, an account).
 
 ## Rules

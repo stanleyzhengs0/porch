@@ -1,0 +1,25 @@
+{
+  "statuses": ["To do", "In progress", "In review", "In QA", "Done"],
+  "epics": [
+    { "id": "E-1", "title": "The page", "goal": "A Linktree-style page in the portfolio's style, light and dark, with a share card" },
+    { "id": "E-2", "title": "Know your audience", "goal": "Private views, clicks, click rate, sources and devices, with no trackers" },
+    { "id": "E-3", "title": "Edit without code", "goal": "Log in from the phone; reorder, hide, schedule links; change the theme; live at once" },
+    { "id": "E-4", "title": "Grow", "goal": "Latest YouTube video on the page, email signups, a QR code for print" },
+    { "id": "E-5", "title": "Go live", "goal": "On the owner's domain over HTTPS, stubs replaced, every release approved by the owner" }
+  ],
+  "stories": [
+    { "id": "P-1", "epic": "E-1", "title": "The page", "status": "Done", "subtasks": [] },
+    { "id": "P-2", "epic": "E-2", "title": "Analytics", "status": "Done", "subtasks": [
+      { "id": "P-2.1", "title": "Count a view and each link click", "done": true },
+      { "id": "P-2.2", "title": "Rules: device, referrer, the summary", "done": true },
+      { "id": "P-2.3", "title": "/stats behind a password", "done": true }
+    ] },
+    { "id": "P-3", "epic": "E-3", "title": "Editor", "status": "To do", "blocked": "a GitHub OAuth app, or the /stats password for now", "subtasks": [] },
+    { "id": "P-4", "epic": "E-3", "title": "Themes", "status": "To do", "subtasks": [] },
+    { "id": "P-5", "epic": "E-3", "title": "Scheduled and toggled links", "status": "To do", "subtasks": [] },
+    { "id": "P-6", "epic": "E-4", "title": "QR code", "status": "To do", "subtasks": [] },
+    { "id": "P-7", "epic": "E-4", "title": "Email signup", "status": "To do", "subtasks": [] },
+    { "id": "P-8", "epic": "E-4", "title": "Embeds", "status": "To do", "subtasks": [] },
+    { "id": "P-9", "epic": "E-5", "title": "Custom domain and deploy", "status": "To do", "blocked": "a domain, and Vercel and Neon accounts", "subtasks": [] }
+  ]
+}
