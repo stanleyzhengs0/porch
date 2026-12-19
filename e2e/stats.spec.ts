@@ -16,8 +16,11 @@ test("no cookies and no third parties, from the page or the beacon", async ({ pa
   const cookies: string[] = [];
   page.on("request", (r) => hosts.add(new URL(r.url()).host));
   page.on("response", async (r) => { const c = await r.headerValue("set-cookie"); if (c) cookies.push(`${r.url()}: ${c}`); });
+  const sent = (n: number) => page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204 && n-- <= 1);
+  const both = sent(2);
   await page.goto("/");
   await page.getByRole("link", { name: /YouTube/ }).dispatchEvent("click"); // the click's beacon, without leaving
+  await both; // the view and the click were both sent, so the checks below see the beacon's traffic
   await page.waitForLoadState("networkidle");
   expect([...hosts]).toEqual(["localhost:3100"]);
   expect(cookies).toEqual([]);
@@ -73,6 +76,8 @@ test.describe(() => {
   });
 
   test("screenshots of stats for QA, 7 and 30 days, a long referrer kept inside its row", async ({ page }, info) => {
+    const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+    await page.request.post("/api/hit", { data: { kind: "view", ref: "https://t.co/x" }, headers: { "user-agent": iphone } });
     await page.goto("/", { referer: "https://l.instagram.com/" });
     await page.goto("/", { referer: "https://a-very-long-referring-site-name-for-the-overflow-check.example.org/post" });
     for (const days of [7, 30]) {

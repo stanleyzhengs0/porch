@@ -17,3 +17,5 @@ One line per step, newest last: `date time · item · step · outcome`.
 2026-12-19 00:48 · P-2 · check · 21 unit tests, types, build, 75 Playwright checks pass; gate holds on /stats, /stats/, /stats.rsc, /stats/x, RSC header
 2026-12-19 00:49 · P-2 · QA · round 2 started (fresh agent "QA: P-2 round 2"); review · re-check started ("review: P-2")
 2026-12-19 00:58 · P-2 · review · re-check PASS: 9 fixed, 1 partly (chunked body, now a shortcut); new: google.* look-alikes → fixed test-first
+2026-12-19 01:05 · P-2 · QA · round 2 PASS 6/6 (P-1 re-check 6/6); 10 polish items, incl. the missing axe gate → fixing before merge
+2026-12-19 01:15 · P-2 · land · merged to master; 21 unit + 87 e2e (axe on both pages) pass. Loop stopped: P-3 needs the owner's GitHub OAuth app

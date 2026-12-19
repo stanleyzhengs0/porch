@@ -88,16 +88,17 @@ main.stats { width: min(100%, 640px); display: block; justify-items: stretch; pa
 .stats nav a[aria-current] { background: var(--ink); color: var(--paper); }
 .stats section { margin-top: 48px; }
 .totals { margin: 36px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.totals div { display: flex; flex-direction: column; }
+.totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .totals dd { margin: 0; font-size: 44px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .totals dt { color: var(--soft); font-size: 15px; }
 .daily { list-style: none; margin: 0; padding: 0; height: 140px; display: flex; align-items: flex-end; gap: 4px; }
-.daily li { flex: 1; height: 100%; display: flex; align-items: flex-end; }
-.daily i { width: 100%; min-height: 4px; border-radius: 999px; background: var(--dot); }
+.daily li { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.daily i { width: 100%; max-width: 20px; min-height: 4px; border-radius: 999px; background: var(--dot); }
+.daily i.zero { background: var(--track); }
 .ticks { display: flex; justify-content: space-between; margin-top: 8px; color: var(--soft); font-size: 14px; }
 .rows, .tally { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rows li, .tally li { display: grid; align-items: center; gap: 14px; border-radius: 999px; background: var(--raised); }
-.rows li { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 12px 22px 12px 12px; }
+.rows li { grid-template-columns: 44px minmax(0, 1fr) 8.5em; padding: 12px 22px 12px 12px; }
 .tally li { grid-template-columns: minmax(0, 1fr) auto; min-height: 56px; padding: 8px 22px; }
 .src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .what { display: grid; gap: 8px; }

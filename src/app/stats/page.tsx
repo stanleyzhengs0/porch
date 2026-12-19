@@ -38,9 +38,9 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
       </header>
 
       <dl className="totals">
-        <div><dd>{s.views}</dd><dt>Views</dt></div>
-        <div><dd>{s.clicks}</dd><dt>Clicks</dt></div>
-        <div><dd>{pct(s.views ? s.clicks / s.views : 0)}</dd><dt>Click rate</dt></div>
+        <div><dt>Views</dt><dd>{s.views}</dd></div>
+        <div><dt>Clicks</dt><dd>{s.clicks}</dd></div>
+        <div><dt>Click rate</dt><dd>{pct(s.views ? s.clicks / s.views : 0)}</dd></div>
       </dl>
 
       <section aria-labelledby="daily">
@@ -48,7 +48,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         <ol className="daily">
           {s.daily.map((d) => (
             <li key={d.day} title={`${short(d.day)}: ${plural(d.views, "view")}`}>
-              <i style={{ height: `${(d.views / peak) * 100}%` }} />
+              <i className={d.views ? undefined : "zero"} style={{ height: `${(d.views / peak) * 100}%` }} />
               <span className="vh">{short(d.day)}: {plural(d.views, "view")}</span>
             </li>
           ))}
@@ -66,7 +66,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
                 <span className={`mark ${marks[link.platform].cls}`} aria-hidden="true">{marks[link.platform].svg}</span>
                 <span className="what">
                   <b>{link.label}</b>
-                  <span className="bar" aria-hidden="true"><i style={{ width: `${l.ctr * 100}%` }} /></span>
+                  <span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(1, l.ctr) * 100}%` }} /></span>
                 </span>
                 <span className="num"><b>{plural(l.clicks, "click")}</b><span>{pct(l.ctr)} of views</span></span>
               </li>
@@ -82,7 +82,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
             <ul className="tally">
               {list.map((r) => (
                 <li key={r.name}>
-                  <span className="src">{r.name}</span>
+                  <span className="src" title={r.name}>{r.name}</span>
                   <span className="num"><b>{plural(r.views, "view")}</b><span>{pct(r.share)}</span></span>
                 </li>
               ))}
