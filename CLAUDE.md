@@ -2,7 +2,7 @@
 
 Stanley's own link-in-bio page, modelled on Linktree for one owner. Next.js 16, React 19, TypeScript, plain CSS.
 
-**The product requirements are [`SPEC.md`](SPEC.md)**: the page, the backlog (P-n) with each item's done-when, and the gates.
+**The plan is [`docs/plan.md`](docs/plan.md)** (releases, architecture, the loop). **The product requirements are [`SPEC.md`](SPEC.md)**: the page, the backlog (P-n) with each item's done-when, and the gates.
 Don't ask the owner for requirements the spec answers; where it is silent, do what Linktree does, and say so in the PR.
 **The look is [`mocks/a/index.html`](mocks/a/index.html)**, in the portfolio's style; nothing ships that drifts from it.
 
