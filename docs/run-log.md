@@ -16,3 +16,4 @@ One line per step, newest last: `date time · item · step · outcome`.
 2026-12-19 00:48 · P-2 · build · QA's 10 and review's 10 fixed: calendar days across DST, one formatter (10k views < 300 ms), tested owner check in proxy and page, 2 KB body cap, middle-click only, iPadOS touch, named sources, one-column layout
 2026-12-19 00:48 · P-2 · check · 21 unit tests, types, build, 75 Playwright checks pass; gate holds on /stats, /stats/, /stats.rsc, /stats/x, RSC header
 2026-12-19 00:49 · P-2 · QA · round 2 started (fresh agent "QA: P-2 round 2"); review · re-check started ("review: P-2")
+2026-12-19 00:58 · P-2 · review · re-check PASS: 9 fixed, 1 partly (chunked body, now a shortcut); new: google.* look-alikes → fixed test-first

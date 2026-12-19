@@ -8,6 +8,7 @@ const ids = porch.links.map((l) => l.platform);
 export async function POST(req: Request) {
   const ua = req.headers.get("user-agent") ?? "";
   if (Number(req.headers.get("content-length")) > 2048) return new Response(null, { status: 413 });
+  // shortcut: a chunked body (no Content-Length) is read whole before this check; Vercel caps it at 4.5 MB. Stream and stop at 2 KB if self-hosted.
   const body = await req.text();
   if (body.length > 2048) return new Response(null, { status: 413 }); // a real hit is under 600 bytes
   // shortcut: no rate limit, so a script can fill the table with fake views; add a per-IP counter in memory if that starts.

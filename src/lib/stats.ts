@@ -33,7 +33,7 @@ export function parseHit(body: unknown, linkIds: readonly string[]) {
 const sources: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)youtube\.com$|^youtu\.be$/, "YouTube"], [/(^|\.)tiktok\.com$/, "TikTok"],
   [/^t\.co$|(^|\.)(x|twitter)\.com$/, "X"], [/(^|\.)facebook\.com$/, "Facebook"], [/(^|\.)linkedin\.com$|^lnkd\.in$/, "LinkedIn"],
-  [/(^|\.)google\.[a-z.]+$/, "Google"], [/(^|\.)reddit\.com$/, "Reddit"],
+  [/(^|\.)google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/, "Google"], [/(^|\.)reddit\.com$/, "Reddit"],
 ];
 export const sourceName = (host: string) => sources.find(([re]) => re.test(host))?.[1] ?? host;
 

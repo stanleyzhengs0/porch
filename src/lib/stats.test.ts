@@ -81,6 +81,8 @@ test("where they came from, in the words a person uses", () => {
   assert.equal(sourceName("t.co"), "X");
   assert.equal(sourceName("lm.facebook.com"), "Facebook");
   assert.equal(sourceName("google.co.uk"), "Google");
+  assert.equal(sourceName("www.google.com.au"), "Google");
+  assert.equal(sourceName("google.evil.com"), "google.evil.com");
   assert.equal(sourceName("Direct"), "Direct");
   assert.equal(sourceName("blog.example.com"), "blog.example.com");
 });
