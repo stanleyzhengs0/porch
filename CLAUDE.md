@@ -16,7 +16,7 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/app/layout.tsx` | fonts, metadata, the entrance |
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
-| `src/components/` | `Share`, `PorchLight` (client), the platform `marks` |
+| `src/components/` | `Share`, `PorchLight` (client), the platform `marks`; the beacon is `src/lib/beacon-script.ts`, inlined |
 | `src/lib/stats.ts`, `store.ts`, `owner.ts` | P-2's rules (tested), the SQLite stand-in (`addHit`/`readHits`), the owner check (tested) |
 | `src/app/api/hit/route.ts`, `src/app/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page, the owner gate |
 | `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); saves `e2e/shots/` for QA |

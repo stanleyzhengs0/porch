@@ -3,13 +3,13 @@ import { porch } from "@/config/porch";
 import { marks } from "@/components/marks";
 import { PorchLight } from "@/components/porch-light";
 import { Share } from "@/components/share";
-import { Beacon } from "@/components/beacon";
+import { beaconScript } from "@/lib/beacon-script";
 
 export default function Page() {
   return (
     <>
       <Share title={porch.name} />
-      <Beacon />
+      <script dangerouslySetInnerHTML={{ __html: beaconScript }} />
       <main>
         <div className="pin">
           <figure className="polaroid">
