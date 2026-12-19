@@ -11,3 +11,8 @@ One line per step, newest last: `date time · item · step · outcome`.
 2026-12-18 23:58 · P-2 · check · 10 unit tests, types, build, 62 Playwright checks pass; Lighthouse /stats 98-100 except SEO 60 (noindex) — asked the owner
 2026-12-18 23:59 · P-2 · QA · started (agent "QA: P-2")
 2026-12-18 23:59 · P-2 · review · started (agent "review: P-2")
+2026-12-19 00:12 · P-2 · QA · FAIL 4/6 (spec proof, corner shapes, phone targets, words, Linktree read); P-1 re-check passes but for shot-only proof → back to build
+2026-12-19 00:20 · P-2 · review · 2 must-fix (DST day list, /stats slow at 10k views), 6 should-fix (weak e2e assert, right-click counted, password parsing, gate in page too, body size, bot control), 2 nice → back to build
+2026-12-19 00:48 · P-2 · build · QA's 10 and review's 10 fixed: calendar days across DST, one formatter (10k views < 300 ms), tested owner check in proxy and page, 2 KB body cap, middle-click only, iPadOS touch, named sources, one-column layout
+2026-12-19 00:48 · P-2 · check · 21 unit tests, types, build, 75 Playwright checks pass; gate holds on /stats, /stats/, /stats.rsc, /stats/x, RSC header
+2026-12-19 00:49 · P-2 · QA · round 2 started (fresh agent "QA: P-2 round 2"); review · re-check started ("review: P-2")

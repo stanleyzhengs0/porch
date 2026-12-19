@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deviceOf, isBot, refHost, parseHit, summarize, type Hit } from "./stats.ts";
+import { deviceOf, isBot, refHost, parseHit, summarize, sourceName, rangeWords, type Hit } from "./stats.ts";
 
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0";
 const ipad = "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
@@ -34,8 +34,8 @@ test("referrer keeps only the host, and none for direct or our own page", () => 
 
 test("a hit is checked at the door", () => {
   const ids = ["youtube", "tiktok"];
-  assert.deepEqual(parseHit({ kind: "view", ref: "https://x.com/a" }, ids), { kind: "view", link: null, ref: "https://x.com/a" });
-  assert.deepEqual(parseHit({ kind: "click", link: "youtube" }, ids), { kind: "click", link: "youtube", ref: "" });
+  assert.deepEqual(parseHit({ kind: "view", ref: "https://x.com/a" }, ids), { kind: "view", link: null, ref: "https://x.com/a", touch: false });
+  assert.deepEqual(parseHit({ kind: "click", link: "youtube" }, ids), { kind: "click", link: "youtube", ref: "", touch: false });
   assert.equal(parseHit({ kind: "click", link: "evil" }, ids), null);
   assert.equal(parseHit({ kind: "click" }, ids), null);
   assert.equal(parseHit({ kind: "delete" }, ids), null);
@@ -62,8 +62,8 @@ test("the summary over the last N days, per link", () => {
     { id: "youtube", clicks: 2, ctr: 0.5 },
     { id: "tiktok", clicks: 0, ctr: 0 },
   ]);
-  assert.deepEqual(s.referrers, [{ name: "instagram.com", views: 2 }, { name: "Direct", views: 1 }, { name: "tiktok.com", views: 1 }]);
-  assert.deepEqual(s.devices, [{ name: "phone", views: 3 }, { name: "desktop", views: 1 }]);
+  assert.deepEqual(s.referrers, [{ name: "Instagram", views: 2, share: 0.5 }, { name: "Direct", views: 1, share: 0.25 }, { name: "TikTok", views: 1, share: 0.25 }]);
+  assert.deepEqual(s.devices, [{ name: "Phone", views: 3, share: 0.75 }, { name: "Desktop", views: 1, share: 0.25 }]);
   assert.equal(s.daily.length, 7);
   assert.deepEqual(s.daily.at(-1), { day: "2026-12-18", views: 0 });
   assert.deepEqual(s.daily.at(-2), { day: "2026-12-17", views: 2 });
@@ -71,4 +71,58 @@ test("the summary over the last N days, per link", () => {
 
 test("no views is a CTR of zero, not NaN", () => {
   assert.equal(summarize([], ["youtube"], 30, Date.now(), "America/New_York").links[0].ctr, 0);
+});
+
+test("where they came from, in the words a person uses", () => {
+  assert.equal(sourceName("l.instagram.com"), "Instagram");
+  assert.equal(sourceName("instagram.com"), "Instagram");
+  assert.equal(sourceName("m.youtube.com"), "YouTube");
+  assert.equal(sourceName("tiktok.com"), "TikTok");
+  assert.equal(sourceName("t.co"), "X");
+  assert.equal(sourceName("lm.facebook.com"), "Facebook");
+  assert.equal(sourceName("google.co.uk"), "Google");
+  assert.equal(sourceName("Direct"), "Direct");
+  assert.equal(sourceName("blog.example.com"), "blog.example.com");
+});
+
+test("the range in words", () => {
+  assert.equal(rangeWords("2026-12-12", "2026-12-18"), "Dec 12 – 18");
+  assert.equal(rangeWords("2026-11-19", "2026-12-18"), "Nov 19 – Dec 18");
+  assert.equal(rangeWords("2026-12-20", "2027-01-18"), "Dec 20, 2026 – Jan 18, 2027");
+});
+
+test("referrers and devices are tallied by name, each with its share", () => {
+  const now = new Date("2026-12-18T17:00:00Z").getTime();
+  const v = (ref: string | null, device: Hit["device"]): Hit => ({ ts: now, kind: "view", link: null, ref, device });
+  const s = summarize([v("l.instagram.com", "phone"), v("instagram.com", "phone"), v(null, "desktop"), v("t.co", "phone")], [], 7, now, "America/New_York");
+  assert.deepEqual(s.referrers, [{ name: "Instagram", views: 2, share: 0.5 }, { name: "Direct", views: 1, share: 0.25 }, { name: "X", views: 1, share: 0.25 }]);
+  assert.deepEqual(s.devices, [{ name: "Phone", views: 3, share: 0.75 }, { name: "Desktop", views: 1, share: 0.25 }]);
+});
+
+test("each day once, in order, across daylight saving", () => {
+  for (const at of ["2026-03-09T04:30:00Z", "2026-11-06T04:30:00Z", "2026-11-02T04:30:00Z"]) {
+    const days = summarize([], [], 7, new Date(at).getTime(), "America/New_York").daily.map((d) => d.day);
+    assert.equal(new Set(days).size, 7, at);
+    for (let i = 1; i < 7; i++) assert.equal(Date.parse(days[i]) - Date.parse(days[i - 1]), 86_400_000, `${at}: ${days}`);
+  }
+  // 00:30 EDT on Mar 9: the week is Mar 3–9, Mar 8 included
+  assert.deepEqual(summarize([], [], 7, Date.parse("2026-03-09T04:30:00Z"), "America/New_York").daily.map((d) => d.day).slice(-2), ["2026-03-08", "2026-03-09"]);
+});
+
+test("an iPad on iPadOS Safari says Macintosh but has touch", () => {
+  assert.equal(deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15", true), "tablet");
+  assert.equal(deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15", false), "desktop");
+});
+
+test("our own www host isn't a referrer", () => {
+  assert.equal(refHost("https://www.porch.example/", "www.porch.example"), null);
+  assert.equal(refHost("https://porch.example/", "www.porch.example"), null);
+});
+
+test("a month of a busy page summarizes fast", () => {
+  const now = Date.now();
+  const hits: Hit[] = Array.from({ length: 10_000 }, (_, i) => ({ ts: now - (i % 30) * 86_400_000, kind: "view", link: null, ref: null, device: "phone" }));
+  const t = performance.now();
+  summarize(hits, ["youtube"], 30, now, "America/New_York");
+  assert.ok(performance.now() - t < 300, `took ${Math.round(performance.now() - t)} ms`);
 });

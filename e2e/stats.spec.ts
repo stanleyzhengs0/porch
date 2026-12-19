@@ -10,6 +10,20 @@ test("stats needs the password", async ({ request }) => {
   expect(wrong.status()).toBe(401);
 });
 
+test("no cookies and no third parties, from the page or the beacon", async ({ page }) => {
+  await page.context().route((url) => url.host !== "localhost:3100", (r) => r.abort()); // never reach the real platforms
+  const hosts = new Set<string>();
+  const cookies: string[] = [];
+  page.on("request", (r) => hosts.add(new URL(r.url()).host));
+  page.on("response", async (r) => { const c = await r.headerValue("set-cookie"); if (c) cookies.push(`${r.url()}: ${c}`); });
+  await page.goto("/");
+  await page.getByRole("link", { name: /YouTube/ }).dispatchEvent("click"); // the click's beacon, without leaving
+  await page.waitForLoadState("networkidle");
+  expect([...hosts]).toEqual(["localhost:3100"]);
+  expect(cookies).toEqual([]);
+  expect(await page.context().cookies()).toEqual([]);
+});
+
 test("the hit endpoint refuses anything but a view or a click on our links", async ({ request }) => {
   expect((await request.post("/api/hit", { data: { kind: "click", link: "evil" } })).status()).toBe(400);
   expect((await request.post("/api/hit", { data: "nonsense" })).status()).toBe(400);
@@ -29,28 +43,52 @@ test.describe(() => {
     await page.getByRole("link", { name: /YouTube/ }).click();
     await (await tab).close();
     await expect.poll(() => clicksOf(page, "YouTube")).toBe(before + 1);
-    await expect(page.getByRole("listitem").filter({ hasText: new URL(from).hostname })).toContainText("2");
+    const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
+    await expect(row.locator(".num b")).toHaveText("2 views");
   });
 
-  test("bots aren't counted", async ({ request }, info) => {
+  test("bots aren't counted, people are", async ({ request }, info) => {
     test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");
-    const from = `https://bot-${Date.now()}.test/`;
-    await request.post("/api/hit", { data: { kind: "view", ref: from }, headers: { "user-agent": "Googlebot/2.1" } });
-    const res = await request.get("/stats?days=30");
-    expect(await res.text()).not.toContain(new URL(from).hostname);
+    const [bot, person] = [`https://bot-${Date.now()}.test/`, `https://person-${Date.now()}.test/`];
+    await request.post("/api/hit", { data: { kind: "view", ref: bot }, headers: { "user-agent": "Googlebot/2.1" } });
+    await request.post("/api/hit", { data: { kind: "view", ref: person } }); // the owner block's Mac user agent
+    const page = await (await request.get("/stats?days=30")).text();
+    expect(page).not.toContain(new URL(bot).hostname);
+    expect(page).toContain(new URL(person).hostname);
   });
 
-  test("screenshot of stats for QA", async ({ page }, info) => {
+  test("a right-click (copy link) isn't a click; a middle-click is", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");
+    await page.context().route((url) => url.host !== "localhost:3100", (r) => r.abort());
+    const before = await clicksOf(page, "TikTok");
+    await page.goto("/");
+    const tiktok = page.getByRole("link", { name: /TikTok/ });
+    await tiktok.dispatchEvent("auxclick", { button: 2 });
+    await tiktok.dispatchEvent("auxclick", { button: 1 });
+    await expect.poll(() => clicksOf(page, "TikTok")).toBe(before + 1);
+  });
+
+  test("a hit's body over 2 KB is refused", async ({ request }) => {
+    expect((await request.post("/api/hit", { data: { kind: "view", ref: "x".repeat(3000) } })).status()).toBe(413);
+  });
+
+  test("screenshots of stats for QA, 7 and 30 days, a long referrer kept inside its row", async ({ page }, info) => {
     await page.goto("/", { referer: "https://l.instagram.com/" });
-    await page.goto("/stats");
-    await expect(page.getByRole("heading", { name: "Stats" })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: `e2e/shots/stats-${info.project.name}.png`, fullPage: true });
+    await page.goto("/", { referer: "https://a-very-long-referring-site-name-for-the-overflow-check.example.org/post" });
+    for (const days of [7, 30]) {
+      await page.goto(`/stats?days=${days}`);
+      await expect(page.getByRole("link", { name: `${days} days` })).toHaveAttribute("aria-current", "page");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: "a-very-long" });
+      const [name, count] = [await row.locator(".src").boundingBox(), await row.locator(".num").boundingBox()];
+      expect(name!.x + name!.width).toBeLessThanOrEqual(count!.x);
+      await page.screenshot({ path: `e2e/shots/stats-${info.project.name}${days === 30 ? "-30" : ""}.png`, fullPage: true });
+    }
   });
 });
 
 async function clicksOf(page: import("@playwright/test").Page, label: string) {
   await page.goto("/stats");
   const row = page.getByRole("region", { name: "Links" }).getByRole("listitem").filter({ hasText: label });
-  return Number(await row.locator(".num b").textContent());
+  return parseInt((await row.locator(".num b").textContent())!);
 }
