@@ -9,6 +9,7 @@ export default function Page() {
   return (
     <>
       <Share title={porch.name} />
+      {/* Runs only on a full page load: React never runs a script it renders on the client, so never link to "/" with <Link>. */}
       <script dangerouslySetInnerHTML={{ __html: beaconScript }} />
       <main>
         <div className="pin">

@@ -8,10 +8,10 @@ let db: DatabaseSync | undefined;
 function open() {
   if (db) return db;
   mkdirSync("data", { recursive: true });
-  db = new DatabaseSync(process.env.PORCH_DB ?? "data/porch.db");
-  db.exec("PRAGMA busy_timeout = 5000"); // wait for another process's write instead of failing at once
-  db.exec("CREATE TABLE IF NOT EXISTS hits (ts INTEGER NOT NULL, kind TEXT NOT NULL, link TEXT, ref TEXT, device TEXT NOT NULL)");
-  return db;
+  const d = new DatabaseSync(process.env.PORCH_DB ?? "data/porch.db");
+  d.exec("PRAGMA busy_timeout = 5000"); // wait for another process's write instead of failing at once
+  d.exec("CREATE TABLE IF NOT EXISTS hits (ts INTEGER NOT NULL, kind TEXT NOT NULL, link TEXT, ref TEXT, device TEXT NOT NULL)");
+  return (db = d); // kept only once set up, so a failed first open is retried rather than stuck
 }
 
 export function addHit(h: Hit) {
