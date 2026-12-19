@@ -17,33 +17,42 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
 | `src/components/` | `Share`, `PorchLight` (client), the platform `marks` |
-| `e2e/page.spec.ts` | Playwright at phone, tablet, desktop × light, dark; saves `e2e/shots/` for QA |
+| `src/lib/stats.ts`, `store.ts`, `owner.ts` | P-2's rules (tested), the SQLite stand-in (`addHit`/`readHits`), the owner check (tested) |
+| `src/app/api/hit/route.ts`, `src/app/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page, the owner gate |
+| `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); saves `e2e/shots/` for QA |
+| `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
+| `tracker/` | the board: `board.json` (the agents edit it), `board.mjs` renders `board.html` |
+| `docs/agents.md`, `docs/qa.md`, `docs/run-log.md` | each agent's brief, QA's rubric, the step-by-step history |
 
 ## Commands
 
-- `npm run check` — every automatic gate: unit tests, types, build, Playwright. Must pass before a commit.
+- `npm run gates` — everything a story must pass: `npm run check` (board, unit tests, types, build, Playwright with axe), then `npm run lighthouse`.
+- `npm run check` — the fast gates, before every commit.
 - `npm test` — unit tests (`node --test`, no framework). `npm run e2e` — Playwright on the built app.
-- `npm run lighthouse` is not a script yet: run Lighthouse on `next start` (mobile and `--preset=desktop`), every category ≥ 95.
+- `npm run lighthouse` — ≥ 95 on every page in `tools/lighthouse.mjs`, mobile and desktop; SEO on public pages. Add each new page there.
 
 ## The loop (how the team works)
 
-One story at a time, the next `To do` card on the board ([`tracker/board.json`](tracker/board.json); epic = phase, story = P-n, subtask = P-n.m):
+The owner starts it once, from a session in this folder: `/loop run the Porch loop on the next card`. Each round takes the next
+`To do` card on the board ([`tracker/board.json`](tracker/board.json); epic = phase, story = P-n, subtask = P-n.m) and runs
+it to Done. The briefs for every agent are in [`docs/agents.md`](docs/agents.md).
 
-1. **Plan**: read the story in `SPEC.md`; add its subtasks to its card (small, each one testable); move it to `In progress`.
-2. **Build**: on a branch `P-n-<slug>`, ponytail's rules (smallest complete change), test first where there is logic.
-3. **Check**: `npm run check`, then Lighthouse ≥ 95.
-4. **QA** (card to `In QA`): a fresh agent, given only `SPEC.md`, the mock and `e2e/shots/`, grades the screenshots with [`docs/qa.md`](docs/qa.md). Any fail goes back to step 2.
-5. **Review** (card to `In review`): ponytail-review and code-review on the branch; fix what they find.
-6. **Land**: merge to `master` locally, the card to `Done` in the same commit. Production deploys wait for the owner.
+1. **Requirements**: spawn `requirements: P-n`. It writes the story's numbered acceptance criteria into `SPEC.md` and its
+   subtasks onto the card. Card to `In progress`.
+2. **Build**, on a branch `P-n-<slug>`: the failing tests first, one per testable criterion; then the code; then self-check
+   (`npm run gates` green, the screenshots critiqued against the criteria, up to three rounds).
+3. **QA and review**, in parallel (card to `In QA`): spawn `QA: P-n` and `review: P-n`. Any QA FAIL or must-fix finding goes
+   back to step 2; then a fresh QA agent and the same reviewer's re-check. Card to `In review` while fixes are checked.
+4. **Land**: merge to `master` (never push), card to `Done`, a line in the run log, in one commit.
+5. **Next card.** When every card is Done, spawn `acceptance: Porch`; anything it fails becomes a new card and the loop goes on.
 
-Move the card at every step and run `node tracker/board.mjs` (the owner's view: `npm run board`). A story waiting on the owner gets `"blocked": "<what they must do>"`.
+**Show progress.** Every agent appends one line to [`docs/run-log.md`](docs/run-log.md) as it starts and ends each step:
+`2026-12-19 02:14 · P-4 · QA · FAIL: dark shot, accent unreadable`. Move the card at every step and run `node tracker/board.mjs`
+(the owner's view: `npm run board`). Name each agent for its job, as in `docs/agents.md`.
 
-**Show progress.** Every agent, the QA agent and reviewers included, appends one line to [`docs/run-log.md`](docs/run-log.md)
-as it starts and ends each step: `2026-12-19 02:14 · P-2 · QA · FAIL: dark shot, stats chart unreadable`. The owner reads
-this to follow a run; never batch it up to the end. Name each spawned agent for its job (`QA: P-2`, `build: P-2 ticket 3`).
-
-Stop and tell the owner (push notification, and `blocked` on the card) when: the backlog is done; five items have landed this run;
-an item fails QA or the gates twice; or it needs a decision only the owner can make (a real handle, a domain, money, an account).
+**Stop and tell the owner** (a push notification, and `"blocked": "<what they must do>"` on the card) only when: the board and
+acceptance are done; a story fails QA or review twice in a row; or it truly needs the owner (money, an account, a real handle).
+Everything else is decided by `SPEC.md`'s decisions table: where it is silent, do what Linktree does and say so in the commit.
 
 ## Rules
 

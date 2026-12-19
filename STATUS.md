@@ -5,7 +5,5 @@ The board is the status: [`tracker/board.json`](tracker/board.json), opened with
 
 ## Waiting on the owner
 
-- P-3's login: a GitHub OAuth app, or the /stats password for now.
-- P-9: a domain, and Vercel and Neon accounts.
-- TikTok and Instagram handles (stubbed as `@stanley_zheng` in `src/config/porch.ts`); the bio and each link's line (drafts there).
-- Lighthouse's SEO ≥ 95 on /stats: it is 60 because the page is noindex on purpose. Public pages only?
+Nothing blocks the local build (decisions of 2026-12-19 in `SPEC.md`). To go live later: a domain, Vercel and Neon accounts,
+a GitHub OAuth app, the real TikTok and Instagram handles, and the final bio and link lines.

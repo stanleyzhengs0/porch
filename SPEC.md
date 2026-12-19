@@ -14,6 +14,11 @@ product requirement the AI team builds against; each backlog item below becomes 
 | Runs | Locally first. Vercel URL, custom domain and database are stubbed until their items. |
 | Later storage | Neon Postgres via the Vercel Marketplace; owner login with GitHub, his account only. Not installed until an item needs it. |
 | Not planned | Commerce, tips, payments, affiliate shop, multiple admins, billing. |
+| Local build (2026-12-19) | Every item is built and finished locally with stand-ins: the /stats password guards the editor too (P-3), SQLite is the database, P-7's confirmation email is written to `data/outbox/` instead of sent, P-9 ends deploy-ready (config and a step-by-step guide) but nothing goes live. |
+| Where the spec is silent | Do what Linktree does, and say so in the commit. Don't ask the owner. |
+| Design | New screens stay in the portfolio's family (the mock's tokens, pills and circles); the QA agent grades them; the owner reviews the finished app once, at the end. |
+| SEO gate | Lighthouse SEO ≥ 95 applies to public pages only; private ones (/stats, the editor) are noindex on purpose. |
+| Copy | Draft bio, link lines and stub handles stay; the final report lists what to swap. |
 
 ## Day one: the page (P-1)
 
@@ -43,18 +48,18 @@ Stubbed for now: TikTok and Instagram handles (`@stanley_zheng` placeholders), t
 | ID | Item | Linktree's version | Done when |
 |---|---|---|---|
 | P-2 | Analytics | Views, clicks per link, CTR, referrers, location, device (Pro) | Each view and link click is counted without cookies or third parties; a private `/stats` page shows the last 7/30 days per link and by referrer and device. |
-| P-3 | Editor | The admin: add, reorder, edit, hide links; profile and bio | Behind GitHub login (owner only): edit everything in the config live, drag to reorder, preview beside it. Moves content from the file to the database. |
+| P-3 | Editor | The admin: add, reorder, edit, hide links; profile and bio | Behind the owner password (GitHub login at deploy): edit everything in the config live, drag to reorder, preview beside it. Moves content from the file to the database. |
 | P-4 | Themes | Backgrounds, fonts, button styles, colours | A few presets in the portfolio's family plus accent colour; picked in the editor, previewed live. |
 | P-5 | Scheduled and toggled links | Schedule a link to appear and expire; on/off switch | Each link has on/off and optional start/end time; the page respects them in his time zone. |
 | P-6 | QR code | Download a QR of your Linktree | The editor offers a PNG and SVG QR of the page's URL. |
 | P-7 | Email signup | Collect emails, export (Pro) | An optional sign-up row on the page; addresses stored, exported as CSV; double opt-in. |
 | P-8 | Embeds | Latest YouTube video, TikTok, Spotify | An optional featured card: his latest YouTube video, fetched from the channel's feed. |
-| P-9 | Custom domain | Use your own domain (Pro) | The page served on his domain with HTTPS; the Vercel URL redirects. |
+| P-9 | Deploy-ready | Use your own domain (Pro) | Locally: Neon and GitHub login behind the same seams as the stand-ins (switched by env), the Vercel config, and `docs/deploy.md`, a step-by-step guide the owner follows in one sitting. Going live is a later session with the owner. |
 
 ## Done, for every item
 
 1. Unit tests for the logic (TDD where it's non-trivial).
 2. Playwright end to end at 390, 768 and 1440 px, light and dark.
-3. Lighthouse ≥ 95 (performance, accessibility, best practices, SEO) and an axe pass.
+3. Lighthouse ≥ 95 (performance, accessibility, best practices; SEO on public pages) and an axe pass (`npm run gates`).
 4. The QA agent's screenshots graded against this spec and the mock.
 5. ponytail review and code review clean; the owner approves anything that reaches production.

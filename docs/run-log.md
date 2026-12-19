@@ -20,3 +20,4 @@ One line per step, newest last: `date time · item · step · outcome`.
 2026-12-19 01:05 · P-2 · QA · round 2 PASS 6/6 (P-1 re-check 6/6); 10 polish items, incl. the missing axe gate → fixing before merge
 2026-12-19 01:15 · P-2 · land · merged to master; 21 unit + 87 e2e (axe on both pages) pass. Loop stopped: P-3 needs the owner's GitHub OAuth app
 2026-12-19 01:30 · board · build · tracker: epics (phases), stories (P-n), subtasks; npm run board; replaces STATUS.md's table
+2026-12-19 01:55 · loop · setup · requirements agent, evals first, self-check, QA, review, acceptance briefs (docs/agents.md); npm run gates incl. Lighthouse; permissions allowlist; local-build decisions in SPEC.md; gates green

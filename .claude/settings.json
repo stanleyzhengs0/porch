@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm test)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npx next *)",
+      "Bash(npx playwright *)",
+      "Bash(npx -y lighthouse@12 *)",
+      "Bash(node *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git checkout *)",
+      "Bash(git branch *)",
+      "Bash(git merge *)",
+      "Bash(sqlite3 *)",
+      "Bash(\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new *)",
+      "Edit(src/**)",
+      "Edit(e2e/**)",
+      "Edit(docs/**)",
+      "Edit(tracker/**)",
+      "Edit(SPEC.md)",
+      "Edit(STATUS.md)",
+      "Edit(public/**)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(vercel *)",
+      "Bash(gh repo create *)"
+    ]
+  }
+}
