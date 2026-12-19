@@ -2,3 +2,10 @@
 .DS_Store
 node_modules/
 .next/
+e2e/shots/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+data/
+.env.local
