@@ -1,0 +1,111 @@
+/* The portfolio's tokens (web_portfolio/src/app/globals.css), with a dark set */
+  :root {
+    --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6; --track: #dcdcd8;
+    --ink: #161616; --soft: #5c5c5a; --accent: #c8301f;
+    --dot: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --light: #ff6a00; --off: #a3a3a0;
+    --sans: var(--font-geist), system-ui, sans-serif; --sig: var(--font-sig), cursive;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121212; --raised: #1e1e1d; --press: #2a2a29; --track: #3a3a38;
+      --ink: #f3f3f2; --soft: #a3a3a0; --accent: #ff5a45;
+      --dot: #5b7cff; --frame: #2a2a2a; --slot: #333; --off: #6a6a68;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  img, svg { display: block; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: var(--accent); color: #fff; }
+  p, h1 { margin: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  main { width: min(100%, 460px); margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px 56px; display: grid; justify-items: center; }
+
+  .share { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--raised); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .2s, scale .15s var(--ease); }
+  .share:hover { background: var(--press); }
+  .share:active { scale: .92; }
+  .share svg { width: 20px; height: 20px; }
+  .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; }
+  .said.on { opacity: 1; translate: none; }
+
+  /* The Polaroid, as on the portfolio's first tab */
+  .pin { --w: clamp(210px, 58vw, 280px); position: relative; margin-top: 18px; }
+  .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) 0; background: var(--frame); }
+  .slot { position: relative; aspect-ratio: 1; background: var(--slot); overflow: hidden; }
+  .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sig { height: calc(var(--w) * .22); display: flex; align-items: center; justify-content: flex-end; padding-right: 16%; font: 400 calc(var(--w) * .15)/1 var(--sig); color: var(--accent); }
+  .dot { position: absolute; width: calc(var(--w) * .17); aspect-ratio: 1; border-radius: 50%; background: var(--dot); translate: -50% -50%; }
+  .dot.tl { left: 1%; top: 1%; }
+  .dot.br { left: 98%; top: 96%; }
+
+  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+  .bio { color: var(--ink); max-width: 32ch; }
+  .lightline { margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--soft); }
+  .lightline i { width: 8px; height: 8px; border-radius: 50%; background: var(--light); }
+  .lightline.off i { background: var(--off); }
+
+  /* The links: one row each, the whole row is the target */
+  .links { list-style: none; margin: 30px 0 0; padding: 0; width: 100%; display: grid; gap: 10px; }
+  .links a { position: relative; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; min-height: 68px; padding: 12px 20px 12px 12px; border-radius: 999px; background: var(--raised); color: var(--ink); text-decoration: none; transition: background .2s, scale .15s var(--ease); }
+  .links a:hover { background: var(--press); }
+  .links a:active { scale: .98; }
+  .mark { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .mark svg { width: 22px; height: 22px; }
+  .yt { background: #ff0033; } .tt { background: #111; } .ig { background: #d62976; }
+  @media (prefers-color-scheme: dark) { .tt { background: #f3f3f2; color: #111; } }
+  .name { display: grid; line-height: 1.3; }
+  .name b { font-weight: 500; font-size: 17px; }
+  .name span { color: var(--soft); font-size: 14px; }
+  .go { width: 18px; height: 18px; color: var(--soft); transition: translate .2s var(--ease); }
+  .links a:hover .go { translate: 2px -2px; }
+
+
+  /* One entrance: the Polaroid, its dots, then the rows */
+  .js .pin, .js .who, .js .links li { opacity: 0; translate: 0 18px; transition: opacity .6s var(--ease), translate .6s var(--ease); }
+  .js .dot { scale: 0; transition: scale .6s cubic-bezier(.3, 1.4, .5, 1); }
+  .js.in .pin, .js.in .who, .js.in .links li { opacity: 1; translate: none; }
+  .js.in .dot { scale: 1; }
+  .js.in .who { transition-delay: .12s; }
+  .js.in .dot.tl { transition-delay: .3s; } .js.in .dot.br { transition-delay: .42s; }
+  .js.in .links li:nth-child(1) { transition-delay: .2s; }
+  .js.in .links li:nth-child(2) { transition-delay: .28s; }
+  .js.in .links li:nth-child(3) { transition-delay: .36s; }
+  @media (prefers-reduced-motion: reduce) { .js .pin, .js .who, .js .links li, .js .dot { opacity: 1; translate: none; scale: 1; transition: none; } }
+
+/* /stats (P-2): the owner's numbers, in the page's tokens: pills and circles only, one column */
+main.stats { width: min(100%, 640px); display: block; justify-items: stretch; padding: 40px 20px 72px; }
+.stats header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.stats h1 { font-size: 32px; }
+.range { color: var(--soft); margin-top: 2px; }
+.stats h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 14px; }
+.stats nav { display: flex; padding: 4px; border-radius: 999px; background: var(--raised); }
+.stats nav a { min-height: 44px; display: grid; place-items: center; padding: 0 18px; border-radius: 999px; color: var(--soft); text-decoration: none; font-size: 15px; transition: background .2s, color .2s; }
+.stats nav a:hover { color: var(--ink); }
+.stats nav a[aria-current] { background: var(--ink); color: var(--paper); }
+.stats section { margin-top: 48px; }
+.totals { margin: 36px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.totals dd { margin: 0; font-size: 44px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.totals dt { color: var(--soft); font-size: 15px; }
+.daily { list-style: none; margin: 0; padding: 0; height: 140px; display: flex; align-items: flex-end; gap: 4px; }
+.daily li { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.daily i { width: 100%; max-width: 20px; min-height: 4px; border-radius: 999px; background: var(--dot); }
+.daily i.zero { background: var(--track); }
+.ticks { display: flex; justify-content: space-between; margin-top: 8px; color: var(--soft); font-size: 14px; }
+.rows, .tally { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rows li, .tally li { display: grid; align-items: center; gap: 14px; border-radius: 999px; background: var(--raised); }
+.rows li { grid-template-columns: 44px minmax(0, 1fr) 8.5em; padding: 12px 22px 12px 12px; }
+.tally li { grid-template-columns: minmax(0, 1fr) auto; min-height: 56px; padding: 8px 22px; }
+.src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.what { display: grid; gap: 8px; }
+.what b, .num b { font-weight: 500; }
+.bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+.num { display: grid; justify-items: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num span { color: var(--soft); font-size: 14px; }
+.none { color: var(--soft); }
+@media (max-width: 480px) { .totals dd { font-size: 32px; } .stats header { align-items: flex-start; } }

@@ -1,0 +1,99 @@
+import { test, expect } from "@playwright/test";
+
+// Headless Chrome says "HeadlessChrome" and is rightly dropped as a bot; these tests visit as a real Mac would.
+const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const owner = { httpCredentials: { username: "owner", password: "e2e" }, userAgent: mac };
+
+test("stats needs the password", async ({ request }) => {
+  expect((await request.get("/stats")).status()).toBe(401);
+  const wrong = await request.get("/stats", { headers: { authorization: `Basic ${btoa("owner:nope")}` } });
+  expect(wrong.status()).toBe(401);
+});
+
+test("no cookies and no third parties, from the page or the beacon", async ({ page }) => {
+  await page.context().route((url) => url.host !== "localhost:3100", (r) => r.abort()); // never reach the real platforms
+  const hosts = new Set<string>();
+  const cookies: string[] = [];
+  page.on("request", (r) => hosts.add(new URL(r.url()).host));
+  page.on("response", async (r) => { const c = await r.headerValue("set-cookie"); if (c) cookies.push(`${r.url()}: ${c}`); });
+  const sent = (n: number) => page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204 && n-- <= 1);
+  const both = sent(2);
+  await page.goto("/");
+  await page.getByRole("link", { name: /YouTube/ }).dispatchEvent("click"); // the click's beacon, without leaving
+  await both; // the view and the click were both sent, so the checks below see the beacon's traffic
+  await page.waitForLoadState("networkidle");
+  expect([...hosts]).toEqual(["localhost:3100"]);
+  expect(cookies).toEqual([]);
+  expect(await page.context().cookies()).toEqual([]);
+});
+
+test("the hit endpoint refuses anything but a view or a click on our links", async ({ request }) => {
+  expect((await request.post("/api/hit", { data: { kind: "click", link: "evil" } })).status()).toBe(400);
+  expect((await request.post("/api/hit", { data: "nonsense" })).status()).toBe(400);
+});
+
+test.describe(() => {
+  test.use(owner);
+
+  test("a view and a click land in stats, with where the visitor came from", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");
+    const from = `https://e2e-${Date.now()}.test/`;
+    await page.context().route(/youtube\.com/, (r) => r.fulfill({ body: "youtube" })); // never leave for the real site
+    await page.goto("/", { referer: from });
+    const before = await clicksOf(page, "YouTube");
+    await page.goto("/", { referer: from });
+    const tab = page.waitForEvent("popup");
+    await page.getByRole("link", { name: /YouTube/ }).click();
+    await (await tab).close();
+    await expect.poll(() => clicksOf(page, "YouTube")).toBe(before + 1);
+    const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
+    await expect(row.locator(".num b")).toHaveText("2 views");
+  });
+
+  test("bots aren't counted, people are", async ({ request }, info) => {
+    test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");
+    const [bot, person] = [`https://bot-${Date.now()}.test/`, `https://person-${Date.now()}.test/`];
+    await request.post("/api/hit", { data: { kind: "view", ref: bot }, headers: { "user-agent": "Googlebot/2.1" } });
+    await request.post("/api/hit", { data: { kind: "view", ref: person } }); // the owner block's Mac user agent
+    const page = await (await request.get("/stats?days=30")).text();
+    expect(page).not.toContain(new URL(bot).hostname);
+    expect(page).toContain(new URL(person).hostname);
+  });
+
+  test("a right-click (copy link) isn't a click; a middle-click is", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");
+    await page.context().route((url) => url.host !== "localhost:3100", (r) => r.abort());
+    const before = await clicksOf(page, "TikTok");
+    await page.goto("/");
+    const tiktok = page.getByRole("link", { name: /TikTok/ });
+    await tiktok.dispatchEvent("auxclick", { button: 2 });
+    await tiktok.dispatchEvent("auxclick", { button: 1 });
+    await expect.poll(() => clicksOf(page, "TikTok")).toBe(before + 1);
+  });
+
+  test("a hit's body over 2 KB is refused", async ({ request }) => {
+    expect((await request.post("/api/hit", { data: { kind: "view", ref: "x".repeat(3000) } })).status()).toBe(413);
+  });
+
+  test("screenshots of stats for QA, 7 and 30 days, a long referrer kept inside its row", async ({ page }, info) => {
+    const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+    await page.request.post("/api/hit", { data: { kind: "view", ref: "https://t.co/x" }, headers: { "user-agent": iphone } });
+    await page.goto("/", { referer: "https://l.instagram.com/" });
+    await page.goto("/", { referer: "https://a-very-long-referring-site-name-for-the-overflow-check.example.org/post" });
+    for (const days of [7, 30]) {
+      await page.goto(`/stats?days=${days}`);
+      await expect(page.getByRole("link", { name: `${days} days` })).toHaveAttribute("aria-current", "page");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: "a-very-long" });
+      const [name, count] = [await row.locator(".src").boundingBox(), await row.locator(".num").boundingBox()];
+      expect(name!.x + name!.width).toBeLessThanOrEqual(count!.x);
+      await page.screenshot({ path: `e2e/shots/stats-${info.project.name}${days === 30 ? "-30" : ""}.png`, fullPage: true });
+    }
+  });
+});
+
+async function clicksOf(page: import("@playwright/test").Page, label: string) {
+  await page.goto("/stats");
+  const row = page.getByRole("region", { name: "Links" }).getByRole("listitem").filter({ hasText: label });
+  return parseInt((await row.locator(".num b").textContent())!);
+}

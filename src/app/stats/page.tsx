@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { isOwner } from "@/lib/owner";
+import { porch } from "@/config/porch";
+import { marks } from "@/components/marks";
+import { rangeWords, summarize } from "@/lib/stats";
+import { readHits } from "@/lib/store";
+
+export const metadata: Metadata = { title: "Stats", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const short = (day: string) => new Date(`${day}T00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+export default async function Stats({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  if (!isOwner((await headers()).get("authorization"), process.env.PORCH_STATS_PASSWORD)) notFound();
+  const days = (await searchParams).days === "30" ? 30 : 7;
+  const now = Date.now();
+  const s = summarize(readHits(now - (days + 1) * 86_400_000), porch.links.map((l) => l.platform), days, now, porch.timeZone);
+  const peak = Math.max(1, ...s.daily.map((d) => d.views));
+  const ticks = [s.daily[0], s.daily[Math.floor(days / 2)], s.daily.at(-1)!];
+
+  return (
+    <main className="stats">
+      <header>
+        <div>
+          <h1>Stats</h1>
+          <p className="range">{rangeWords(s.daily[0].day, s.daily.at(-1)!.day)}</p>
+        </div>
+        <nav aria-label="Range">
+          {[7, 30].map((d) => (
+            <Link key={d} href={`/stats?days=${d}`} aria-current={d === days ? "page" : undefined}>{d} days</Link>
+          ))}
+        </nav>
+      </header>
+
+      <dl className="totals">
+        <div><dt>Views</dt><dd>{s.views}</dd></div>
+        <div><dt>Clicks</dt><dd>{s.clicks}</dd></div>
+        <div><dt>Click rate</dt><dd>{pct(s.views ? s.clicks / s.views : 0)}</dd></div>
+      </dl>
+
+      <section aria-labelledby="daily">
+        <h2 id="daily">Views by day</h2>
+        <ol className="daily">
+          {s.daily.map((d) => (
+            <li key={d.day} title={`${short(d.day)}: ${plural(d.views, "view")}`}>
+              <i className={d.views ? undefined : "zero"} style={{ height: `${(d.views / peak) * 100}%` }} />
+              <span className="vh">{short(d.day)}: {plural(d.views, "view")}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="ticks" aria-hidden="true">{ticks.map((t) => <span key={t.day}>{short(t.day)}</span>)}</p>
+      </section>
+
+      <section aria-labelledby="links">
+        <h2 id="links">Links</h2>
+        <ul className="rows">
+          {s.links.map((l) => {
+            const link = porch.links.find((x) => x.platform === l.id)!;
+            return (
+              <li key={l.id}>
+                <span className={`mark ${marks[link.platform].cls}`} aria-hidden="true">{marks[link.platform].svg}</span>
+                <span className="what">
+                  <b>{link.label}</b>
+                  <span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(1, l.ctr) * 100}%` }} /></span>
+                </span>
+                <span className="num"><b>{plural(l.clicks, "click")}</b><span>{pct(l.ctr)} of views</span></span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {([["referrers", "Where they came from", s.referrers], ["devices", "Devices", s.devices]] as const).map(([id, title, list]) => (
+        <section key={id} aria-labelledby={id}>
+          <h2 id={id}>{title}</h2>
+          {list.length ? (
+            <ul className="tally">
+              {list.map((r) => (
+                <li key={r.name}>
+                  <span className="src" title={r.name}>{r.name}</span>
+                  <span className="num"><b>{plural(r.views, "view")}</b><span>{pct(r.share)}</span></span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="none">No views yet</p>}
+        </section>
+      ))}
+    </main>
+  );
+}
