@@ -46,8 +46,13 @@ test.describe(() => {
     await page.getByRole("link", { name: /YouTube/ }).click();
     await (await tab).close();
     await expect.poll(() => clicksOf(page, "YouTube")).toBe(before + 1);
-    const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
-    await expect(row.locator(".num b")).toHaveText("2 views");
+    // Each beacon lands on its own; reload until both views are in, rather than reading the page drawn while the click was awaited.
+    const views = async () => {
+      await page.goto("/stats");
+      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
+      return (await row.count()) ? row.locator(".num b").textContent() : null;
+    };
+    await expect.poll(views).toBe("2 views");
   });
 
   test("bots aren't counted, people are", async ({ request }, info) => {
