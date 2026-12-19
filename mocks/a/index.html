@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stanley Zheng</title>
+<meta name="description" content="Stanley Zheng on YouTube, TikTok and Instagram.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+  /* The portfolio's tokens (web_portfolio/src/app/globals.css), with a dark set */
+  :root {
+    --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6;
+    --ink: #161616; --soft: #5c5c5a; --accent: #c8301f;
+    --dot: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --light: #ff6a00; --off: #a3a3a0;
+    --sans: "Geist", system-ui, sans-serif; --sig: "Mrs Saint Delafield", cursive;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121212; --raised: #1e1e1d; --press: #2a2a29;
+      --ink: #f3f3f2; --soft: #a3a3a0; --accent: #ff5a45;
+      --dot: #5b7cff; --frame: #2a2a2a; --slot: #333; --off: #6a6a68;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  img, svg { display: block; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  ::selection { background: var(--accent); color: #fff; }
+  p, h1 { margin: 0; }
+
+  main { width: min(100%, 460px); margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px 56px; display: grid; justify-items: center; }
+
+  .share { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--raised); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .2s, scale .15s var(--ease); }
+  .share:hover { background: var(--press); }
+  .share:active { scale: .92; }
+  .share svg { width: 20px; height: 20px; }
+  .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; }
+  .said.on { opacity: 1; translate: none; }
+
+  /* The Polaroid, as on the portfolio's first tab */
+  .pin { --w: clamp(210px, 58vw, 280px); position: relative; margin-top: 18px; }
+  .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) 0; background: var(--frame); }
+  .slot { position: relative; aspect-ratio: 1; background: var(--slot); overflow: hidden; }
+  .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sig { height: calc(var(--w) * .22); display: flex; align-items: center; justify-content: flex-end; padding-right: 16%; font: 400 calc(var(--w) * .15)/1 var(--sig); color: var(--accent); }
+  .dot { position: absolute; width: calc(var(--w) * .17); aspect-ratio: 1; border-radius: 50%; background: var(--dot); translate: -50% -50%; }
+  .dot.tl { left: 1%; top: 1%; }
+  .dot.br { left: 98%; top: 96%; }
+
+  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+  .bio { color: var(--ink); max-width: 32ch; }
+  .lightline { margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--soft); }
+  .lightline i { width: 8px; height: 8px; border-radius: 50%; background: var(--light); }
+  .lightline.off i { background: var(--off); }
+
+  /* The links: one row each, the whole row is the target */
+  .links { list-style: none; margin: 30px 0 0; padding: 0; width: 100%; display: grid; gap: 10px; }
+  .links a { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; min-height: 68px; padding: 12px 20px 12px 12px; border-radius: 999px; background: var(--raised); color: var(--ink); text-decoration: none; transition: background .2s, scale .15s var(--ease); }
+  .links a:hover { background: var(--press); }
+  .links a:active { scale: .98; }
+  .mark { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .mark svg { width: 22px; height: 22px; }
+  .yt { background: #ff0033; } .tt { background: #111; } .ig { background: #d62976; }
+  @media (prefers-color-scheme: dark) { .tt { background: #f3f3f2; color: #111; } }
+  .name { display: grid; line-height: 1.3; }
+  .name b { font-weight: 500; font-size: 17px; }
+  .name span { color: var(--soft); font-size: 14px; }
+  .go { width: 18px; height: 18px; color: var(--soft); transition: translate .2s var(--ease); }
+  .links a:hover .go { translate: 2px -2px; }
+
+
+  /* One entrance: the Polaroid, its dots, then the rows */
+  .js .pin, .js .who, .js .links li { opacity: 0; translate: 0 18px; transition: opacity .6s var(--ease), translate .6s var(--ease); }
+  .js .dot { scale: 0; transition: scale .6s cubic-bezier(.3, 1.4, .5, 1); }
+  .js.in .pin, .js.in .who, .js.in .links li { opacity: 1; translate: none; }
+  .js.in .dot { scale: 1; }
+  .js.in .who { transition-delay: .12s; }
+  .js.in .dot.tl { transition-delay: .3s; } .js.in .dot.br { transition-delay: .42s; }
+  .js.in .links li:nth-child(1) { transition-delay: .2s; }
+  .js.in .links li:nth-child(2) { transition-delay: .28s; }
+  .js.in .links li:nth-child(3) { transition-delay: .36s; }
+  @media (prefers-reduced-motion: reduce) { .js .pin, .js .who, .js .links li, .js .dot { opacity: 1; translate: none; scale: 1; transition: none; } }
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<button class="share" type="button" aria-label="Share this page">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+</button>
+<p class="said" role="status" aria-live="polite">Link copied</p>
+
+<main>
+  <div class="pin">
+    <figure class="polaroid">
+      <div class="slot"><img src="assets/me.jpg" alt="Stanley drinking a coffee under a magnolia tree" width="640" height="640"></div>
+      <div class="sig" aria-hidden="true">Stanley</div>
+    </figure>
+    <span class="dot tl" aria-hidden="true"></span>
+    <span class="dot br" aria-hidden="true"></span>
+  </div>
+
+  <div class="who">
+    <h1>Stanley Zheng</h1>
+    <p class="bio">Full-stack engineer, building with AI and filming what I make.</p>
+    <p class="lightline" id="light"><i aria-hidden="true"></i><span>Porch light’s on</span></p>
+  </div>
+
+  <ul class="links">
+    <li><a href="https://www.youtube.com/@stanley_zheng" target="_blank" rel="noopener" aria-label="YouTube, @stanley_zheng, long builds and breakdowns">
+      <span class="mark yt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6.5v11l9-5.5z"/></svg></span>
+      <span class="name"><b>YouTube</b><span>Long builds and breakdowns</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a></li>
+    <li><a href="https://www.tiktok.com/@stanley_zheng" target="_blank" rel="noopener" aria-label="TikTok, @stanley_zheng, short clips from the desk">
+      <span class="mark tt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8a4.3 4.3 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.4-1.6z"/></svg></span>
+      <span class="name"><b>TikTok</b><span>Short clips from the desk</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a></li>
+    <li><a href="https://www.instagram.com/stanley_zheng" target="_blank" rel="noopener" aria-label="Instagram, @stanley_zheng, off work">
+      <span class="mark ig" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.9" cy="7.1" r=".6" fill="currentColor"/></svg></span>
+      <span class="name"><b>Instagram</b><span>Off work: coffee, film, travel</span></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a></li>
+  </ul>
+
+</main>
+
+<script>
+  // The porch light: on from 7 am to 11 pm in Stanley's time zone, with his time.
+  const zone = "America/New_York";
+  const now = new Date();
+  const hour = +new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(now);
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone }).format(now).toLowerCase();
+  const on = hour >= 7 && hour < 23;
+  const light = document.getElementById("light");
+  light.classList.toggle("off", !on);
+  light.querySelector("span").textContent = `Porch light’s ${on ? "on" : "off"} · ${time} for me`;
+
+  // Share: the system sheet where there is one, else copy the link.
+  const said = document.querySelector(".said");
+  document.querySelector(".share").addEventListener("click", async () => {
+    const data = { title: document.title, url: location.href };
+    if (navigator.share) { try { await navigator.share(data); } catch {} return; }
+    await navigator.clipboard.writeText(location.href);
+    said.classList.add("on");
+    setTimeout(() => said.classList.remove("on"), 1600);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("in")));
+</script>
+</body>
+</html>
