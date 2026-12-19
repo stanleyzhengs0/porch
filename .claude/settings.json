@@ -25,13 +25,42 @@
       "Edit(tracker/**)",
       "Edit(SPEC.md)",
       "Edit(STATUS.md)",
-      "Edit(public/**)"
+      "Edit(public/**)",
+      "Bash(git push -u origin R*)",
+      "Bash(git push origin R*)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(gh issue *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr merge * --squash --delete-branch)",
+      "Bash(gh run *)",
+      "Bash(gh project *)",
+      "Bash(gh api repos/stanleyzhengs0/porch/issues*)",
+      "Bash(gh api graphql *)",
+      "Edit(.github/workflows/**)",
+      "Edit(tools/**)",
+      "Edit(drizzle/**)"
     ],
     "deny": [
       "Bash(git push *)",
       "Bash(git push)",
       "Bash(vercel *)",
-      "Bash(gh repo create *)"
+      "Bash(gh repo create *)",
+      "Bash(git push origin master*)",
+      "Bash(git push * master*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(gh pr merge * --admin*)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh api -X DELETE *)",
+      "Bash(gh api --method DELETE *)",
+      "Bash(gh api repos/stanleyzhengs0/porch/branches/*)",
+      "Bash(vercel --prod*)"
     ]
   }
 }
