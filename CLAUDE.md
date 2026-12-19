@@ -62,6 +62,6 @@ where they're silent, do what Linktree does and say so in the pull request.
 ## Rules
 
 - Never edit a test or a gate to make it pass. "Done" means `npm run check` passed and QA graded it; say which.
-- Commits: no co-author or Claude attribution lines.
+- Commits and pull requests: no co-author line, no Claude attribution, no "Generated with Claude Code" footer.
 - Secrets in `.env.local` only, never committed. No third-party trackers: analytics stay first-party, no cookies.
 - Every change works at 390, 768 and 1440 px, light and dark, with VoiceOver and the keyboard.
