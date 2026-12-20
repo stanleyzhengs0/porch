@@ -168,15 +168,15 @@ Order 6 · Size M · #22. The env check at startup, `/api/health`, the Vercel co
 5. `GET /api/health` answers 200 `{"ok":true,"db":"up","commit":"<sha or dev>"}` when a `select 1` succeeds within 2 s, and 503 `{"ok":false,"db":"down",…}` otherwise; `Cache-Control: no-store`; no env, host or error text in the body; no cookie. *(Playwright on the normal server and the closed-port server)*
 6. `/api/health` is public, `api` is reserved, and it's not in the Lighthouse list (it's not a page).
 7. The Vercel config runs the migrations before the build (`npm run db:migrate && next build` (chosen), in `vercel.json` or the build script), so a deploy whose migration fails is never served. *(CI: the build command runs against the service container)*
-8. `docs/deploy.md`, the runbook, gives in order: Vercel import, Neon from Vercel's Storage, the two GitHub OAuth apps and their callback URLs, every env var per environment (Development, Preview, Production) and where it comes from, the owner's GitHub id (`98123906`, from `gh api users/stanleyzhengs0 -q .id`), the first seed, how master's deploys wait for the owner's approval before production, the checks after a deploy (`/api/health` showing the new commit, sign-in, a view landing in `/admin/stats`), and the rollback (Vercel's Instant Rollback; a migration is never rolled back, only fixed forward). *(owner check: the owner reads it once and asks no question it doesn't answer)*
+8. `docs/deploy.md`, the runbook, gives in order: Vercel import, connecting Vercel to the Neon project `gentle-math-75007294` (Vercel's Neon integration, or `DATABASE_URL` per environment from `neon connection-string`), the two GitHub OAuth apps and their callback URLs, every env var per environment (Development, Preview, Production) and where it comes from, the owner's GitHub id (`98123906`, from `gh api users/stanleyzhengs0 -q .id`), the first seed, how master's deploys wait for the owner's approval before production, the checks after a deploy (`/api/health` showing the new commit, sign-in, a view landing in `/admin/stats`), and the rollback (Vercel's Instant Rollback; a migration is never rolled back, only fixed forward). *(owner check: the owner reads it once and asks no question it doesn't answer)*
 9. Every name the runbook uses (scripts, env vars, routes) exists in the code. *(unit: a test that greps `docs/deploy.md` for `npm run …` and env names and checks `package.json` and `.env.example`)*
 
 ### 7. Live on Vercel and Neon
 
 Order 7 · Size M · #23 · **blocked on the owner.** The first real deploy on a `*.vercel.app` URL.
 
-The owner provides: a Vercel account with `stanleyzhengs0/porch` imported (Hobby); Neon added from the Vercel project's
-Storage (it sets `DATABASE_URL`); two GitHub OAuth apps (production: callback `https://<vercel production URL>/api/auth/callback/github`;
+The owner provides: a Vercel account with `stanleyzhengs0/porch` imported (Hobby); the Neon project `gentle-math-75007294` (already linked) connected to Vercel, so Production gets its `production` branch's
+`DATABASE_URL` and each preview its own Neon branch; two GitHub OAuth apps (production: callback `https://<vercel production URL>/api/auth/callback/github`;
 development: `http://localhost:3000/api/auth/callback/github`) with their IDs and secrets pasted into Vercel and `.env.local`;
 `AUTH_SECRET` (`npx auth secret`) in Vercel; the real TikTok and Instagram handles and a yes or rewrite on the bio and the three
 link lines (plan §6.7); a Vercel Protection Bypass for Automation secret (or preview protection off) so the acceptance agent can

@@ -28,7 +28,7 @@ production. Paused from the old backlog: P-3 to P-8 are R3 to R5, rebuilt for ma
 | Decision | Choice | Why now |
 |---|---|---|
 | Stack | Next.js 16 App Router, React 19, TypeScript, plain CSS; Vercel | Already built; Vercel runs it without config |
-| Database | Postgres on Neon (through the Vercel Marketplace), Drizzle for the schema and migrations in `drizzle/` | Migrations from the first table; the SQLite stand-in goes |
+| Database | Postgres on Neon (project `gentle-math-75007294`, linked 2026-12-19 with `neon init`; `neon.ts` holds its branch policy), Drizzle for the schema and migrations in `drizzle/` | Migrations from the first table; the SQLite stand-in goes |
 | Tenancy | Every table has `profile_id`. Every read and write goes through `src/db/` functions that take a profile; no query elsewhere | Going from one profile to many is adding rows, not migrating |
 | Isolation test | A test makes two profiles and proves neither can read, count or edit the other's data, through every `src/db/` function | The SaaS bug that costs the most, caught before user two |
 | Data model (R1) | `profiles` (handle, name, bio, portrait, time zone, theme), `links` (profile, platform, label, line, url, position, visible), `hits` (profile, ts, kind, link, source, device), `users` and `sessions` from the auth library | The config file becomes the first profile's rows |
@@ -100,7 +100,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
    (`master` needs green checks).
 3. **Vercel:** sign in at vercel.com with GitHub, then import `porch` (free Hobby plan; it's personal for now, and moving
    to Pro, $20 a month, is needed before it earns money).
-4. **Neon:** in the Vercel project, Storage, then Neon Postgres (free). This sets `DATABASE_URL` for you.
+4. **Neon:** done 2026-12-19. Project `gentle-math-75007294` (org `org-holy-king-37190232`), linked with `neon init`. Story #23 connects Vercel to it.
 5. **GitHub OAuth app:** GitHub Settings, then Developer settings, then OAuth Apps, then New. The callback is
    `https://<domain>/api/auth/callback/github`. Paste the ID and secret into Vercel's env vars (I'll give you the exact
    list), and a second app for `localhost:3000` into `.env.local`.
