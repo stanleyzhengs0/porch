@@ -31,6 +31,8 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 **Postgres on the Mac** (once): `brew install postgresql@17 && brew services start postgresql@17`, then
 `/opt/homebrew/opt/postgresql@17/bin/createdb porch_dev`, and in your shell profile
 `export DATABASE_URL=postgres://localhost:5432/porch_dev` (put the same line, without `export`, in `.env.local` for `next dev`).
+Never put a Neon URL in this checkout's `.env.local`: Next loads it for every test server. `src/db/fresh.ts` refuses any
+non-local database, but the app's own writes don't. Neon (`neon.ts`, `.neon`) is production's, set in Vercel by story #23.
 Every gate needs `DATABASE_URL`: the unit tests make and drop their own `porch_test_<pid>`, Playwright and Lighthouse
 recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `postgres:17` service container.
 
