@@ -28,7 +28,7 @@ test("no profile: 404 with the not-found screen, not a crash", async ({ page }, 
   const res = await page.goto(at.bare);
   expect(res!.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here");
-  await expect(page.getByRole("link", { name: /home/i })).toHaveCount(0); // "/" is the page that's missing
+  await expect(page.getByRole("link")).toHaveCount(0); // "/" is the page that's missing, so nothing to go back to
   await settle(page, "notfound", info.project.name);
 });
 
@@ -49,9 +49,21 @@ test("a 60-character bio and a 40-character link line wrap inside the column at 
   expect((await bio.textContent())!.length).toBe(60);
   const line = page.getByRole("list").getByRole("link").first().locator(".name span");
   expect((await line.textContent())!.length).toBe(40);
-  const main = (await page.locator("main").boundingBox())!;
+  // the column is main's content box: its padding is the gutter, and nothing may run into it
+  const col = await page.locator("main").evaluate((m) => {
+    const r = m.getBoundingClientRect(), s = getComputedStyle(m);
+    return { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight) };
+  });
   for (const box of [await bio.boundingBox(), await line.boundingBox(), await page.getByRole("list").getByRole("link").first().boundingBox()])
-    expect(box!.x >= main.x && box!.x + box!.width <= main.x + main.width).toBe(true);
+    expect(box!.x >= col.left - 0.5 && box!.x + box!.width <= col.right + 0.5).toBe(true);
   expect((await bio.boundingBox())!.height).toBeGreaterThan(30); // it wrapped onto a second line
   await settle(page, "long", info.project.name);
+});
+
+test("a mistyped path on a seeded site: 404, with a link back to the page", async ({ page }, info) => {
+  const res = await page.goto("/youtub");
+  expect(res!.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here");
+  await expect(page.getByRole("link", { name: `Go to ${porch.name}’s page` })).toHaveAttribute("href", "/");
+  await settle(page, "notfound-seeded", info.project.name);
 });

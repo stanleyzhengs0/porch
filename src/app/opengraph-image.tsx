@@ -14,6 +14,7 @@ export default async function Card() {
   const id = await firstProfileId();
   const me = id && (await readProfile(id));
   if (!me) return new Response(null, { status: 404 });
+  const bio = me.bio.length > 140 ? `${me.bio.slice(0, 139).trimEnd()}…` : me.bio; // four lines at most, so a long bio stays on the card
   const photo = `data:image/jpeg;base64,${(await readFile(join(process.cwd(), "public", me.portrait))).toString("base64")}`;
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 72, padding: "0 96px", background: "#f3f3f2", color: "#161616" }}>
@@ -22,7 +23,7 @@ export default async function Card() {
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20, flex: 1 }}>
         <div style={{ fontSize: 76, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{me.name}</div>
-        <div style={{ fontSize: 34, color: "#5c5c5a", lineHeight: 1.35 }}>{me.bio}</div>
+        <div style={{ fontSize: 34, color: "#5c5c5a", lineHeight: 1.35 }}>{bio}</div>
       </div>
     </div>,
     size,

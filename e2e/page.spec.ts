@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { porch } from "../src/config/porch";
+import { porchLight } from "../src/lib/porch-light";
 import { close, firstProfileId, readLinks, readProfile } from "../src/db/index.ts";
 
 test.afterAll(close);
@@ -45,9 +46,14 @@ test("the links sit above the fold and nothing overflows sideways", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the porch light says the owner's time", async ({ page }) => {
+test("the porch light says the owner's time, in the profile's time zone", async ({ page }) => {
+  const before = new Date();
   await page.goto("/");
-  await expect(page.getByTestId("porch-light")).toHaveText(/Porch light’s (on|off) · \d{1,2}:\d\d\s?[ap]m for me/);
+  const light = page.getByTestId("porch-light");
+  await expect(light).toHaveText(/Porch light’s (on|off) · \d{1,2}:\d\d\s?[ap]m for me/);
+  const shown = (await light.textContent())!.trim();
+  // the seed's time zone; either side of the load, in case the minute turned
+  expect([porchLight(before, porch.timeZone).words, porchLight(new Date(), porch.timeZone).words]).toContain(shown);
 });
 
 test("share copies the link where there is no share sheet", async ({ page, context }) => {

@@ -21,11 +21,12 @@ const profile = cache(async () => {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { me } = await profile();
+  const description = me.bio || `${me.name}’s links`; // an empty bio still gets a preview line
   return {
     title: me.name,
-    description: me.bio,
-    openGraph: { title: me.name, description: me.bio, url: "/", type: "profile" },
-    twitter: { card: "summary_large_image", title: me.name, description: me.bio },
+    description,
+    openGraph: { title: me.name, description, url: "/", type: "profile" },
+    twitter: { card: "summary_large_image", title: me.name, description },
   };
 }
 

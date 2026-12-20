@@ -1,5 +1,5 @@
 // The not-found and error screens: an empty Polaroid and one short line, in the page's look.
-export function Notice({ title, line }: { title: string; line: string }) {
+export function Notice({ title, line, children }: { title: string; line: string; children?: React.ReactNode }) {
   return (
     <main className="notice">
       <div className="pin" aria-hidden="true">
@@ -10,6 +10,7 @@ export function Notice({ title, line }: { title: string; line: string }) {
       <div className="who">
         <h1>{title}</h1>
         <p className="bio">{line}</p>
+        {children}
       </div>
     </main>
   );
