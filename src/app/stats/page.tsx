@@ -3,10 +3,9 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isOwner } from "@/lib/owner";
-import { porch } from "@/config/porch";
 import { marks } from "@/components/marks";
 import { rangeWords, summarize } from "@/lib/stats";
-import { firstProfileId, readHits } from "@/db";
+import { firstProfileId, readHits, readLinks, readProfile } from "@/db";
 
 export const metadata: Metadata = { title: "Stats", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -19,7 +18,11 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   if (!isOwner((await headers()).get("authorization"), process.env.PORCH_STATS_PASSWORD)) notFound();
   const days = (await searchParams).days === "30" ? 30 : 7;
   const now = Date.now();
-  const s = summarize(await readHits(await firstProfileId(), now - (days + 1) * 86_400_000), porch.links.map((l) => l.platform), days, now, porch.timeZone);
+  const id = await firstProfileId();
+  const me = id && (await readProfile(id));
+  if (!id || !me) notFound();
+  const links = await readLinks(id, true); // hidden ones too: their clicks stay counted
+  const s = summarize(await readHits(id, now - (days + 1) * 86_400_000), links.map((l) => String(l.id)), days, now, me.timeZone);
   const peak = Math.max(1, ...s.daily.map((d) => d.views));
   const ticks = [s.daily[0], s.daily[Math.floor(days / 2)], s.daily.at(-1)!];
 
@@ -59,11 +62,11 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
       <section aria-labelledby="links">
         <h2 id="links">Links</h2>
         <ul className="rows">
-          {s.links.map((l) => {
-            const link = porch.links.find((x) => x.platform === l.id)!;
+          {s.links.map((l, i) => {
+            const link = links[i], mark = marks[link.platform];
             return (
               <li key={l.id}>
-                <span className={`mark ${marks[link.platform].cls}`} aria-hidden="true">{marks[link.platform].svg}</span>
+                <span className={`mark ${mark?.cls ?? ""}`} aria-hidden="true">{mark?.svg}</span>
                 <span className="what">
                   <b>{link.label}</b>
                   <span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(1, l.ctr) * 100}%` }} /></span>

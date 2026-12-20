@@ -3,28 +3,49 @@ import { defineConfig } from "@playwright/test";
 const sizes = { phone: { width: 390, height: 844 }, tablet: { width: 768, height: 1024 }, desktop: { width: 1440, height: 900 } };
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (CLAUDE.md, Commands)");
+// as withDatabase in src/db/fresh.ts, which Playwright can't load
+const named = (name: string) => Object.assign(new URL(process.env.DATABASE_URL!), { pathname: `/${name}` }).href;
 // The run's own database, recreated by the server's command; the tests read it too (e2e/db.spec.ts).
-process.env.DATABASE_URL = Object.assign(new URL(process.env.DATABASE_URL), { pathname: "/porch_e2e" }).href; // as withDatabase in src/db/fresh.ts, which Playwright can't load
+process.env.DATABASE_URL = named("porch_e2e");
+process.env.PORCH_E2E_EDIT_URL = named("porch_e2e_edit"); // e2e/edit.spec.ts writes there
+
+// Each of the page's other states on a server and database of its own (`node src/db/fresh.ts <state>`).
+const states = { empty: 3102, long: 3103, bare: 3104, edit: 3105 };
 
 export default defineConfig({
   testDir: "e2e",
   webServer: [
     {
+      timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "node src/db/fresh.ts && npm run start -- -p 3100",
       env: { DATABASE_URL: process.env.DATABASE_URL, PORCH_STATS_PASSWORD: "e2e" },
       url: "http://localhost:3100",
       reuseExistingServer: false,
     },
-    // Postgres unreachable: nothing listens on port 1.
+    // Postgres unreachable: nothing listens on port 1. Ready when a static file answers, so a page that needs the database fails its own test (#28).
     {
+      timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "npm run start -- -p 3101",
       env: { DATABASE_URL: "postgres://localhost:1/porch", PORCH_STATS_PASSWORD: "e2e" },
-      url: "http://localhost:3101",
+      url: "http://localhost:3101/me.jpg",
       reuseExistingServer: false,
     },
+    ...Object.entries(states).map(([state, port]) => ({
+      timeout: 120_000, // six servers start at once; CI is slower than the Mac
+      command: `node src/db/fresh.ts ${state} && npm run start -- -p ${port}`,
+      env: { DATABASE_URL: named(`porch_e2e_${state}`), PORCH_STATS_PASSWORD: "e2e" },
+      url: `http://localhost:${port}/me.jpg`,
+      reuseExistingServer: false,
+    })),
   ],
   use: { baseURL: "http://localhost:3100", channel: "chrome" },
-  projects: Object.entries(sizes).flatMap(([name, viewport]) =>
-    (["light", "dark"] as const).map((colorScheme) => ({ name: `${name}-${colorScheme}`, use: { viewport, colorScheme } })),
-  ),
+  projects: [
+    // Runs before any test visits the page: proves the run starts on an empty hits table (#28).
+    { name: "fresh", testMatch: "fresh.setup.ts" },
+    ...Object.entries(sizes).flatMap(([name, viewport]) =>
+      (["light", "dark"] as const).map((colorScheme) => ({ name: `${name}-${colorScheme}`, use: { viewport, colorScheme }, testIgnore: "edit.spec.ts", dependencies: ["fresh"] })),
+    ),
+    // The tests that change rows, in workers of their own (so their database client is the edit server's) on a database no other test reads.
+    { name: "edit", testMatch: "edit.spec.ts", use: { viewport: sizes.desktop, baseURL: `http://localhost:${states.edit}` } },
+  ],
 });

@@ -8,7 +8,7 @@ import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
 
 const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
 process.env.DATABASE_URL = url; // the client reads it on first use
-const { addHit, readHits, firstProfileId } = await import("./index.ts");
+const { addHit, readHits, firstProfileId, readProfile, readLinks, updateLink } = await import("./index.ts");
 const { seed } = await import("./seed.ts");
 const { close } = await import("./client.ts");
 const sql = postgres(url, { onnotice: () => {} });
@@ -72,6 +72,32 @@ test("a hit is stored under its profile, and only that profile reads it back", a
   assert.deepEqual(await readHits(mine, ts + 1), []);
   const [row] = await sql`SELECT profile_id, source FROM hits WHERE link = 'youtube'`;
   assert.deepEqual({ ...row }, { profile_id: mine, source: "instagram.com" });
+});
+
+test("the page's profile and its links, visible ones in position order, read fresh after a change (#18)", async () => {
+  const { porch } = await import("../config/porch.ts");
+  const mine = await firstProfileId();
+  assert.deepEqual(await readProfile(mine), { name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt, signature: porch.signature, timeZone: porch.timeZone });
+  const [yt, tt, ig] = await readLinks(mine, true);
+  assert.deepEqual([yt, tt, ig].map((l) => [l.label, l.handle, l.line, l.url, l.visible]), porch.links.map((l) => [l.label, l.handle, l.says, l.href, true]));
+  await updateLink(mine, ig.id, { position: -1, label: "Insta" });
+  await updateLink(mine, tt.id, { visible: false });
+  assert.deepEqual((await readLinks(mine)).map((l) => l.label), ["Insta", "YouTube"]);
+  assert.deepEqual((await readLinks(mine, true)).map((l) => l.label), ["Insta", "YouTube", "TikTok"]);
+  const [{ id: other }] = await sql`SELECT id FROM profiles WHERE handle = 'other'`;
+  assert.equal(await readProfile(other + 100), undefined);
+  assert.deepEqual(await readLinks(other), []);
+  await updateLink(other, yt.id, { label: "Theirs" }); // another profile's link id changes nothing
+  assert.equal((await readLinks(mine))[1].label, "YouTube");
+  // only the named columns change: a request body passed straight through can't move a link to another profile
+  await updateLink(mine, ig.id, { position: 2, label: "Instagram", profileId: other } as Parameters<typeof updateLink>[2]);
+  assert.deepEqual((await readLinks(mine, true)).map((l) => l.label), ["YouTube", "TikTok", "Instagram"]);
+  await updateLink(mine, tt.id, { visible: true });
+});
+
+test("the config is only the seed's input: no page, route or component imports it (#18)", () => {
+  const users = files("src").filter((f) => !f.startsWith(join("src", "config")) && f !== join("src", "db", "seed.ts") && !f.endsWith(".test.ts"));
+  for (const f of users) assert.ok(!/config\/porch/.test(readFileSync(f, "utf8")), `${f} imports src/config/porch.ts`);
 });
 
 const files = (dir: string): string[] =>
