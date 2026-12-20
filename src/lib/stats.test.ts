@@ -43,6 +43,14 @@ test("a hit is checked at the door", () => {
   assert.equal(parseHit({ kind: "view", ref: "x".repeat(3000) }, ids)?.ref.length, 500);
 });
 
+test("a click names its link by id, and only this profile's visible links count (#18)", () => {
+  const visible = ["4", "7"]; // the page's visible link ids, as the beacon sends them from data-link
+  assert.deepEqual(parseHit({ kind: "click", link: "7" }, visible), { kind: "click", link: "7", ref: "", touch: false });
+  assert.equal(parseHit({ kind: "click", link: "5" }, visible), null); // hidden, or another profile's
+  assert.equal(parseHit({ kind: "click", link: 7 }, visible), null);
+  assert.equal(parseHit({ kind: "click", link: "youtube" }, visible), null);
+});
+
 test("the summary over the last N days, per link", () => {
   const now = new Date("2026-12-18T12:00:00Z").getTime();
   const day = 86_400_000;

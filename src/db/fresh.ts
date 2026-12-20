@@ -1,4 +1,6 @@
-// `node src/db/fresh.ts`: drops and recreates DATABASE_URL's database, migrates and seeds it, so a gate starts on no earlier run's hits.
+// `node src/db/fresh.ts [state]`: drops and recreates DATABASE_URL's database, migrates and seeds it, so a gate starts on no earlier run's hits.
+// A state sets up one of the page's cases for e2e (playwright.config.ts): bare (not seeded), empty (no visible links),
+// long (a 60-character bio and a 40-character link line), edit (a second profile with a link, for the refusals).
 import { execFileSync } from "node:child_process";
 import postgres from "postgres";
 
@@ -22,10 +24,24 @@ export const migrate = (url: string) => execFileSync("npx", ["drizzle-kit", "mig
 if (import.meta.main) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
+  const state = process.argv[2];
   await recreate(url);
   migrate(url);
-  const { seed } = await import("./seed.ts");
-  const { close } = await import("./client.ts");
-  await seed();
-  await close();
+  if (state !== "bare") {
+    const { seed } = await import("./seed.ts");
+    const { close, db } = await import("./client.ts");
+    const { links, profiles } = await import("./schema.ts");
+    const { eq } = await import("drizzle-orm");
+    await seed();
+    if (state === "empty") await db().update(links).set({ visible: false });
+    if (state === "long") {
+      await db().update(profiles).set({ bio: "Long-form builds, start to end, filmed at my desk in Queens." });
+      await db().update(links).set({ line: "Every build, from a blank file to an app" }).where(eq(links.position, 0));
+    }
+    if (state === "edit") {
+      const [p] = await db().insert(profiles).values({ handle: "other", name: "Other", bio: "", portrait: "", portraitAlt: "", signature: "", timeZone: "UTC" }).returning();
+      await db().insert(links).values({ profileId: p.id, platform: "youtube", label: "Theirs", handle: "@other", line: "", url: "https://example.com/", position: 0 });
+    }
+    await close();
+  }
 }

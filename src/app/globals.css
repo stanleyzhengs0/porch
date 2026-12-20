@@ -109,3 +109,8 @@ main.stats { width: min(100%, 640px); display: block; justify-items: stretch; pa
 .num span { color: var(--soft); font-size: 14px; }
 .none { color: var(--soft); }
 @media (max-width: 480px) { .totals dd { font-size: 32px; } .stats header { align-items: flex-start; } }
+
+/* The not-found and error screens (components/notice.tsx): an empty Polaroid, centred */
+main.notice { min-height: 100svh; align-content: center; padding-bottom: max(56px, 12svh); }
+.notice .pin { --w: 168px; margin-top: 0; }
+.notice .sig { height: calc(var(--w) * .22); }

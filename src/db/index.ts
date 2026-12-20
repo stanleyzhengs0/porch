@@ -4,15 +4,30 @@ import type { Hit } from "../lib/stats.ts";
 import { db } from "./client.ts";
 
 export { close } from "./client.ts";
-import { hits, profiles } from "./schema.ts";
+import { hits, links, profiles } from "./schema.ts";
 
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
 let first: number | undefined;
 export async function firstProfileId() {
   if (first) return first; // saves a query per hit; two cold requests both store the same id, so the race is harmless
   const [p] = await db().select({ id: profiles.id }).from(profiles).orderBy(asc(profiles.id)).limit(1);
-  if (!p) throw new Error("no profile: run npm run db:seed");
-  return (first = p.id);
+  return (first = p?.id); // undefined: not seeded yet (npm run db:seed)
+}
+
+export async function readProfile(profileId: number) {
+  const [p] = await db().select({ name: profiles.name, bio: profiles.bio, portrait: profiles.portrait, portraitAlt: profiles.portraitAlt, signature: profiles.signature, timeZone: profiles.timeZone })
+    .from(profiles).where(eq(profiles.id, profileId));
+  return p;
+}
+
+// The page's links in position order; `hidden` adds the hidden ones, for stats.
+export async function readLinks(profileId: number, hidden = false) {
+  return db().select({ id: links.id, platform: links.platform, label: links.label, handle: links.handle, line: links.line, url: links.url, visible: links.visible })
+    .from(links).where(and(eq(links.profileId, profileId), hidden ? undefined : eq(links.visible, true))).orderBy(asc(links.position), asc(links.id));
+}
+
+export async function updateLink(profileId: number, linkId: number, change: Partial<{ label: string; position: number; visible: boolean }>) {
+  await db().update(links).set(change).where(and(eq(links.profileId, profileId), eq(links.id, linkId)));
 }
 
 export async function addHit(profileId: number, h: Hit) {

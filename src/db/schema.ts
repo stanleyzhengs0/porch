@@ -33,7 +33,8 @@ export const hits = pgTable("hits", {
   profileId: profileId(),
   ts: timestamp({ withTimezone: true }).notNull(),
   kind: text({ enum: ["view", "click"] }).notNull(),
-  link: text(), // the link's platform, as the beacon names it
+  // shortcut: the link's id as text, no foreign key; make it an integer link_id referencing links when links can be deleted.
+  link: text(), // the clicked link's id, as the beacon sends it from data-link
   source: text(), // the referring host; null is Direct
   device: text({ enum: ["phone", "tablet", "desktop"] }).notNull(),
 }, (t) => [index("hits_profile_ts").on(t.profileId, t.ts)]);

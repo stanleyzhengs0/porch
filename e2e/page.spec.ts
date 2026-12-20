@@ -1,17 +1,40 @@
 import { test, expect } from "@playwright/test";
 import { porch } from "../src/config/porch";
+import { close, firstProfileId, readLinks, readProfile } from "../src/db/index.ts";
 
-test("shows the owner and every link, each opening its platform", async ({ page }) => {
+test.afterAll(close);
+
+test("shows the first profile and its links from the database, each opening its platform", async ({ page }) => {
+  const id = (await firstProfileId())!;
+  const [me, rows] = [(await readProfile(id))!, await readLinks(id)];
+  expect(me.name).toBe(porch.name); // the seed's
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(porch.name);
-  await expect(page.getByText(porch.bio)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(me.name);
+  await expect(page.getByText(me.bio)).toBeVisible();
+  await expect(page.getByRole("img", { name: me.portraitAlt })).toBeVisible();
+  await expect(page.locator(".sig")).toHaveText(me.signature);
   const links = page.getByRole("list").getByRole("link");
-  await expect(links).toHaveCount(porch.links.length);
-  for (const [i, l] of porch.links.entries()) {
-    await expect(links.nth(i)).toHaveAttribute("href", l.href);
+  await expect(links).toHaveCount(rows.length);
+  for (const [i, l] of rows.entries()) {
+    await expect(links.nth(i)).toHaveAttribute("href", l.url);
     await expect(links.nth(i)).toHaveAttribute("target", "_blank");
-    await expect(links.nth(i)).toHaveAccessibleName(`${l.label}, ${l.handle}, ${l.says}`, { ignoreCase: false });
+    await expect(links.nth(i)).toHaveAccessibleName(`${l.label}, ${l.handle}, ${l.line}`, { ignoreCase: false });
+    await expect(links.nth(i).locator(".mark svg")).toHaveCount(1);
     expect((await links.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(56);
+  }
+});
+
+test("the title, description and share cards come from the profile", async ({ page, request }) => {
+  const me = (await readProfile((await firstProfileId())!))!;
+  await page.goto("/");
+  await expect(page).toHaveTitle(me.name);
+  const meta = (key: string) => page.locator(`meta[name="${key}"], meta[property="${key}"]`).first().getAttribute("content");
+  expect(await meta("description")).toBe(me.bio);
+  for (const key of ["og:title", "twitter:title"]) expect(await meta(key)).toBe(me.name);
+  for (const key of ["og:description", "twitter:description"]) expect(await meta(key)).toBe(me.bio);
+  for (const key of ["og:image", "twitter:image"]) {
+    const res = await request.get(new URL((await meta(key))!).pathname);
+    expect(res.headers()["content-type"]).toBe("image/png");
   }
 });
 

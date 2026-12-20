@@ -10,18 +10,19 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 
 | File | Owns |
 |---|---|
-| `src/config/porch.ts` | everything the page shows: name, bio, portrait, time zone, links |
-| `src/app/page.tsx` | the page: Polaroid, name, bio, porch light, the links |
+| `src/config/porch.ts` | the seed's input only (the first profile and its links); nothing else imports it |
+| `src/app/page.tsx` | the page, read from the database per request: Polaroid, name, bio, porch light, the visible links; its title and description |
 | `src/app/globals.css` | every style, ported from the mock (tokens, light and dark) |
-| `src/app/layout.tsx` | fonts, metadata, the entrance |
+| `src/app/layout.tsx` | fonts, `metadataBase`, the entrance |
+| `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line) |
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
-| `src/components/` | `Share`, `PorchLight` (client), the platform `marks`; the beacon is `src/lib/beacon-script.ts`, inlined |
+| `src/components/` | `Share`, `PorchLight` (client), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |
 | `src/lib/stats.ts`, `owner.ts` | P-2's rules (tested), the owner check (tested) |
-| `src/db/` | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts`; tested in `db.test.ts` on a throwaway database |
+| `src/db/` | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database |
 | `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
 | `src/app/api/hit/route.ts`, `src/app/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page, the owner gate |
-| `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); saves `e2e/shots/` for QA |
+| `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
 | `docs/agents.md`, `docs/qa.md` | each agent's brief, QA's rubric (`docs/run-log.md`: history up to the move to GitHub) |
