@@ -52,10 +52,9 @@ test("the seed makes the first profile and its three links from the config, once
   await seed();
   const profiles = await sql`SELECT * FROM profiles`;
   assert.equal(profiles.length, 1);
-  assert.equal(profiles[0].handle, "stanley");
-  assert.equal(profiles[0].name, porch.name);
-  assert.equal(profiles[0].time_zone, porch.timeZone);
-  assert.equal(profiles[0].portrait_alt, porch.portrait.alt);
+  const { handle, name, bio, portrait, portrait_alt, signature, time_zone } = profiles[0];
+  assert.deepEqual({ handle, name, bio, portrait, portrait_alt, signature, time_zone },
+    { handle: "stanley", name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portrait_alt: porch.portrait.alt, signature: porch.signature, time_zone: porch.timeZone });
   const links = await sql`SELECT platform, label, handle, line, url, position, visible FROM links ORDER BY position`;
   assert.deepEqual(links.map((l) => ({ ...l })), porch.links.map((l, i) => ({ platform: l.platform, label: l.label, handle: l.handle, line: l.says, url: l.href, position: i, visible: true })));
   assert.equal(await firstProfileId(), profiles[0].id);
@@ -85,8 +84,9 @@ test("SQLite is gone", () => {
 });
 
 test("only src/db talks to the database, and its every function takes the profile first", () => {
-  for (const f of files("src").filter((f) => !f.startsWith(join("src", "db")))) {
-    const imports = [...readFileSync(f, "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
+  for (const f of ["src", "e2e", "tools"].flatMap(files).filter((f) => !f.startsWith(join("src", "db")))) {
+    // from "x", import "x" and import("x"): every way a file can reach a module
+    const imports = [...readFileSync(f, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
     for (const i of imports) assert.ok(!/^(drizzle-orm|postgres)(\/|$)|db\/(client|schema)/.test(i), `${f} imports ${i}`);
   }
   const api = readFileSync("src/db/index.ts", "utf8");

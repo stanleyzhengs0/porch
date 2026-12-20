@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { porch } from "../src/config/porch";
-import { firstProfileId, readHits } from "../src/db/index.ts";
-import { close } from "../src/db/client.ts";
+import { close, firstProfileId, readHits } from "../src/db/index.ts";
 
 const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 test.use({ userAgent: mac });

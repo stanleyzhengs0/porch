@@ -2,6 +2,8 @@
 import { and, asc, eq, gte } from "drizzle-orm";
 import type { Hit } from "../lib/stats.ts";
 import { db } from "./client.ts";
+
+export { close } from "./client.ts";
 import { hits, profiles } from "./schema.ts";
 
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
