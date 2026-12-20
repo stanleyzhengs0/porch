@@ -94,7 +94,7 @@ Order 1 · Size M · #17. Drizzle, the first migration, `src/db/`, and CI on a r
 7. Every read and write goes through a function in `src/db/` whose first argument is the profile (its id); no file outside `src/db/` imports `drizzle-orm`, the driver or the client. *(unit: a test that scans `src/` imports)*
 8. One driver for every environment, the one that talks to both a local Postgres and Neon's pooled URL (chosen: `postgres` or `pg`, the builder's pick, said in the pull request).
 9. The gates run against `DATABASE_URL`: on the Mac a local Postgres (Homebrew `postgresql@17` (chosen), steps in `CLAUDE.md`), in CI a `postgres:17` service container. Playwright and Lighthouse each start on a database the gate recreates and migrates first, so no run sees an earlier run's hits. *(CI green; a second local `npm run gates` in a row is green)*
-10. Error: if Postgres is unreachable, `POST /api/hit` answers 503 and the public page still renders and loads with no console error. *(Playwright, one project, against a second server whose `DATABASE_URL` points at a closed port)*
+10. Error: if Postgres is unreachable, `POST /api/hit` answers 503 and the public page still renders and loads with no console error (other than Chrome's own "Failed to load resource" line for that 503). *(Playwright, one project, against a second server whose `DATABASE_URL` points at a closed port)*
 
 ### 2. The page from the database
 
@@ -184,7 +184,7 @@ open previews.
 
 1. A pull request gets a Vercel preview link whose `/api/health` answers 200 with that pull request's commit, on a Neon preview branch, not production's database. *(CI: the Vercel check on the pull request; the agent fetches `/api/health`)*
 2. The production deploy runs the migrations and the seed once; `/` shows the real handles and the approved bio and lines. *(owner check; screenshot `e2e/shots/live/page-phone.png`)*
-3. The owner signs in on production with his GitHub account and lands on `/admin/stats`; a second GitHub account is refused with the wrong-account message. *(owner check; screenshots `e2e/shots/live/login-denied.png`, `live/admin-stats.png`)*
+3. The owner signs in on production with their GitHub account and lands on `/admin/stats`; a second GitHub account is refused with the wrong-account message. *(owner check; screenshots `e2e/shots/live/login-denied.png`, `live/admin-stats.png`)*
 4. The owner can sign in on a preview too, through production's callback (Auth.js's redirect proxy, `AUTH_REDIRECT_PROXY_URL` (chosen)), so the acceptance agent's owner walk works on the preview. *(owner check)*
 5. A missing env var in a Vercel environment fails that deploy's start with the variable named in Vercel's logs. *(owner check, once, on a preview with `OWNER_GITHUB_ID` removed and then restored)*
 6. Merging to master doesn't change production on its own: production's `/api/health` keeps the old commit until the owner approves (promotes) the new deploy, per the runbook. *(owner check)*
@@ -195,13 +195,13 @@ open previews.
 
 Order 8 · Size S · #24 · **blocked on the owner.** The product domain in front of the page; the bio link goes out.
 
-The owner provides: the domain (`porch.link` or his pick), bought at a registrar and added in Vercel's Domains with the DNS
+The owner provides: the domain (`porch.link` or the owner's pick), bought at a registrar and added in Vercel's Domains with the DNS
 records Vercel asks for; the production OAuth app's homepage and callback changed to `https://<domain>/…`; `PORCH_URL` set to
 `https://<domain>` in Vercel's Production env.
 
 1. `https://<domain>/` serves the page over a valid certificate; `http://` and `www.` redirect to `https://<domain>/` with 308 (chosen: the bare domain is the one link). *(the agent's `curl -I` output on the issue)*
 2. The canonical URL, the Open Graph `og:url` and the share card name the domain. *(the agent reads the meta tags on production)*
 3. Sign-in works on the domain and lands on `/admin/stats`. *(owner check)*
-4. The bio link, put in his Instagram, TikTok and YouTube bios, opens the page on his iPhone inside each app's browser, the links open their platform, and Share works. *(owner check; screenshots `e2e/shots/live/instagram.png`, `live/tiktok.png`, `live/youtube.png`)*
+4. The bio link, put in their Instagram, TikTok and YouTube bios, opens the page on their iPhone inside each app's browser, the links open their platform, and Share works. *(owner check; screenshots `e2e/shots/live/instagram.png`, `live/tiktok.png`, `live/youtube.png`)*
 5. Those three visits show in `/admin/stats` with Instagram, TikTok and YouTube as where they came from (or Direct where the app sends no referrer, which is said on the issue). *(owner check; screenshot `e2e/shots/live/admin-stats-sources.png`)*
 6. Lighthouse ≥ 95 on `https://<domain>/`, mobile and desktop, SEO included. *(the agent runs `tools/lighthouse.mjs` against the URL and posts the lines)*

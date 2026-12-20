@@ -17,7 +17,9 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
 | `src/components/` | `Share`, `PorchLight` (client), the platform `marks`; the beacon is `src/lib/beacon-script.ts`, inlined |
-| `src/lib/stats.ts`, `store.ts`, `owner.ts` | P-2's rules (tested), the SQLite stand-in (`addHit`/`readHits`), the owner check (tested) |
+| `src/lib/stats.ts`, `owner.ts` | P-2's rules (tested), the owner check (tested) |
+| `src/db/` | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts`; tested in `db.test.ts` on a throwaway database |
+| `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
 | `src/app/api/hit/route.ts`, `src/app/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page, the owner gate |
 | `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
@@ -26,6 +28,14 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 
 ## Commands
 
+**Postgres on the Mac** (once): `brew install postgresql@17 && brew services start postgresql@17`, then
+`/opt/homebrew/opt/postgresql@17/bin/createdb porch_dev`, and in your shell profile
+`export DATABASE_URL=postgres://localhost:5432/porch_dev` (put the same line, without `export`, in `.env.local` for `next dev`).
+Every gate needs `DATABASE_URL`: the unit tests make and drop their own `porch_test_<pid>`, Playwright and Lighthouse
+recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `postgres:17` service container.
+
+- `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once. `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
+- A schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <what>` and commit the new migration; CI fails if the schema and `drizzle/` disagree.
 - `npm run gates` — everything a story must pass: `npm run check` (unit tests, types, build, Playwright with axe), then `npm run lighthouse`. CI runs it on every pull request.
 - `npm run check` — the fast gates, before every commit.
 - `npm test` — unit tests (`node --test`, no framework). `npm run e2e` — Playwright on the built app.

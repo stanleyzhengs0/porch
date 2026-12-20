@@ -11,6 +11,16 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: porch
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/porch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +28,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Migrations apply to an empty database, and a second run changes nothing
+        run: npm run db:migrate && npm run db:migrate
+      - name: The schema and drizzle/ agree (generate makes no new migration)
+        run: |
+          npx drizzle-kit generate
+          test -z "$(git status --porcelain drizzle)" || { git status --porcelain drizzle; exit 1; }
       - run: npm run gates
       - if: always()
         uses: actions/upload-artifact@v4

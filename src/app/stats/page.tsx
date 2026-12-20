@@ -6,7 +6,7 @@ import { isOwner } from "@/lib/owner";
 import { porch } from "@/config/porch";
 import { marks } from "@/components/marks";
 import { rangeWords, summarize } from "@/lib/stats";
-import { readHits } from "@/lib/store";
+import { firstProfileId, readHits } from "@/db";
 
 export const metadata: Metadata = { title: "Stats", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   if (!isOwner((await headers()).get("authorization"), process.env.PORCH_STATS_PASSWORD)) notFound();
   const days = (await searchParams).days === "30" ? 30 : 7;
   const now = Date.now();
-  const s = summarize(readHits(now - (days + 1) * 86_400_000), porch.links.map((l) => l.platform), days, now, porch.timeZone);
+  const s = summarize(await readHits(await firstProfileId(), now - (days + 1) * 86_400_000), porch.links.map((l) => l.platform), days, now, porch.timeZone);
   const peak = Math.max(1, ...s.daily.map((d) => d.views));
   const ticks = [s.daily[0], s.daily[Math.floor(days / 2)], s.daily.at(-1)!];
 

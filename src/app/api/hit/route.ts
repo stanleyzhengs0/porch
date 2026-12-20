@@ -1,6 +1,6 @@
 import { porch } from "@/config/porch";
 import { deviceOf, isBot, parseHit, refHost } from "@/lib/stats";
-import { addHit } from "@/lib/store";
+import { addHit, firstProfileId } from "@/db";
 
 const ids = porch.links.map((l) => l.platform);
 
@@ -14,7 +14,13 @@ export async function POST(req: Request) {
   // shortcut: no rate limit, so a script can fill the table with fake views; add a per-IP counter in memory if that starts.
   const hit = parseHit(safeJSON(body), ids);
   if (!hit) return new Response(null, { status: 400 });
-  if (!isBot(ua)) addHit({ ts: Date.now(), kind: hit.kind, link: hit.link, ref: refHost(hit.ref, new URL(req.url).hostname), device: deviceOf(ua, hit.touch) });
+  if (isBot(ua)) return new Response(null, { status: 204 });
+  try {
+    await addHit(await firstProfileId(), { ts: Date.now(), kind: hit.kind, link: hit.link, ref: refHost(hit.ref, new URL(req.url).hostname), device: deviceOf(ua, hit.touch) });
+  } catch (e) {
+    console.error("hit not stored:", e);
+    return new Response(null, { status: 503 }); // the database is down; the page itself doesn't need it
+  }
   return new Response(null, { status: 204 });
 }
 

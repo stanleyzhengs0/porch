@@ -1,0 +1,102 @@
+// R1 #17: the schema, the migration, the seed and the hit functions, on a throwaway Postgres database of their own.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import postgres from "postgres";
+import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
+
+const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
+process.env.DATABASE_URL = url; // the client reads it on first use
+const { addHit, readHits, firstProfileId } = await import("./index.ts");
+const { seed } = await import("./seed.ts");
+const { close } = await import("./client.ts");
+const sql = postgres(url, { onnotice: () => {} });
+
+before(async () => { await recreate(url); migrate(url); });
+after(async () => { await sql.end(); await close(); await drop(url); });
+
+test("the migration makes profiles, links and hits, each tied to a profile", async () => {
+  const cols = await sql`SELECT table_name, column_name, is_nullable FROM information_schema.columns WHERE table_schema = 'public'`;
+  const of = (t: string) => cols.filter((c) => c.table_name === t).map((c) => c.column_name).sort();
+  assert.deepEqual(of("profiles"), ["bio", "handle", "id", "name", "portrait", "portrait_alt", "signature", "theme", "time_zone"]);
+  assert.deepEqual(of("links"), ["handle", "id", "label", "line", "platform", "position", "profile_id", "url", "visible"]);
+  assert.deepEqual(of("hits"), ["device", "id", "kind", "link", "profile_id", "source", "ts"]);
+  for (const t of ["links", "hits"]) {
+    assert.equal(cols.find((c) => c.table_name === t && c.column_name === "profile_id")!.is_nullable, "NO", `${t}.profile_id`);
+    const [fk] = await sql`SELECT ccu.table_name, ccu.column_name FROM information_schema.table_constraints tc
+      JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name
+      JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name
+      WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_name = ${t} AND kcu.column_name = 'profile_id'`;
+    assert.deepEqual({ ...fk }, { table_name: "profiles", column_name: "id" }, `${t}.profile_id references profiles`);
+  }
+});
+
+test("a handle is unique whatever its case", async () => {
+  const row = { name: "x", bio: "", portrait: "", portrait_alt: "", signature: "", time_zone: "UTC" };
+  await sql`INSERT INTO profiles ${sql({ ...row, handle: "Case" })}`;
+  await assert.rejects(sql`INSERT INTO profiles ${sql({ ...row, handle: "cASE" })}`, /unique/);
+  await sql`DELETE FROM profiles WHERE lower(handle) = 'case'`;
+});
+
+test("migrating again changes nothing and exits 0", async () => {
+  const tables = () => sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`;
+  const was = await tables();
+  migrate(url); // throws on a non-zero exit
+  assert.deepEqual(await tables(), was);
+});
+
+test("the seed makes the first profile and its three links from the config, once", async () => {
+  const { porch } = await import("../config/porch.ts");
+  await seed();
+  await seed();
+  const profiles = await sql`SELECT * FROM profiles`;
+  assert.equal(profiles.length, 1);
+  const { handle, name, bio, portrait, portrait_alt, signature, time_zone } = profiles[0];
+  assert.deepEqual({ handle, name, bio, portrait, portrait_alt, signature, time_zone },
+    { handle: "stanley", name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portrait_alt: porch.portrait.alt, signature: porch.signature, time_zone: porch.timeZone });
+  const links = await sql`SELECT platform, label, handle, line, url, position, visible FROM links ORDER BY position`;
+  assert.deepEqual(links.map((l) => ({ ...l })), porch.links.map((l, i) => ({ platform: l.platform, label: l.label, handle: l.handle, line: l.says, url: l.href, position: i, visible: true })));
+  assert.equal(await firstProfileId(), profiles[0].id);
+});
+
+test("a hit is stored under its profile, and only that profile reads it back", async () => {
+  const mine = await firstProfileId();
+  const [{ id: other }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, signature, time_zone)
+    VALUES ('other', 'Other', '', '', '', '', 'UTC') RETURNING id`;
+  const ts = Date.now();
+  await addHit(mine, { ts, kind: "click", link: "youtube", ref: "instagram.com", device: "phone" });
+  await addHit(other, { ts, kind: "view", link: null, ref: "other.test", device: "desktop" });
+  assert.deepEqual(await readHits(mine, ts - 1000), [{ ts, kind: "click", link: "youtube", ref: "instagram.com", device: "phone" }]);
+  assert.deepEqual((await readHits(other, ts - 1000)).map((h) => h.ref), ["other.test"]);
+  assert.deepEqual(await readHits(mine, ts + 1), []);
+  const [row] = await sql`SELECT profile_id, source FROM hits WHERE link = 'youtube'`;
+  assert.deepEqual({ ...row }, { profile_id: mine, source: "instagram.com" });
+});
+
+const files = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.(ts|tsx|mjs)$/.test(e.name) ? [join(dir, e.name)] : []));
+
+test("SQLite is gone", () => {
+  const gone = ["node:" + "sqlite", "PORCH" + "_DB"]; // split so this file doesn't find itself
+  for (const f of [...files("src"), ...files("e2e")]) for (const word of gone) assert.ok(!readFileSync(f, "utf8").includes(word), `${f} mentions ${word}`);
+  assert.throws(() => readFileSync("src/lib/store.ts"));
+});
+
+test("only src/db talks to the database, and its every function takes the profile first", () => {
+  for (const f of ["src", "e2e", "tools"].flatMap(files).filter((f) => !f.startsWith(join("src", "db")))) {
+    // from "x", import "x" and import("x"): every way a file can reach a module
+    const imports = [...readFileSync(f, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
+    for (const i of imports) assert.ok(!/^(drizzle-orm|postgres)(\/|$)|db\/(client|schema)/.test(i), `${f} imports ${i}`);
+  }
+  const api = readFileSync("src/db/index.ts", "utf8");
+  const fns = [...api.matchAll(/export (?:(?:async )?function (\w+)\(|const (\w+) = (?:async )?\(?)(\w*)/g)]
+    .map(([, fn, arrow, arg]) => [fn ?? arrow, arg]).filter(([name]) => name !== "firstProfileId");
+  assert.ok(fns.length >= 2);
+  for (const [name, first] of fns) assert.equal(first, "profileId", `${name}'s first argument`);
+});
+
+test("the reset refuses any database that isn't on this machine", async () => {
+  for (const url of ["postgresql://u:p@ep-cool-1234-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require", "postgres://u@db.example.com/porch"])
+    for (const run of [drop, recreate]) await assert.rejects(run(url), /only on localhost/);
+});
