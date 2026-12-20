@@ -90,7 +90,13 @@ test("only src/db talks to the database, and its every function takes the profil
     for (const i of imports) assert.ok(!/^(drizzle-orm|postgres)(\/|$)|db\/(client|schema)/.test(i), `${f} imports ${i}`);
   }
   const api = readFileSync("src/db/index.ts", "utf8");
-  const fns = [...api.matchAll(/export (?:async )?function (\w+)\((\w*)/g)].filter(([, name]) => name !== "firstProfileId");
+  const fns = [...api.matchAll(/export (?:(?:async )?function (\w+)\(|const (\w+) = (?:async )?\(?)(\w*)/g)]
+    .map(([, fn, arrow, arg]) => [fn ?? arrow, arg]).filter(([name]) => name !== "firstProfileId");
   assert.ok(fns.length >= 2);
-  for (const [, name, first] of fns) assert.equal(first, "profileId", `${name}'s first argument`);
+  for (const [name, first] of fns) assert.equal(first, "profileId", `${name}'s first argument`);
+});
+
+test("the reset refuses any database that isn't on this machine", async () => {
+  for (const url of ["postgresql://u:p@ep-cool-1234-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require", "postgres://u@db.example.com/porch"])
+    for (const run of [drop, recreate]) await assert.rejects(run(url), /only on localhost/);
 });

@@ -7,7 +7,7 @@ import { hits, profiles } from "./schema.ts";
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
 let first: number | undefined;
 export async function firstProfileId() {
-  if (first) return first; // a hit is one query, so it lands before the next page's read (stats.spec.ts reads right after a visit)
+  if (first) return first; // saves a query per hit; two cold requests both store the same id, so the race is harmless
   const [p] = await db().select({ id: profiles.id }).from(profiles).orderBy(asc(profiles.id)).limit(1);
   if (!p) throw new Error("no profile: run npm run db:seed");
   return (first = p.id);
