@@ -12,7 +12,8 @@ export async function POST(req: Request) {
   if (isBot(ua)) return new Response(null, { status: 204 });
   // The cheap checks first: a bot or a junk body never reaches the database.
   const raw = safeJSON(body);
-  const click = (raw as { kind?: unknown } | null)?.kind === "click";
+  const { kind, link } = (raw ?? {}) as { kind?: unknown; link?: unknown };
+  const click = kind === "click" && typeof link === "string" && /^\d+$/.test(link); // a link id, or it never reaches the database
   let hit = parseHit(raw, []); // a view needs no link ids
   if (!hit && !click) return new Response(null, { status: 400 });
   try {

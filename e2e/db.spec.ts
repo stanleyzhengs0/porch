@@ -22,4 +22,6 @@ test("with Postgres unreachable, the hit endpoint says 503", async ({ request },
   expect((await request.post("http://localhost:3101/api/hit", { data: { kind: "view" } })).status()).toBe(503);
   // the body is checked before the database is asked: junk is refused, not counted as an outage
   expect((await request.post("http://localhost:3101/api/hit", { data: { kind: "nonsense" } })).status()).toBe(400);
+  expect((await request.post("http://localhost:3101/api/hit", { data: { kind: "click", link: "youtube" } })).status()).toBe(400); // not a link id
+  expect((await request.post("http://localhost:3101/api/hit", { data: { kind: "click" } })).status()).toBe(400);
 });

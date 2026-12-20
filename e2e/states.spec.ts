@@ -64,6 +64,6 @@ test("a mistyped path on a seeded site: 404, with a link back to the page", asyn
   const res = await page.goto("/youtub");
   expect(res!.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here");
-  await expect(page.getByRole("link", { name: `Go to ${porch.name}’s page` })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Back to the page" })).toHaveAttribute("href", "/");
   await settle(page, "notfound-seeded", info.project.name);
 });

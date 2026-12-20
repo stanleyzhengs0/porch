@@ -14,7 +14,7 @@ export default async function Card() {
   const id = await firstProfileId();
   const me = id && (await readProfile(id));
   if (!me) return new Response(null, { status: 404 });
-  const bio = me.bio.length > 140 ? `${me.bio.slice(0, 139).trimEnd()}…` : me.bio; // four lines at most, so a long bio stays on the card
+  const bio = [...me.bio].length > 140 ? `${[...me.bio].slice(0, 139).join("").trimEnd()}…` : me.bio; // by characters, so an emoji is never cut in half // four lines at most, so a long bio stays on the card
   const photo = `data:image/jpeg;base64,${(await readFile(join(process.cwd(), "public", me.portrait))).toString("base64")}`;
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 72, padding: "0 96px", background: "#f3f3f2", color: "#161616" }}>
