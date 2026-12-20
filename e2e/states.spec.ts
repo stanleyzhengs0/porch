@@ -2,6 +2,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { porch } from "../src/config/porch";
+import { porchLight } from "../src/lib/porch-light";
+import { unlikeConfig as them } from "../src/db/states.ts";
 
 const at = { empty: "http://localhost:3102", long: "http://localhost:3103", bare: "http://localhost:3104", down: "http://localhost:3101" };
 
@@ -66,4 +68,24 @@ test("a mistyped path on a seeded site: 404, with a link back to the page", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here");
   await expect(page.getByRole("link", { name: "Back to the page" })).toHaveAttribute("href", "/");
   await settle(page, "notfound-seeded", info.project.name);
+});
+
+test("every field the page shows comes from the database, not the config", async ({ page, request }, info) => {
+  test.skip(info.project.name !== "desktop-light", "data, not layout: one project is enough");
+  const before = new Date();
+  await page.goto(at.long);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(them.name);
+  await expect(page.getByRole("img", { name: them.portraitAlt })).toBeVisible();
+  await expect(page.locator(".sig")).toHaveText(them.signature);
+  const light = page.getByTestId("porch-light");
+  await expect(light).toHaveText(/Porch light’s (on|off) · /);
+  expect([porchLight(before, them.timeZone).words, porchLight(new Date(), them.timeZone).words]).toContain((await light.textContent())!.trim());
+  await expect(page).toHaveTitle(them.name);
+  const meta = (key: string) => page.locator(`meta[name="${key}"], meta[property="${key}"]`).first().getAttribute("content");
+  expect(await meta("description")).toBe(them.bio);
+  for (const key of ["og:title", "twitter:title"]) expect(await meta(key)).toBe(them.name);
+  for (const key of ["og:description", "twitter:description"]) expect(await meta(key)).toBe(them.bio);
+  // the share card is drawn from the profile too: this one's differs from the config profile's
+  const card = async (base: string) => Buffer.from(await (await request.get(`${base}/opengraph-image`)).body());
+  expect((await card(at.long)).equals(await card("http://localhost:3100"))).toBe(false);
 });

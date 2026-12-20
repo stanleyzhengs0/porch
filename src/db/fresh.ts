@@ -3,6 +3,7 @@
 // long (a 60-character bio and a 40-character link line), edit (a second profile with a link, for the refusals).
 import { execFileSync } from "node:child_process";
 import postgres from "postgres";
+import { unlikeConfig } from "./states.ts";
 
 export const withDatabase = (url: string, name: string) => Object.assign(new URL(url), { pathname: `/${name}` }).href;
 const nameOf = (url: string) => new URL(url).pathname.slice(1);
@@ -21,6 +22,7 @@ export const recreate = (url: string) => admin(url, async (sql) => {
 });
 export const migrate = (url: string) => execFileSync("npx", ["drizzle-kit", "migrate"], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, DATABASE_URL: url } });
 
+
 if (import.meta.main) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
@@ -35,7 +37,7 @@ if (import.meta.main) {
     await seed();
     if (state === "empty") await db().update(links).set({ visible: false });
     if (state === "long") {
-      await db().update(profiles).set({ bio: "Long-form builds, start to end, filmed at my desk in Queens." });
+      await db().update(profiles).set(unlikeConfig);
       await db().update(links).set({ line: "Every build, from a blank file to an app" }).where(eq(links.position, 0));
     }
     if (state === "edit") {
