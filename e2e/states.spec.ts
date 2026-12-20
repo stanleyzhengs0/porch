@@ -39,8 +39,9 @@ test("no database: 500 with a short screen in the page's look, no stack or datab
   expect(res!.status()).toBe(500);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Something went wrong.");
   await expect(page.getByText("Try again in a minute.")).toBeVisible();
-  const html = await res!.text();
-  for (const word of ["ECONNREFUSED", "postgres", "DATABASE_URL", "localhost:1", "at async", ".ts:", "Error:"]) expect(html, word).not.toContain(word);
+  // the server's response and the screen as the browser drew it (error.tsx renders on the client, so it's only in the second)
+  for (const [where, html] of [["response", await res!.text()], ["screen", await page.content()]])
+    for (const word of ["ECONNREFUSED", "postgres", "DATABASE_URL", "localhost:1", "at async", ".ts:", "Error:"]) expect(html, `${word} in the ${where}`).not.toContain(word);
   await settle(page, "error", info.project.name);
 });
 
