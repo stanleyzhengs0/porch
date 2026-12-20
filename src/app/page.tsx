@@ -13,9 +13,10 @@ export const dynamic = "force-dynamic"; // read per request, so `next build` nee
 // cache: the metadata and the page share one read per request.
 const profile = cache(async () => {
   const id = await firstProfileId();
-  const me = id && (await readProfile(id));
-  if (!id || !me) notFound();
-  return { id, me };
+  if (!id) notFound();
+  const [me, links] = await Promise.all([readProfile(id), readLinks(id)]); // one round trip, not two
+  if (!me) notFound();
+  return { id, me, links };
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,8 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const { id, me } = await profile();
-  const links = await readLinks(id);
+  const { me, links } = await profile();
   return (
     <>
       <Share title={me.name} />

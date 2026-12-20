@@ -16,6 +16,7 @@ export default defineConfig({
   testDir: "e2e",
   webServer: [
     {
+      timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "node src/db/fresh.ts && npm run start -- -p 3100",
       env: { DATABASE_URL: process.env.DATABASE_URL, PORCH_STATS_PASSWORD: "e2e" },
       url: "http://localhost:3100",
@@ -23,12 +24,14 @@ export default defineConfig({
     },
     // Postgres unreachable: nothing listens on port 1. Ready when a static file answers, so a page that needs the database fails its own test (#28).
     {
+      timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "npm run start -- -p 3101",
       env: { DATABASE_URL: "postgres://localhost:1/porch", PORCH_STATS_PASSWORD: "e2e" },
       url: "http://localhost:3101/me.jpg",
       reuseExistingServer: false,
     },
     ...Object.entries(states).map(([state, port]) => ({
+      timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: `node src/db/fresh.ts ${state} && npm run start -- -p ${port}`,
       env: { DATABASE_URL: named(`porch_e2e_${state}`), PORCH_STATS_PASSWORD: "e2e" },
       url: `http://localhost:${port}/me.jpg`,

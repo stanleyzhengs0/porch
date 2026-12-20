@@ -9,12 +9,17 @@ export async function POST(req: Request) {
   const body = await req.text();
   if (body.length > 2048) return new Response(null, { status: 413 }); // a real hit is under 600 bytes
   // shortcut: no rate limit, so a script can fill the table with fake views; add a per-IP counter in memory if that starts.
+  if (isBot(ua)) return new Response(null, { status: 204 });
+  // The cheap checks first: a bot or a junk body never reaches the database.
+  const raw = safeJSON(body);
+  const click = (raw as { kind?: unknown } | null)?.kind === "click";
+  let hit = parseHit(raw, []); // a view needs no link ids
+  if (!hit && !click) return new Response(null, { status: 400 });
   try {
     const id = await firstProfileId();
     // A click counts only for a link the page shows: a hidden link's id, or another profile's, is refused.
-    const hit = id && parseHit(safeJSON(body), (await readLinks(id)).map((l) => String(l.id)));
+    if (id && click) hit = parseHit(raw, (await readLinks(id)).map((l) => String(l.id)));
     if (!id || !hit) return new Response(null, { status: 400 });
-    if (isBot(ua)) return new Response(null, { status: 204 });
     await addHit(id, { ts: Date.now(), kind: hit.kind, link: hit.link, ref: refHost(hit.ref, new URL(req.url).hostname), device: deviceOf(ua, hit.touch) });
   } catch (e) {
     console.error("hit not stored:", e);

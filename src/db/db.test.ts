@@ -89,7 +89,9 @@ test("the page's profile and its links, visible ones in position order, read fre
   assert.deepEqual(await readLinks(other), []);
   await updateLink(other, yt.id, { label: "Theirs" }); // another profile's link id changes nothing
   assert.equal((await readLinks(mine))[1].label, "YouTube");
-  await updateLink(mine, ig.id, { position: 2, label: "Instagram" });
+  // only the named columns change: a request body passed straight through can't move a link to another profile
+  await updateLink(mine, ig.id, { position: 2, label: "Instagram", profileId: other } as Parameters<typeof updateLink>[2]);
+  assert.deepEqual((await readLinks(mine, true)).map((l) => l.label), ["YouTube", "TikTok", "Instagram"]);
   await updateLink(mine, tt.id, { visible: true });
 });
 

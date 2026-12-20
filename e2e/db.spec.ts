@@ -20,4 +20,6 @@ test("a view from the beacon is stored in Postgres under the first profile", asy
 test("with Postgres unreachable, the hit endpoint says 503", async ({ request }, info) => {
   test.skip(info.project.name !== "desktop-light", "one closed-port server; check once");
   expect((await request.post("http://localhost:3101/api/hit", { data: { kind: "view" } })).status()).toBe(503);
+  // the body is checked before the database is asked: junk is refused, not counted as an outage
+  expect((await request.post("http://localhost:3101/api/hit", { data: { kind: "nonsense" } })).status()).toBe(400);
 });

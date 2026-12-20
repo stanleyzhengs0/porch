@@ -27,7 +27,8 @@ export async function readLinks(profileId: number, hidden = false) {
 }
 
 export async function updateLink(profileId: number, linkId: number, change: Partial<{ label: string; position: number; visible: boolean }>) {
-  await db().update(links).set(change).where(and(eq(links.profileId, profileId), eq(links.id, linkId)));
+  const { label, position, visible } = change; // only these columns: a whole request body passed in can't move a link to another profile
+  await db().update(links).set({ label, position, visible }).where(and(eq(links.profileId, profileId), eq(links.id, linkId)));
 }
 
 export async function addHit(profileId: number, h: Hit) {
