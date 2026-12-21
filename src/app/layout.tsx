@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Mrs_Saint_Delafield } from "next/font/google";
+import { Caveat_Brush, Geist } from "next/font/google";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const sig = Mrs_Saint_Delafield({ variable: "--font-sig", weight: "400", subsets: ["latin"] });
+// "About me" on the page only, so no preload: a page without it never fetches it, and it doesn't compete with the portrait. Invisible until it arrives.
+const hand = Caveat_Brush({ variable: "--font-hand", weight: "400", subsets: ["latin"], preload: false, display: "block" });
 
 // shortcut: stub URL until P-9's domain; metadata and the share card use it. The page's own words are page.tsx's.
 export const metadata: Metadata = { metadataBase: new URL(process.env.PORCH_URL ?? "http://localhost:3000") };
@@ -15,7 +16,7 @@ const entrance = "document.documentElement.classList.add('js');requestAnimationF
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${sig.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: entrance }} />
       </head>

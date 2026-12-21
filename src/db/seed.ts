@@ -13,11 +13,11 @@ export async function seed(handle = firstHandle) {
   await db().transaction(async (tx) => {
     const [p] = await tx.insert(profiles).values({
       handle, name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt,
-      signature: porch.signature, timeZone: porch.timeZone,
+      timeZone: porch.timeZone,
     }).onConflictDoNothing().returning({ id: profiles.id }); // the handle is its only unique column
     if (!p) return;
     await tx.insert(links).values(porch.links.map((l, position) => ({
-      profileId: p.id, platform: l.platform, label: l.label, handle: l.handle, line: l.says, url: l.href, position,
+      profileId: p.id, platform: l.platform, label: l.label, handle: l.handle, url: l.href, position,
     })));
   });
 }

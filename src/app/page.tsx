@@ -3,7 +3,6 @@ import Image from "next/image";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { marks } from "@/components/marks";
-import { PorchLight } from "@/components/porch-light";
 import { Share } from "@/components/share";
 import { beaconScript } from "@/lib/beacon-script";
 import { firstProfileId, readLinks, readProfile } from "@/db";
@@ -40,17 +39,17 @@ export default async function Page() {
       <main>
         <div className="pin">
           <figure className="polaroid">
-            <div className="slot"><Image src={me.portrait} alt={me.portraitAlt} width={640} height={640} priority sizes="280px" /></div>
-            <div className="sig" aria-hidden="true">{me.signature}</div>
+            <div className="slot"><Image src={me.portrait} alt={me.portraitAlt} width={640} height={640} priority sizes="(max-width: 482px) 50vw, 240px" /></div>
           </figure>
-          <span className="dot tl" aria-hidden="true" />
-          <span className="dot br" aria-hidden="true" />
+          <span className="scribble" aria-hidden="true">
+            About me
+            <svg className="arrow" viewBox="0 0 60 120"><path pathLength={1} d="M14 4c26 22 38 56 30 82-4 12-12 22-24 30m-1-19c-1 7 0 13 1 19 7-2 13-4 18-6" /></svg>
+          </span>
         </div>
 
         <div className="who">
           <h1>{me.name}</h1>
           <p className="bio">{me.bio}</p>
-          <PorchLight timeZone={me.timeZone} />
         </div>
 
         {links.length > 0 && (
@@ -60,9 +59,9 @@ export default async function Page() {
               return (
                 <li key={l.id}>
                   <a href={l.url} target="_blank" rel="noopener" data-link={l.id}>
-                    <span className="vh">{`${l.label}, ${l.handle}, ${l.line}`}</span>
+                    <span className="vh">{`${l.label}, ${l.handle}`}</span>
                     <span className={`mark ${mark?.cls ?? ""}`} aria-hidden="true">{mark?.svg}</span>
-                    <span className="name" aria-hidden="true"><b>{l.label}</b><span>{l.line}</span></span>
+                    <span className="name" aria-hidden="true"><b>{l.label}</b><span>{l.handle}</span></span>
                     <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
                   </a>
                 </li>
