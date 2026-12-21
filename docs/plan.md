@@ -33,8 +33,9 @@ New, beyond answering complaints: a separate link per post or video that shows w
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
 | **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
-| **Gate: would anyone pay?** | No code. The owner shows the mock to 15 to 20 creators and tries for 5 prepayments of $29 | 5 creators have paid: R2 starts, and R3 after it. Nobody has: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | A Stripe account and one Payment Link; the promise to refund if R3 doesn't ship |
+| **Gate: would anyone switch?** | No code and no money. The owner shows the mock, price included, to 15 to 20 creators and asks for early access sign-ups | 5 creators say they would put a Porch link in their bio and leave an email for early access: R2 starts. Nobody does: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
 | **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, each account's page and free stats, the QR code, full download, account deletion; reports, holds, warnings, suspension and appeals; terms, privacy, the product's home | On a phone, a new account goes from sign-up to a live page; no account can reach another's data (isolation tests); a suspended account can still download everything; the acceptance run passes with sign-up closed in production | The mock approved; Vercel Pro and a Neon paid plan before sign-up opens; Resend with the domain verified; a Web Risk key; terms, rules and privacy text read by a lawyer |
+| **Payment check** | On hold (the owner, 2026-12-21). Before R3 is built, ask the early creators to prepay $29 | 5 have paid: R3 starts. Fewer: the owner decides | A Stripe account and one Payment Link; the promise to refund if R3 doesn't ship |
 | **R3 Worth paying for** | The $29 plan (checkout, reminders, cancel, refund, failed and disputed payments), own domain, no Porch logo, full stats, a link per post | A creator pays, connects a domain, sees which post sent people, cancels in one tap, and the page never goes dark at any step | Stripe live keys and settings; a Vercel API token; tax and consumer-law answers (a lawyer and an accountant) |
 | **R4 Easy to switch, easy to keep** | Five themes, scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within two weeks | — (see the import note in `docs/app/requirements.md` §5) |
 | **R5 Grow** | A YouTube video on the page; email sign-ups with export | Sign-ups are confirmed by email, stored, exported as CSV, and people can leave | The data-processing terms read by a lawyer |
@@ -145,7 +146,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 
 | Before | The owner sets up |
 |---|---|
-| The gate | A Stripe account and a $29 Payment Link |
+| The payment check, before R3 | A Stripe account and a $29 Payment Link |
 | R2 opens to the public | Vercel Pro; a Neon paid plan (free keeps 6 hours of history); Resend with the domain's DNS records; a Google Cloud project with a Web Risk key; a support address people can write to; the DMCA agent registration; terms and privacy read by a lawyer; his own bios changed from `/` to `/<handle>` |
 | R3 opens | Stripe live keys, webhook and settings (3-week retries, receipts on); a Vercel API token for domains; the tax answer |
 | R5 opens | The data-processing terms |
@@ -160,7 +161,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 | A production mistake | Only `master` deploys, only after approval; Vercel's instant rollback |
 | Secrets leak | Env vars only; `.env*` git-ignored; review checks every diff for secrets |
 | Costs | Free at one owner's traffic. Once sign-up opens, Vercel Pro ($20 a month) alone needs about nine paying creators; Resend's free plan sends 100 emails a day, Web Risk's first 100,000 checks a month are free. Re-check at each release |
-| Nobody pays | The gate comes before R2 is built |
+| Nobody pays | The gate comes before R2 is built, and the payment check before R3 |
 | Phishing and spam pages | Every address is checked before it shows, one bad part is held at once while the page stays up, anyone can report a page (`docs/app/requirements.md`, SAFE) |
 | Someone else's domain or handle | Ownership proved by a DNS record and re-checked daily; reserved and held names; handles are never handed to someone else (DOM, HAN) |
 | A server that fetches users' addresses | One guarded fetcher, used only by link checks (CHK) |

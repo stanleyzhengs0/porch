@@ -429,7 +429,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | OPS-1 | S20 and S21 exist only for the operator | Every other account and a signed-out visitor get the plain 404, for pages and actions | e2e |
 | OPS-2 | S21's actions do what they say and are kept as a history with the reason, note and time | Each action, then its row and email | e2e |
 | OPS-3 | The operator can give a held name to an account | HAN-3's name lands on that account, and its old one still redirects | e2e, one project |
-| OPS-4 | The operator can give the paid plan until a date | The gate's five prepayers get a year this way; it never charges or renews; E12 at 30 days before | unit, e2e |
+| OPS-4 | The operator can give the paid plan until a date | Anyone who prepaid at the payment check gets a year this way; it never charges or renews; E12 at 30 days before | unit, e2e |
 
 ### DATA: taking it with you, and leaving
 

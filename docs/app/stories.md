@@ -10,9 +10,9 @@ writes the test as a list; each later story adds its screen, table, key or email
 
 The motion rows a story adds (M1 to M13) are in [motion.md](motion.md) and are proved in that story.
 
-## Gate: would anyone pay?
+## Gate: would anyone switch?
 
-The owner's, not a story (plan §2). R2 starts after five prepayments, or on the owner's word.
+The owner's, not a story (plan §2). R2 starts after five early access sign-ups, or on the owner's word. No money is asked for until the payment check before R3, which is on hold.
 
 ## R2 Anyone can have a page
 
