@@ -26,6 +26,7 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `e2e/*.spec.ts` | Playwright (`e2e/owner.ts`: the owner's session written to the database, as GitHub's round trip would) at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
+| `mocks/app/index.html` | the whole app after R1, clickable, for approval and QA: every screen and state of `docs/app/requirements.md` has its own address (`#S8/empty`, `#E6/back`), `#creators` hides the review tool, `#index` brings it back. Generated: edit `mocks/app/src/`, run `node mocks/app/build.mjs`, then `node mocks/app/check.mjs` (about 12 minutes; `states words`, `axe`, `journeys` or `motion` alone). A new state goes in `src/states.js` |
 | `docs/agents.md`, `docs/qa.md` | each agent's brief, QA's rubric (`docs/run-log.md`: history up to the move to GitHub) |
 
 ## Commands

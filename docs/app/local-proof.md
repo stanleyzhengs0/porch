@@ -1,0 +1,27 @@
+# Proving it locally
+
+The whole suite runs on a Mac or in CI with Postgres and nothing else: **no account, no key, no network.**
+
+**How.** Each outside service is spoken to by one file in `src/lib/` and nothing else calls it. That file always runs its real code; only the address
+it talks to changes. `PORCH_FAKES=http://127.0.0.1:<port>` points all of them at one small server, `e2e/fakes.ts`, which Playwright starts.
+The fake keeps state in memory, can be told to fail or go quiet, and lets a test read what it was sent. A production server refuses to start
+while `PORCH_FAKES` is set (SYS-9). Unit tests need no server: each service file takes its `fetch` as an argument, as the time already is in `src/lib/stats.ts`.
+
+**Time.** Rules take `now` as an argument. The daily job reads `?now=` only while `PORCH_FAKES` is set, so a year of renewals runs in seconds.
+
+| Service | For | Local stand-in | What that proves | Unproven until live |
+|---|---|---|---|---|
+| **Stripe** | S26 to S28 | The fake answers the few calls Porch makes: create checkout, read and update a subscription, cancel, refund, portal link. Its checkout page has "Pay", "Decline" and "Back". It sends webhooks signed with a test secret, made by Stripe's own library, so the real signature check runs. Request shapes are also checked in CI against [stripe-mock](https://github.com/stripe/stripe-mock), Stripe's own offline server (no account) | Every state in S26, order and duplicates of messages, reminders, cancel, withdraw, failure, dispute; that Stripe would accept our requests | Real cards and bank checks, Stripe's retry timing and settings (retry for 3 weeks, then cancel; receipts on), the look of Stripe's page, tax, payouts. Before opening: one pass in a Stripe sandbox with [test clocks](https://docs.stripe.com/billing/testing/test-clocks), then one real $29 paid and withdrawn |
+| **Email** (Resend) | E1 to E19 | The fake keeps each message; tests read it and open its links. It also sends signed bounce messages | Who gets which words, once; links work; bounces reach the banner; the daily cap | Delivery, spam folders, how it looks in Gmail and Apple Mail, the domain's SPF, DKIM and DMARC. Before opening: E1 to a Gmail, an Outlook and an iCloud address |
+| **Domains and certificates** (Vercel API and DNS) | S30 | The fake answers add, read, verify and remove, and holds the DNS answers a test sets. DNS lookups go through one function that asks the fake. Own-domain pages are opened locally by sending the `Host` header | Records shown, ownership rules, daily checks, lapse and takeover, what is served on which host | Real DNS delays, certificates being issued and renewed, a CAA record blocking them, Vercel's limits. Before opening: a real spare domain connected, broken, mended and disconnected |
+| **GitHub sign-in** | S3, S4 | The fake plays GitHub's four addresses; Auth.js's GitHub provider takes another base address (its `enterprise.baseUrl`), so the real round trip runs. Accounts: normal, no public email, unverified email, declined | The whole path, the email rules, that no token is kept | GitHub's own screens and the app's settings. R1's story 7 already covers the first real sign-in |
+| **Address safety** (Google Web Risk) | S9, S32, weekly | The fake flags any address on `bad.test` and can be made to time out | Refusing, holding, lifting, re-checking after an outage | How good Google's list is, and the bill |
+| **Link checks** | S8, E14 | A second small server with a path for each answer: 200, 301, 404, 410, 429, 500, a hang, a bad certificate, a redirect to a private address. The guarded fetcher refuses 127.0.0.1, so `PORCH_FAKES` also lets it reach that one port, nothing else; its refusals are proved by unit tests with made-up DNS answers | CHK-1's refusals, what counts as broken, the email | How Instagram, TikTok and others answer a server: many return 200 or 403 for a dead page, so some dead links will be missed. Before opening: 50 known-good and 50 known-dead addresses, with the miss rate written down |
+| **Linktree import** | S32 | Saved clipboard contents made by hand from an invented page, in each browser's format. No page of Linktree's is stored in the repo or fetched by a test | Reading a paste, leaving out footer links, hostile HTML | What a real copy holds on Safari, Chrome and an iPhone. Before opening: a creator from the gate copies their own page on a phone and on a computer |
+| **YouTube** | S33, S2 | Playwright answers `youtube-nocookie.com` itself with a blank player | Nothing loads before the tap; the right address after | That the channel form keeps working: showing a channel's newest by its uploads list (`UC…` to `UU…`) is a convention, not something YouTube's documents promise |
+| **Vercel's firewall** | STAT-5 | None | — | The rate limit on `/api/hit`: set by hand, tried once with 200 quick requests |
+| **In-app browsers** | STAT-4 | A list of real user agents, each with the date and app version it was read from | Naming the app | New app versions change them. Before opening: the owner taps a link from each app he has |
+
+**Env added after R1**, all named in `.env.example` and checked at start: `PORCH_OPEN`, `SUPPORT_EMAIL`, `POSTAL_ADDRESS`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`,
+`MAIL_DAILY_CAP`, `WEB_RISK_KEY`, `CRON_SECRET`, `HANDLE_HASH_KEY` (R2); `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `VERCEL_API_TOKEN`,
+`VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` (R3). `HANDLE_HASH_KEY` must never change: deleted names would become claimable again.
