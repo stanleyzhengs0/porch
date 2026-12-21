@@ -12,8 +12,8 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 |---|---|
 | `src/config/porch.ts` | the seed's input only (the first profile and its links); nothing else imports it (`portrait.test.ts`: the photo carries no metadata) |
 | `src/app/page.tsx` | the page, read from the database per request: Polaroid with "About me", name, bio, the visible links; its title and description |
-| `src/app/globals.css` | every style, ported from the mock (tokens, light and dark) |
-| `src/app/layout.tsx` | fonts, `metadataBase`, the entrance |
+| `src/app/globals.css` | every style, ported from the mock (tokens, light and dark), and the entrance (CSS animations, no script) |
+| `src/app/layout.tsx` | the font, `metadataBase` |
 | `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line) |
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/components/` | `Share` (client), `AboutMe` (the words as outlines, and the arrow), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |

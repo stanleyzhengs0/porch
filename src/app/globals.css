@@ -66,18 +66,20 @@
   .links a:hover .go { translate: 2px -2px; }
 
 
-  /* One entrance: the Polaroid, the rows, then "About me" and its arrow drawing itself in */
-  .js .pin, .js .who, .js .links li { opacity: 0; translate: 0 18px; transition: opacity .6s var(--ease), translate .6s var(--ease); }
-  .js .scribble { opacity: 0; transition: opacity .6s var(--ease) .5s; }
-  .js .arrow path { stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease) .7s; }
-  .js.in .pin, .js.in .who, .js.in .links li { opacity: 1; translate: none; }
-  .js.in .scribble { opacity: 1; }
-  .js.in .arrow path { stroke-dashoffset: 0; }
-  .js.in .who { transition-delay: .12s; }
-  .js.in .links li:nth-child(1) { transition-delay: .2s; }
-  .js.in .links li:nth-child(2) { transition-delay: .28s; }
-  .js.in .links li:nth-child(3) { transition-delay: .36s; }
-  @media (prefers-reduced-motion: reduce) { .js .pin, .js .who, .js .links li, .js .scribble { opacity: 1; translate: none; transition: none; } .js .arrow path { stroke-dashoffset: 0; transition: none; } }
+  /* One entrance: the Polaroid, the rows, then "About me" and its arrow drawing itself in. Animations, not transitions a script
+     starts: they run from each element's first frame, so a load can't skip them, and nothing waits on JavaScript to show. */
+  @keyframes rise { from { opacity: 0; translate: 0 18px; } }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pin, .who, .links li { animation: rise .6s var(--ease) backwards; }
+    .who { animation-delay: .12s; }
+    .links li:nth-child(1) { animation-delay: .2s; }
+    .links li:nth-child(2) { animation-delay: .28s; }
+    .links li:nth-child(3) { animation-delay: .36s; }
+    .scribble { animation: appear .6s var(--ease) .5s backwards; }
+    .arrow path { animation: draw 1s var(--ease) .7s backwards; }
+  }
 
 /* /admin/stats (P-2): the owner's numbers, in the page's tokens: pills and circles only, one column */
 main.stats { width: min(100%, 640px); display: block; justify-items: stretch; padding: 40px 20px 72px; }

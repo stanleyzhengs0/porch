@@ -89,26 +89,58 @@ test("About me: hidden from screen readers, no link, clear of the photo, at leas
   }
 });
 
-test("the arrow draws itself in; with reduced motion it is simply there (#38)", async ({ page }) => {
-  const arrow = page.locator(".arrow path");
-  // back to before the entrance, then in again: what the arrow does then
-  const replay = () => arrow.evaluate((path) => {
-    const root = document.documentElement.classList;
-    root.remove("in");
-    document.getAnimations().forEach((a) => a.finish());
-    const before = getComputedStyle(path).strokeDashoffset;
-    root.add("in");
-    return { before, drawing: path.getAnimations().some((a) => (a as CSSTransition).transitionProperty === "stroke-dashoffset") };
-  });
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveClass(/\bin\b/);
-  expect(await replay()).toEqual({ before: "1px", drawing: true });
-  await expect(arrow).toHaveCSS("stroke-dashoffset", "0px");
+// What the browser itself started on this load, element by element: from which values, after how long, for how long.
+// Transitions count as well as animations, so this says what a visitor saw, not how it's built.
+const recordMotion = () => {
+  const ran: Record<string, string> = Object.assign(window, { ran: {} }).ran;
+  const parts = [".pin", ".who", ".links li:nth-child(1)", ".links li:nth-child(2)", ".links li:nth-child(3)", ".scribble", ".arrow path"];
+  for (const kind of ["animationstart", "transitionstart"])
+    addEventListener(kind, (e) => {
+      const el = e.target as Element, part = parts.find((p) => el.matches(p));
+      if (!part) return;
+      const all = el.getAnimations(), { delay, duration } = all[0].effect!.getTiming();
+      const from = Object.assign({}, ...all.map((a) => (a.effect as KeyframeEffect).getKeyframes()[0])) as Record<string, string>;
+      ran[part] = `${["opacity", "translate", "strokeDashoffset"].flatMap((k) => (k in from ? [`${k} ${from[k]}`] : [])).join(", ")}; ${delay} + ${duration} ms`;
+    }, true);
+};
+
+test("the whole entrance plays on the first load, the arrow drawing itself in, on a fast and a slow connection (#38)", async ({ page }) => {
+  await page.addInitScript(recordMotion);
+  const net = await page.context().newCDPSession(page);
+  for (const [speed, kbps, latency] of [["fast", 0, 0], ["slow 4G", 1500, 560]] as const) {
+    if (kbps) await net.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: kbps * 125, uploadThroughput: kbps * 125 });
+    await page.goto("/");
+    await page.waitForTimeout(1900); // the entrance's whole length
+    expect(await page.evaluate(() => (window as unknown as { ran: unknown }).ran), speed).toEqual({
+      ".pin": "opacity 0, translate 0px 18px; 0 + 600 ms",
+      ".who": "opacity 0, translate 0px 18px; 120 + 600 ms",
+      ".links li:nth-child(1)": "opacity 0, translate 0px 18px; 200 + 600 ms",
+      ".links li:nth-child(2)": "opacity 0, translate 0px 18px; 280 + 600 ms",
+      ".links li:nth-child(3)": "opacity 0, translate 0px 18px; 360 + 600 ms",
+      ".scribble": "opacity 0; 500 + 600 ms",
+      ".arrow path": "strokeDashoffset 1px; 700 + 1000 ms",
+    });
+    for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) await expect(page.locator(part)).toHaveCSS("opacity", "1");
+    await expect(page.locator(".arrow path")).toHaveCSS("stroke-dashoffset", "0px");
+  }
+});
+
+test("with reduced motion nothing moves: it is all simply there (#38)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(page.locator("html")).toHaveClass(/\bin\b/);
-  expect(await replay()).toEqual({ before: "0px", drawing: false });
-  await expect(page.locator(".scribble")).toHaveCSS("opacity", "1");
+  await page.addInitScript(recordMotion);
+  await page.goto("/");
+  for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) expect(await page.locator(part).evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  expect(await page.locator(".arrow path").evaluate((e) => getComputedStyle(e).strokeDashoffset)).toBe("0px");
+  await page.waitForTimeout(1900);
+  expect(await page.evaluate(() => (window as unknown as { ran: unknown }).ran)).toEqual({});
+});
+
+test("without JavaScript the page still shows everything (#38)", async ({ browser }, info) => {
+  const page = await browser.newPage({ ...info.project.use, javaScriptEnabled: false });
+  await page.goto("/");
+  for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) await expect(page.locator(part)).toHaveCSS("opacity", "1");
+  await expect(page.locator(".arrow path")).toHaveCSS("stroke-dashoffset", "0px");
+  await page.close();
 });
 
 test("nothing overflows sideways at 320 px, or at 700 where About me moves beside the Polaroid (#38)", async ({ page }, info) => {

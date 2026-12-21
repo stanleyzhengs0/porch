@@ -9,15 +9,9 @@ export const metadata: Metadata = { metadataBase: new URL(process.env.PORCH_URL 
 
 export const viewport: Viewport = { colorScheme: "light dark", viewportFit: "cover" };
 
-// "js" turns the entrance on before paint; "in" plays it on the next frames.
-const entrance = "document.documentElement.classList.add('js');requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('in')))";
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={geist.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: entrance }} />
-      </head>
+    <html lang="en" className={geist.variable}>
       <body>{children}</body>
     </html>
   );
