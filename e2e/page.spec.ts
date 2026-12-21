@@ -113,8 +113,17 @@ test("the whole entrance plays on the first load, the arrow drawing itself in, o
     if (kbps) await (await context.newCDPSession(page)).send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: kbps * 125, uploadThroughput: kbps * 125 });
     await page.goto("/");
     await page.waitForTimeout(1900); // the entrance's whole length
-    // every style and script came over the network (a cached one reports no bytes transferred)
-    expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\.(css|js)$/.test(r.name) && !(r as PerformanceResourceTiming).transferSize).map((r) => r.name)), speed).toEqual([]);
+    // every style and script came over the network (a cached one reports no bytes transferred), and the page came slowly when it should
+    const { files, doc } = await page.evaluate(() => ({
+      files: (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).flatMap((r) => {
+        const kind = new URL(r.name).pathname.match(/\.(css|js)$/)?.[1];
+        return kind ? [{ kind, cached: !r.transferSize, name: r.name }] : [];
+      }),
+      doc: (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).responseEnd,
+    }));
+    for (const kind of ["css", "js"]) expect(files.filter((f) => f.kind === kind).length, `${speed}: ${kind} files`).toBeGreaterThan(0);
+    expect(files.filter((f) => f.cached).map((f) => f.name), speed).toEqual([]);
+    if (kbps) expect(doc, `${speed}: the page's last byte, ms`).toBeGreaterThanOrEqual(latency); // the emulated latency is a floor, however busy the machine
     expect(await page.evaluate(() => (window as unknown as { ran: unknown }).ran), speed).toEqual({
       ".pin": "opacity 0, translate 0px 18px; 0 + 600 ms, backwards ×1",
       ".who": "opacity 0, translate 0px 18px; 120 + 600 ms, backwards ×1",
