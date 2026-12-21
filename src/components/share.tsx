@@ -1,26 +1,44 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // The system share sheet where there is one, else copy the link and say so; a browser that refuses the clipboard, or has
-// none (#41), gets the address in a field, focused and selected, to copy by hand.
+// none, or never answers, or refuses the share sheet (#41), gets the address in a field, focused and selected, to copy by hand.
 export function Share({ title }: { title: string }) {
   const [said, setSaid] = useState<"" | "copied" | "refused">("");
   const button = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const pending = useRef(false);
+  const refused = () => setSaid("refused");
+  const close = () => setSaid((s) => (s === "refused" ? "" : s));
+  // iOS may not focus the field after the failure (it's outside the tap), so blur alone might never close it
+  useEffect(() => {
+    if (said !== "refused") return;
+    const outside = (e: PointerEvent) => { if (e.target !== field.current) close(); };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [said]);
   function copied() {
     setSaid("copied");
     setTimeout(() => setSaid((s) => (s === "copied" ? "" : s)), 1600);
   }
   async function share() {
+    if (pending.current) return; // a sheet or a copy is still open
+    pending.current = true;
     const url = location.href;
-    if (navigator.share) {
-      try { await navigator.share({ title, url }); } catch {} // dismissing the sheet throws; nothing to do
-      return;
-    }
     try {
-      await navigator.clipboard.writeText(url);
-      copied();
-    } catch {
-      setSaid("refused");
+      if (navigator.share) {
+        try { await navigator.share({ title, url }); } catch (e) { if ((e as DOMException).name !== "AbortError") refused(); } // AbortError: dismissed
+        return;
+      }
+      try {
+        // a writeText that never settles counts as refused; its late answer is ignored
+        await Promise.race([navigator.clipboard.writeText(url), new Promise((_, no) => setTimeout(no, 1500))]);
+        copied();
+      } catch {
+        refused();
+      }
+    } finally {
+      pending.current = false;
     }
   }
   return (
@@ -31,9 +49,9 @@ export function Share({ title }: { title: string }) {
       <p className={`said${said ? " on" : ""}`} role="status" aria-live="polite">{said === "copied" ? "Link copied" : said ? "Copy this link" : ""}</p>
       {said === "refused" && (
         <input
-          className="address" readOnly value={location.href} aria-label="This page's address" autoFocus
-          onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length)} // iOS ignores select()
-          onBlur={() => setSaid((s) => (s === "refused" ? "" : s))}
+          ref={field} className="address" readOnly value={location.href} size={location.href.length} aria-label="This page's address" autoFocus
+          onFocus={(e) => { e.target.setSelectionRange(0, e.target.value.length); e.target.scrollLeft = 0; }} // iOS ignores select(); a long address shows its start
+          onBlur={close}
           onKeyDown={(e) => { if (e.key === "Escape") button.current?.focus(); }}
           onCopy={() => setTimeout(() => { button.current?.focus(); copied(); })} // after the copy has read the selection
         />

@@ -190,28 +190,35 @@ test("share copies the link where there is no share sheet", async ({ page, conte
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 });
 
-// #41: a browser that refuses the clipboard (permission denied, an in-app browser), or has none, gets the address to copy by hand.
+// #41: a browser that refuses the clipboard (permission denied, an in-app browser), has none, never answers, or refuses the
+// share sheet itself, gets the address to copy by hand.
+const noSheet = () => Object.defineProperty(navigator, "share", { value: undefined });
 for (const [how, stub] of [
-  ["refuses", () => Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.reject(new DOMException("denied", "NotAllowedError")) })],
+  ["refuses the", () => Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.reject(new DOMException("denied", "NotAllowedError")) })],
   ["has no", () => Object.defineProperty(navigator, "clipboard", { value: undefined })],
+  ["never answers the", () => Object.defineProperty(navigator.clipboard, "writeText", { value: () => new Promise(() => {}) })],
+  ["refuses the share sheet and the", () => {
+    Object.defineProperty(navigator, "share", { value: () => Promise.reject(new DOMException("denied", "NotAllowedError")) });
+    Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.reject(new DOMException("denied", "NotAllowedError")) });
+  }],
 ] as const) {
   test(`share shows the address to copy when the browser ${how} clipboard`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+    if (!how.includes("share sheet")) await page.addInitScript(noSheet);
     await page.addInitScript(stub);
     await page.goto("/");
-    if (how === "refuses") await page.waitForTimeout(1900); // the entrance settles, for the screenshot
+    if (how === "refuses the") await page.waitForTimeout(1900); // the entrance settles, for the screenshot
     const share = page.getByRole("button", { name: "Share this page" });
     await share.press("Enter"); // the keyboard
-    await expect(page.getByRole("status")).toHaveText("Copy this link");
+    await expect(page.getByRole("status")).toHaveText("Copy this link", { timeout: 2500 });
     const field = page.getByRole("textbox", { name: "This page's address" });
     await expect(field).toHaveValue(page.url());
     await expect(field).toHaveAttribute("readonly", "");
     await expect(field).toBeFocused();
     expect(await field.evaluate((f: HTMLInputElement) => [f.selectionStart, f.selectionEnd])).toEqual([0, page.url().length]);
     await expect(field).toBeInViewport({ ratio: 1 });
-    if (how === "refuses") {
+    if (how === "refuses the") {
       await page.waitForTimeout(300); // the message's fade
       await page.screenshot({ path: `e2e/shots/${test.info().project.name}-refused-copy.png` });
     }
@@ -233,6 +240,56 @@ test("copying the shown address by hand says Link copied", async ({ page }) => {
   await page.getByRole("textbox", { name: "This page's address" }).dispatchEvent("copy"); // as ⌘C or the iOS callout's Copy
   await expect(page.getByRole("status")).toHaveText("Link copied");
   await expect(share).toBeFocused();
+  await expect(page.getByRole("textbox", { name: "This page's address" })).toHaveCount(0, { timeout: 500 }); // gone now, not when the message fades
+});
+
+test("dismissing the share sheet shows nothing", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: () => Promise.reject(new DOMException("dismissed", "AbortError")) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Share this page" }).click();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("status")).toHaveText("");
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+});
+
+test("a second press while a copy is pending copies once", async ({ page }) => {
+  await page.addInitScript(noSheet);
+  await page.addInitScript(() => Object.defineProperty(navigator.clipboard, "writeText", { value: () => { (window as any).asked = ((window as any).asked ?? 0) + 1; return new Promise(() => {}); } }));
+  await page.goto("/");
+  const share = page.getByRole("button", { name: "Share this page" });
+  await share.press("Enter");
+  await share.press("Enter");
+  await expect(page.getByRole("textbox", { name: "This page's address" })).toBeVisible({ timeout: 2500 });
+  expect(await page.evaluate(() => (window as any).asked)).toBe(1);
+});
+
+test("where the browser won't focus the field, a tap outside it closes it", async ({ page }) => {
+  await page.addInitScript(noSheet);
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  // as iOS may, after the copy failed outside the tap
+  await page.addInitScript(() => { const focus = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { if (!(this instanceof HTMLInputElement)) focus.call(this, o); }; });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Share this page" }).click();
+  const field = page.getByRole("textbox", { name: "This page's address" });
+  await expect(field).toBeVisible();
+  await expect(field).not.toBeFocused();
+  await field.dispatchEvent("pointerdown"); // a tap on the field keeps it (a click would focus it, and blur would close it)
+  await expect(field).toBeVisible();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(field).toHaveCount(0);
+});
+
+test("a long address shows its start", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(noSheet);
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto(`/?from=${"a".repeat(120)}`);
+  await page.getByRole("button", { name: "Share this page" }).click();
+  const field = page.getByRole("textbox", { name: "This page's address" });
+  await expect(field).toBeFocused();
+  await expect(field).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(100);
+  expect(await field.evaluate((f) => [f.scrollLeft, f.scrollWidth > f.clientWidth])).toEqual([0, true]);
 });
 
 test("the share card is an image", async ({ request }) => {
