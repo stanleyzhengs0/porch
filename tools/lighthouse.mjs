@@ -7,7 +7,7 @@ import { withDatabase } from "../src/db/fresh.ts";
 
 const pages = [
   { path: "/", public: true },
-  { path: "/stats", public: false },
+  { path: "/admin/stats", public: false },
   // add each new page here: { path: "/edit", public: false }
 ];
 const dir = mkdtempSync(join(tmpdir(), "porch-lh-"));

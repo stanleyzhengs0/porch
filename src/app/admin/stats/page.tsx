@@ -7,7 +7,7 @@ import { marks } from "@/components/marks";
 import { rangeWords, summarize } from "@/lib/stats";
 import { firstProfileId, readHits, readLinks, readProfile } from "@/db";
 
-export const metadata: Metadata = { title: "Stats", robots: { index: false } };
+export const metadata: Metadata = { title: "Stats" }; // noindex from admin/layout.tsx
 export const dynamic = "force-dynamic";
 
 const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
@@ -35,7 +35,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         </div>
         <nav aria-label="Range">
           {[7, 30].map((d) => (
-            <Link key={d} href={`/stats?days=${d}`} aria-current={d === days ? "page" : undefined}>{d} days</Link>
+            <Link key={d} href={`/admin/stats?days=${d}`} aria-current={d === days ? "page" : undefined}>{d} days</Link>
           ))}
         </nav>
       </header>
