@@ -1,6 +1,7 @@
 // Proves the mock: every screen and state opens by its address, the words are the requirements' words, nothing runs off
 // the side, nothing asks the network, the 20 journeys click through, the motion is there and Reduce Motion takes it away,
 // and axe finds nothing serious. One browser, no workers. Run: node mocks/app/check.mjs [part ...] (states words axe journeys motion)
+// MOCK=<url> checks a copy (a deliberately broken one, or one that is hosted); ONLY=S8 keeps states and axe to addresses that start so
 import { readFileSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -53,6 +54,7 @@ const screens = [...new Set([...req.matchAll(/\bS(\d+)\./g)].map((m) => `S${m[1]
 for (const s of [...screens, ...emails]) if (!has.has(s)) no(s, "is in the requirements and not in the mock");
 if (screens.length !== 36 || emails.length !== 19) no("requirements", `${screens.length} screens and ${emails.length} emails, not 36 and 19`);
 
+if (process.env.ONLY) manifest.splice(0, Infinity, ...manifest.filter((m) => m.startsWith(process.env.ONLY)));
 let shown = "";
 if (want("states") || want("words")) {
   for (const m of manifest) {
@@ -75,7 +77,7 @@ if (want("words")) {
   const spec = req.split("## 1. The frame")[1].split("## 3.")[0], seen = plain(shown), quotes = new Set([...spec.matchAll(/\*\*"([^*]+?)"\*\*/g)].flatMap((m) => m[1].split(/" *[·.]? *"/)).map(plain));
   // the emails: subject and text, up to the first alternative
   for (const row of spec.split("\n").filter((l) => /^\| E\d+ \|/.test(l))) for (const m of row.matchAll(/"([^"]{12,})"/g)) quotes.add(plain(m[1]));
-  const any = (s) => new RegExp(s.replace(/\{[^{}]*\}/g, "{}").split(/\{[^{}]*\{\}[^{}]*\}|\{\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".{0,160}?"), "i");
+  const any = (s) => new RegExp(s.replace(/\{[^{}]*\}/g, "{}").split(/ ?(?:\{[^{}]*\{\}[^{}]*\}|\{\}) ?/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".{0,160}?"), "i");
   const ELSEWHERE = JSON.parse(read("elsewhere.json"));
   for (const q of quotes) if (!any(q).test(seen) && !ELSEWHERE[q]) no("words", `nowhere in the mock: "${q}"`);
   for (const q of Object.keys(ELSEWHERE)) if (!quotes.has(q)) no("elsewhere.json", `no longer in the requirements: "${q}"`);
@@ -85,9 +87,10 @@ if (want("words")) {
 if (want("axe")) {
   let n = 0;
   for (const m of manifest) {
-    await visit(p, m); await p.addStyleTag({ content: "*{transition:none!important;animation:none!important}" }).catch(() => {});
+    await visit(p, m); await p.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync("*, *::before, *::after { transition: none !important }"); document.adoptedStyleSheets = [s]; }); // colours are read at rest
     for (const [scheme, w] of [["light", 390], ["dark", 390], ...(/\/(default|paid|edit)$/.test(m) ? [["light", 1440], ["dark", 1440]] : [])]) {
       await p.emulateMedia({ colorScheme: scheme }); await p.setViewportSize({ width: w, height: 900 });
+      await p.waitForFunction((s) => document.documentElement.dataset.mode === s, scheme, { timeout: 2000 }).catch(() => no(m, `isn't ${scheme}`)); // the page hears of the change a frame later
       const { violations } = await new AxeBuilder({ page: p }).exclude("#review").analyze(); n++;
       for (const v of violations) if (["serious", "critical"].includes(v.impact)) no(`${m} ${scheme} ${w}`, `${v.id}: ${v.nodes[0].html.slice(0, 110)} ${v.nodes[0].any[0]?.message ?? ""}`);
     }

@@ -76,8 +76,7 @@ SHEETS.S9 = () => {
     ${field("line", "Small line under it", { value: l?.line ?? "", off: stop, attrs: 'maxlength="60"' })}
     ${toggle("Show on my page", l ? l.on : ui.f.on ?? true, l ? `showLink:${l.id}` : "newOn", { off: stop || l?.held })}
     ${ui.r2 ? "" : h`<div class="dates">${field("from", "Show from", { type: "datetime-local", value: from, off: stop })}${field("to", "Hide after", { type: "datetime-local", value: till, off: stop })}</div><p class="help">Times are in ${city(me.tz)} time.</p>`}
-    <div class="end">${btn("Done", "", { type: "submit", busy: "Saving" })}${l ? btn("Delete link", `deleteLink:${l.id}`, { cls: "txt", off: stop }) : ""}</div>
-    ${err("form")}
+    ${err("form")}<div class="end">${btn("Done", "", { type: "submit", busy: "Saving" })}${l ? btn("Delete link", `deleteLink:${l.id}`, { cls: "txt", off: stop }) : ""}</div>
   </form>`;
 };
 const ZONES = ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Europe/London", "Europe/Paris", "Asia/Kolkata", "Asia/Tokyo", "Australia/Sydney"];
@@ -103,7 +102,7 @@ SHEETS.S33 = () => {
     ${field("vurl", "YouTube address", { value: v?.url ?? "", help: "A video, or your channel’s address to always show your newest.", attrs: 'inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false"' })}
     ${field("vtitle", "Title", { value: v?.title ?? "Watch", attrs: 'maxlength="60"' })}
     ${toggle("Show on my page", ui.f.von ?? v?.on ?? true, "videoOn")}
-    <div class="end">${btn("Done", "", { type: "submit", busy: "Saving" })}${v ? btn("Remove", "noVideo", { cls: "txt" }) : ""}</div>${err("form")}</form>`;
+    ${err("form")}<div class="end">${btn("Done", "", { type: "submit", busy: "Saving" })}${v ? btn("Remove", "noVideo", { cls: "txt" }) : ""}</div></form>`;
 };
 /* S32 */
 SCREENS.S32 = () => {
@@ -245,7 +244,7 @@ SCREENS.S28 = () => {
 SCREENS.S30 = () => {
   const me = db.me, d = me.domain, sub = (d.name ?? "").split(".").length > 2, host = sub ? d.name.split(".")[0] : "@";
   const recs = [sub ? ["CNAME", host, "pages.porch.link", "a"] : ["A", "@", "203.0.113.10", "a"], ["TXT", sub ? `_porch.${host}` : "_porch", `porch-page=${me.handle}-7f3a2c`, "txt"]];
-  const table = (rows = recs, state = true) => h`<ul class="recs on-raised">${rows.map(([t, n, v, k]) => h`<li><dl>${[["Type", t], ["Name", n], ["Value", v]].map(([a, b], i) => h`<div><dt>${a}</dt><dd class="v">${b}</dd>${i ? btn("Copy", `copyText:${b}`, { cls: "txt", attrs: `aria-label="Copy ${a} ${esc(b)}"` }) : ""}</div>`)}</dl>${state ? h`<p class="state">${d.found?.includes(k) ? "Found" : "Not found yet"}</p>` : ""}</li>`)}</ul>`;
+  const table = (rows = recs, state = true) => h`<ul class="recs on-raised">${rows.map(([t, n, v, k]) => h`<li><dl>${[["Type", t], ["Name", n], ["Value", v]].map(([a, b], i) => h`<div><dt>${a}</dt><dd class="v"><span>${b}</span>${i ? btn("Copy", `copyText:${b}`, { cls: "txt", attrs: `aria-label="Copy ${a} ${esc(b)}"` }) : ""}</dd></div>`)}</dl>${state ? h`<p class="state">${d.found?.includes(k) ? "Found" : "Not found yet"}</p>` : ""}</li>`)}</ul>`;
   const form = h`<form class="stack" data-do="connect" novalidate>${field("domain", "Your domain", { help: "like example.com or links.example.com", attrs: 'inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"' })}${btn("Connect", "", { type: "submit", busy: "Connecting" })}${err("form")}</form>`;
   const v = {
     none: () => (isPaid(me) ? ["Own domain", form] : ["Use your own domain", h`<p>Part of the $29 plan. You bring a domain you’ve bought; we connect it.</p>${to("S26", "See the plan", "btn")}`]),

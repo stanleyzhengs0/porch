@@ -3,7 +3,7 @@ const SCREENS = {}, SHEETS = {};
 const at = (h) => `${DOMAIN}/${h}`;
 const btn = (label, act, { cls = "btn", busy = "", off = false, type = "button", attrs = "" } = {}) => {
   const on = ui.busy && ui.busy === (act || type);
-  return h`<button class="${cls}" type="${type}" ${raw(act ? `data-do="${esc(act)}"` : "")} ${raw(off ? "disabled" : "")} ${raw(on ? `aria-busy="true" style="min-width:${ui.busyW}px"` : "")} ${raw(attrs)}>${on && ui.busyWord ? busy || label : label}</button>`;
+  return h`<button class="${cls}" type="${type}" ${raw(act ? `data-do="${esc(act)}"` : "")} ${raw(off ? "disabled" : "")} ${raw(on ? `aria-busy="true" aria-disabled="true" style="min-width:${ui.busyW ?? 0}px"` : "")} ${raw(attrs)}>${on && ui.busyWord ? busy || label : label}</button>`;
 };
 const to = (hash, label, cls = "txt") => h`<a class="${cls}" href="#${hash}">${label}</a>`;
 const err = (name) => (ui.err[name] ? h`<p class="err" id="e-${name}" role="alert">${ui.err[name]}</p>` : "");

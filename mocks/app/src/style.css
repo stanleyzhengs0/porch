@@ -282,7 +282,7 @@ select.in { appearance: none; padding-right: 44px; background: var(--raised) url
 .row .st { font-size: 14px; font-weight: 500; }
 .row .st.bad { color: var(--accent); }
 .row .sw, .row .grab, .row .moves { position: relative; z-index: 1; }
-.row.off .mark, .row.off .open b, .row.off .open .ad { opacity: .62; }
+.row.off .mark { opacity: .5; filter: grayscale(1); } .row.off .open b { color: var(--soft); }
 .row > .mark { width: 40px; height: 40px; }
 .grab { width: 44px; margin-right: -10px; height: 52px; border: 0; padding: 0; background: none; display: grid; place-items: center; color: var(--soft); touch-action: none; cursor: grab; border-radius: 999px; transition: scale .15s var(--ease); }
 .grab svg { width: 20px; height: 20px; } .grab:active { cursor: grabbing; }
@@ -405,8 +405,9 @@ select.in { appearance: none; padding-right: 44px; background: var(--raised) url
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 22px; } .facts dt { color: var(--soft); } .facts dd { overflow-wrap: anywhere; }
 .recs { display: grid; gap: 12px; }
 .recs > li { padding: 18px 22px; border-radius: 28px; background: var(--raised); display: grid; gap: 4px; }
-.recs dl { display: grid; gap: 6px; } .recs dl > div { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; }
-.recs dt { color: var(--soft); } .recs dd.v { font-weight: 500; overflow-wrap: anywhere; } .recs .state { font-weight: 500; }
+.recs dl { display: grid; gap: 6px; } .recs dl > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px; }
+.recs dt { color: var(--soft); } .recs dd .txt { flex: none; }
+.recs dd.v { font-weight: 500; overflow-wrap: anywhere; display: flex; align-items: center; justify-content: space-between; gap: 12px; } .recs .state { font-weight: 500; }
 .prose { width: min(100%, 640px); margin: 0 auto; padding: 28px 20px 96px; }
 .prose h1 { font-size: 40px; font-weight: 600; letter-spacing: -.04em; line-height: 1.05; } .prose h2 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; margin: 40px 0 8px; scroll-margin-top: 90px; } .prose p + p { margin-top: 12px; } .prose li { padding: 6px 0 6px 18px; position: relative; } .prose li::before { content: ""; position: absolute; left: 2px; top: 1.05em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
 
@@ -476,3 +477,7 @@ select.in { appearance: none; padding-right: 44px; background: var(--raised) url
 @media (forced-colors: active) { .daily i, .bar i, .sw::before { forced-color-adjust: none; } }
 .video-row { grid-template-columns: 40px minmax(0, 1fr) auto; padding-left: 48px; margin-top: 18px; }
 .own { justify-self: start; }
+/* On a phone the list fades out under Preview, so the pill never sits on a name */
+@media (max-width: 767px) { .adm:has(~ .peek)::after { content: ""; position: fixed; z-index: 4; inset: auto 0 0; height: calc(max(12px, env(safe-area-inset-bottom)) + 150px); background: linear-gradient(transparent, var(--paper) 46%); pointer-events: none; } }
+body:has(.said.on:not(.top)) .peek { visibility: hidden; }
+.prof .wrap p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
