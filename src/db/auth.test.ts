@@ -9,8 +9,8 @@ import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
 const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
 process.env.DATABASE_URL = url; // the client reads it on first use
 Object.assign(process.env, { AUTH_SECRET: "test-secret-test-secret-test-secret", AUTH_GITHUB_ID: "test-id", AUTH_GITHUB_SECRET: "test-secret" });
-const { authConfig } = await import("../lib/signin.ts");
-const { close } = await import("./index.ts");
+const { authConfig, hasSession } = await import("../lib/signin.ts");
+const { authAdapter, close } = await import("./index.ts");
 const sql = postgres(url, { onnotice: () => {} });
 
 before(async () => { await recreate(url); migrate(url); });
@@ -83,6 +83,9 @@ test("the owner gets a database session; its cookie is HttpOnly, SameSite=Lax, a
   const token = cookie.split(";")[0].split("=")[1];
   const [row] = await sql`SELECT a.provider, a.provider_account_id FROM sessions s JOIN accounts a ON a.user_id = s.user_id WHERE s.session_token = ${token}`;
   assert.deepEqual({ ...row }, { provider: "github", provider_account_id: "4242" });
+  // GitHub's token is never kept: Porch reads GitHub only at sign-in, and an OAuth app's token doesn't expire
+  assert.deepEqual([...await sql`SELECT access_token, refresh_token, id_token, scope, token_type FROM accounts`].map((r) => ({ ...r })),
+    [{ access_token: null, refresh_token: null, id_token: null, scope: null, token_type: null }]);
 
   const live = await signInAs({ id: 4242, login: "renamed-since", email: "new@example.com" }, "https://porch.example");
   const secure = session(live.cookies)!;
@@ -91,5 +94,34 @@ test("the owner gets a database session; its cookie is HttpOnly, SameSite=Lax, a
   assert.match(secure, /; HttpOnly/i);
   assert.match(secure, /; SameSite=Lax/i);
   assert.deepEqual(await rows(), { users: 1, accounts: 1, sessions: 2 }); // the second sign-in found the same user
+  // the proxy lets both of Auth.js's real cookie names through, http's and https's
+  for (const c of [cookie, secure]) assert.ok(hasSession({ get: (name) => (c.startsWith(`${name}=`) ? { value: c.split(";")[0].slice(name.length + 1) } : undefined) }), c.split("=")[0]);
+}));
+
+// What auth() reads: the session endpoint, answered through the same config. A session row is only the owner's while its user
+// holds the GitHub account named by OWNER_GITHUB_ID, so a row for anyone else (a database write, or the owner id changed) opens nothing.
+const sessionOf = async (token: string) => {
+  const config = authConfig();
+  setEnvDefaults(process.env, config);
+  return (await Auth(new Request("http://localhost:3999/api/auth/session", { headers: { cookie: `authjs.session-token=${token}` } }), config)).json();
+};
+async function sessionForGitHub(id: string) {
+  const adapter = authAdapter();
+  const user = await adapter.createUser!({ id: crypto.randomUUID(), email: `${id}@github.test`, emailVerified: null });
+  await adapter.linkAccount!({ userId: user.id, type: "oauth", provider: "github", providerAccountId: id });
+  const { sessionToken } = await adapter.createSession!({ sessionToken: crypto.randomUUID(), userId: user.id, expires: new Date(Date.now() + 86_400_000) });
+  return sessionToken;
+}
+
+test("a session is the owner's only while its user holds the GitHub account OWNER_GITHUB_ID names", () => withOwner(OWNER, async () => {
+  const [{ session_token: owners }] = await sql`SELECT s.session_token FROM sessions s JOIN accounts a ON a.user_id = s.user_id WHERE a.provider_account_id = ${OWNER} LIMIT 1`;
+  const stranger = await sessionForGitHub("7");
+  assert.equal((await sessionOf(owners)).owner, true);
+  assert.equal((await sessionOf(stranger)).owner, false);
+  assert.equal((await sessionOf("forged")), null);
+  await withOwner("7", async () => assert.equal((await sessionOf(owners)).owner, false)); // the owner id changed: the old owner's sessions open nothing
+  await withOwner(undefined, async () => assert.equal((await sessionOf(owners)).owner, false));
+  const body = await sessionOf(owners);
+  assert.deepEqual(Object.keys(body).sort(), ["expires", "owner"]); // no session token, user id or email in the payload
 }));
 

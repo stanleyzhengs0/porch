@@ -1,4 +1,5 @@
-// Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows.
+// Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
+// firstProfileId (finds R1's one profile) and authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it).
 import { and, asc, eq, gte, sql } from "drizzle-orm";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { Hit } from "../lib/stats.ts";

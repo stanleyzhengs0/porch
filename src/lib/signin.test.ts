@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
-import { isOwner, landing } from "./signin.ts";
+import { hasSession, isOwner, landing } from "./signin.ts";
 
 const OWNER = "4242";
 const withOwner = async (id: string | undefined, run: () => Promise<void>) => {
@@ -32,8 +32,19 @@ test("after sign-in the owner lands on next when it's under /admin, else on /adm
   for (const next of ["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/links/3"]) assert.equal(landing(next), next);
   // the other hosts name /admin/links, not the default, so dropping the host and keeping the path would still show here
   for (const next of [undefined, "", "/", "/login", "/administrator", "/admin/../login", "admin/links", "//evil.example", "//evil.example/admin/links",
-    "/\\evil.example/admin/links", "https://evil.example/admin/links", "http://localhost:3100/admin/links", "javascript:alert(1)//admin"])
+    "/\\evil.example/admin/links", "https://evil.example/admin/links", "http://localhost:3100/admin/links", "javascript:alert(1)//admin",
+    "/%2F%2Fevil.example/admin/links", "/\t/evil.example/admin/links", "/admin@evil.example"])
     assert.equal(landing(next), "/admin/stats", JSON.stringify(next));
+});
+
+// The proxy's whole test: Auth.js names the cookie authjs.session-token on http and __Secure-authjs.session-token on https
+// (src/db/auth.test.ts reads both off the real round trip). Forgetting the https one would lock the owner out of production only.
+test("the proxy takes either of Auth.js's session cookies, and an empty or other cookie as none", () => {
+  const jar = (cookies: Record<string, string>) => ({ get: (name: string) => (name in cookies ? { value: cookies[name] } : undefined) });
+  assert.equal(hasSession(jar({ "authjs.session-token": "t" })), true);
+  assert.equal(hasSession(jar({ "__Secure-authjs.session-token": "t" })), true);
+  for (const c of [{}, { "authjs.session-token": "" }, { "__Secure-authjs.session-token": "" }, { "authjs.csrf-token": "t" }, { "__Host-authjs.session-token": "t" }] as Record<string, string>[])
+    assert.equal(hasSession(jar(c)), false, JSON.stringify(c));
 });
 
 // The password gate is gone, every trace of it (criterion 11). This file names it, so it's left out of the search.
@@ -52,14 +63,24 @@ test("the Basic-auth gate appears nowhere in src, e2e, tools or CI", () => {
 // The proxy's promise of a second gate: each /admin page and route handler checks the owner itself, first thing, so a rewrite or a
 // matcher slip that skips the proxy still gets nothing. e2e proves it for the stats page (a session cookie the proxy lets through but the
 // database doesn't know); this reads the source, so a new page without the check fails before it has a test of its own.
-// shortcut: a source check (function declarations only, not `export const GET = …`), until pages can be called as functions under node --test.
+// shortcut: a source check (function declarations and `export const GET|POST|… =` arrows; not `export { x as GET }` or a handler built by
+// another function), until pages can be called as functions under node --test.
+const exported = /export (?:default )?(?:async )?function \w+\(|export const (?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\b/g;
+const gated = /export (?:default )?(?:async )?function \w+\([^)]*\)[^{]*\{\s*if \(!\(await owner\(\)\)\)|export const (?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS) = (?:async )?\([^)]*\)[^=]*=> \{\s*if \(!\(await owner\(\)\)\)/g;
+const checked = (src: string) => { const n = src.match(exported)?.length ?? 0; return n >= 1 && (src.match(gated)?.length ?? 0) === n; };
+
+test("the /admin source rule sees handlers written either way", () => {
+  const fn = "export async function GET(req: Request) {\n  if (!(await owner())) return new Response(null, { status: 404 });\n  return Response.json(1);\n}\n";
+  const arrow = "export const POST = async (req: Request) => {\n  if (!(await owner())) return new Response(null, { status: 404 });\n  return Response.json(1);\n};\n";
+  assert.equal(checked(fn), true);
+  assert.equal(checked(fn + arrow), true);
+  assert.equal(checked(fn + "export const POST = async (req: Request) => Response.json(await everyHit());\n"), false);
+  assert.equal(checked(fn + "export const DELETE = handler;\n"), false);
+  assert.equal(checked(fn.replace("if (!(await owner())) return new Response(null, { status: 404 });\n  ", "")), false);
+});
+
 test("every page and route under /admin checks the owner itself before anything else", () => {
   const files = readdirSync("src/app/admin", { recursive: true, encoding: "utf8" }).filter((f) => /(^|\/)(page|route)\.[jt]sx?$/.test(f));
   assert.ok(files.length >= 1);
-  for (const f of files) {
-    const src = readFileSync(`src/app/admin/${f}`, "utf8");
-    const fns = src.match(/export (?:default )?(?:async )?function \w+\(/g) ?? [];
-    const gated = src.match(/export (?:default )?(?:async )?function \w+\([^)]*\)[^{]*\{\s*if \(!\(await owner\(\)\)\)/g) ?? [];
-    assert.ok(fns.length >= 1 && gated.length === fns.length, `src/app/admin/${f} doesn't check the owner first`);
-  }
+  for (const f of files) assert.ok(checked(readFileSync(`src/app/admin/${f}`, "utf8")), `src/app/admin/${f} doesn't check the owner first`);
 });

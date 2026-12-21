@@ -59,6 +59,15 @@ test("a session cookie the database doesn't know gets /login from the page itsel
   }
 });
 
+// QA's probe (#21 round 1): a real session row, but its user holds another GitHub account; owner() refuses it.
+test("a session for any GitHub account but the owner's gets /login, with nothing of the page", async ({ request }) => {
+  const token = await ownerSession(undefined, "7");
+  const res = await request.get("/admin/stats", { headers: { cookie: `authjs.session-token=${token}` }, maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(at(res.headers().location).pathname).toBe("/login");
+  for (const word of ["Views", "Clicks", "YouTube", "Where they came from"]) expect(await res.text()).not.toContain(word);
+});
+
 test("signed in, stats shows a Sign out button; signing out ends the session in the database", async ({ page, context }, info) => {
   const token = await ownerSession(); // its own, so the run's shared one lives on
   await context.addCookies([cookie(token)]);

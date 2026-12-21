@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import postgres from "postgres";
+import { getTableColumns } from "drizzle-orm";
 import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
+import { accounts, sessions, users } from "./schema.ts";
 
 const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
 process.env.DATABASE_URL = url; // the client reads it on first use
@@ -119,6 +121,21 @@ test("SQLite is gone", () => {
   assert.throws(() => readFileSync("src/lib/store.ts"));
 });
 
+// The two functions that take no profile, and why. authAdapter's reason holds only while Auth.js's tables carry no profile_id;
+// the tests below fail if R2 gives one of them a profile, so the exemption is looked at again then.
+const noProfile: Record<string, string> = {
+  firstProfileId: "R1's one owner: finds the page's profile, it reads no profile's rows",
+  authAdapter: "Auth.js's users, accounts and sessions: logins, not profiles (no profile_id; isolation.test.ts proves it touches no profile's rows)",
+};
+const authTables = { users, accounts, sessions };
+
+test("authAdapter's exemption holds: Auth.js's tables have no profile_id, in the schema or the database", async () => {
+  for (const [name, t] of Object.entries(authTables))
+    assert.ok(!Object.values(getTableColumns(t)).some((c) => c.name === "profile_id") && !("profileId" in t), `${name} gained profile_id: authAdapter's exemption in db.test.ts no longer holds`);
+  const owned = (await sql`SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id'`).map((r) => r.table_name);
+  for (const name of Object.keys(authTables)) assert.ok(!owned.includes(name), `${name} has a profile_id column: authAdapter's exemption in db.test.ts no longer holds`);
+});
+
 test("only src/db talks to the database, and its every function takes the profile first", () => {
   for (const f of ["src", "e2e", "tools"].flatMap(files).filter((f) => !f.startsWith(join("src", "db")))) {
     // from "x", import "x" and import("x"): every way a file can reach a module
@@ -129,7 +146,8 @@ test("only src/db talks to the database, and its every function takes the profil
   }
   const api = readFileSync("src/db/index.ts", "utf8");
   const fns = [...api.matchAll(/export (?:(?:async )?function (\w+)\(|const (\w+) = (?:async )?\(?)(\w*)/g)]
-    .map(([, fn, arrow, arg]) => [fn ?? arrow, arg]).filter(([name]) => !["firstProfileId", "authAdapter"].includes(name)); // authAdapter: Auth.js's logins, no profile (isolation.test.ts proves it touches none)
+    .map(([, fn, arrow, arg]) => [fn ?? arrow, arg]).filter(([name]) => !(name in noProfile));
+  for (const name of Object.keys(noProfile)) assert.match(api, new RegExp(`export (async )?function ${name}\\(`), `${name} is exempt but src/db/index.ts doesn't export it`);
   assert.ok(fns.length >= 2);
   for (const [name, first] of fns) assert.equal(first, "profileId", `${name}'s first argument`);
 });

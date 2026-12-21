@@ -35,7 +35,11 @@ for (const page of pages) {
     const out = join(dir, "r.json");
     execFileSync("npx", ["-y", "lighthouse@12", `http://localhost:${port}${page.path}`, ...(form === "desktop" ? ["--preset=desktop"] : []), "--quiet",
       `--extra-headers=${JSON.stringify({ Cookie: `authjs.session-token=${session}` })}`, "--chrome-flags=--headless=new", "--output=json", `--output-path=${out}`], { stdio: "ignore" });
-    const cats = Object.values(JSON.parse(readFileSync(out, "utf8")).categories).filter((c) => page.public || c.id !== "seo");
+    const report = JSON.parse(readFileSync(out, "utf8"));
+    // a redirect would audit another page under this one's name (a stale session cookie: /login instead of /admin/stats)
+    const landed = new URL(report.finalDisplayedUrl).pathname;
+    if (landed !== page.path) { failed++; console.log(`FAIL ${page.path} ${form}: ended up at ${landed}`); continue; }
+    const cats = Object.values(report.categories).filter((c) => page.public || c.id !== "seo");
     const low = cats.filter((c) => c.score < 0.95);
     failed += low.length;
     console.log(`${low.length ? "FAIL" : "ok  "} ${page.path} ${form}: ${cats.map((c) => `${c.title} ${Math.round(c.score * 100)}`).join(" · ")}`);

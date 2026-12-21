@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { ownerGitHubId } from "./e2e/owner.ts";
 
 const sizes = { phone: { width: 390, height: 844 }, tablet: { width: 768, height: 1024 }, desktop: { width: 1440, height: 900 } };
 
@@ -10,7 +11,7 @@ process.env.DATABASE_URL = named("porch_e2e");
 process.env.PORCH_E2E_EDIT_URL = named("porch_e2e_edit"); // e2e/edit.spec.ts writes there
 
 // Auth.js on every test server: no real OAuth app (GitHub is never reached), AUTH_TRUST_HOST for `next start` off Vercel.
-const auth = { AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: "4242" };
+const auth = { AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId };
 
 // Each of the page's other states on a server and database of its own (`node src/db/fresh.ts <state>`).
 const states = { empty: 3102, long: 3103, bare: 3104, edit: 3105 };
