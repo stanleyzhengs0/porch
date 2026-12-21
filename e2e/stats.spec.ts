@@ -85,6 +85,7 @@ test.describe(() => {
   });
 
   test("the owner at /stats gets the 404 and its way back to the page", async ({ page }) => {
+    await page.setExtraHTTPHeaders({ authorization: `Basic ${btoa("owner:e2e")}` }); // httpCredentials are sent only after a 401
     expect((await page.goto("/stats"))!.status()).toBe(404);
     await expect(page.getByRole("link", { name: "Back to the page" })).toHaveAttribute("href", "/");
     await expect(page.getByRole("heading", { name: "Stats" })).toHaveCount(0);
