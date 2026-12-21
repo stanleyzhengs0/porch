@@ -20,9 +20,9 @@ decisions both say nothing, pick the plainer choice and mark it "(chosen)".
 
 Evals first: write the failing tests for every testable criterion, run them, see them fail. Then the smallest code that passes
 (ponytail's rules), in the portfolio's look. Self-check before handing off: `npm run gates` green, then open every screenshot the
-criteria name and critique them against the criteria and the mock for up to three rounds. Before handing off, break the code on purpose for each criterion and see its
-test fail (a break that doesn't compile proves nothing; read every line of the run), then restore it; list each break and the
-test line it turned red in the pull request. Never edit a test to make it pass;
+criteria name and critique them against the criteria and the mock for up to three rounds. Before handing off, break the code on purpose for each criterion a unit or Playwright
+test proves and see that test fail (a break that doesn't compile proves nothing; read every line of the run), then restore it,
+and `git diff` shows only the PR's changes; list each break and the test line it turned red in the pull request. Never edit a test to make it pass;
 if a criterion was wrong, change it in `SPEC.md` first and say so in the commit.
 
 ## `QA: R<n>-<issue>`

@@ -65,12 +65,13 @@ test("a hit is stored under its profile, and only that profile reads it back", a
   const [{ id: other }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, signature, time_zone)
     VALUES ('other', 'Other', '', '', '', '', 'UTC') RETURNING id`;
   const ts = Date.now();
-  await addHit(mine, { ts, kind: "click", link: "youtube", ref: "instagram.com", device: "phone" });
+  const yt = String((await readLinks(mine))[0].id); // a click names its link by id (#18)
+  await addHit(mine, { ts, kind: "click", link: yt, ref: "instagram.com", device: "phone" });
   await addHit(other, { ts, kind: "view", link: null, ref: "other.test", device: "desktop" });
-  assert.deepEqual(await readHits(mine, ts - 1000), [{ ts, kind: "click", link: "youtube", ref: "instagram.com", device: "phone" }]);
+  assert.deepEqual(await readHits(mine, ts - 1000), [{ ts, kind: "click", link: yt, ref: "instagram.com", device: "phone" }]);
   assert.deepEqual((await readHits(other, ts - 1000)).map((h) => h.ref), ["other.test"]);
   assert.deepEqual(await readHits(mine, ts + 1), []);
-  const [row] = await sql`SELECT profile_id, source FROM hits WHERE link = 'youtube'`;
+  const [row] = await sql`SELECT profile_id, source FROM hits WHERE link = ${yt}`;
   assert.deepEqual({ ...row }, { profile_id: mine, source: "instagram.com" });
 });
 
@@ -114,6 +115,8 @@ test("only src/db talks to the database, and its every function takes the profil
     // from "x", import "x" and import("x"): every way a file can reach a module
     const imports = [...readFileSync(f, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
     for (const i of imports) assert.ok(!/^(drizzle-orm|postgres)(\/|$)|db\/(client|schema)/.test(i), `${f} imports ${i}`);
+    // the app's one door is @/db (index.ts), so every function it can call has an isolation case (#19); e2e and tools may use the test helpers
+    if (f.startsWith("src")) for (const i of imports) assert.ok(!/(^|\/)db\/(?!index(\.ts)?$)/.test(i), `${f} imports ${i}: app code imports only @/db`);
   }
   const api = readFileSync("src/db/index.ts", "utf8");
   const fns = [...api.matchAll(/export (?:(?:async )?function (\w+)\(|const (\w+) = (?:async )?\(?)(\w*)/g)]

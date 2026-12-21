@@ -120,7 +120,7 @@ Order 2 · Size M · #18. The config becomes the first profile's rows; the page,
 Order 3 · Size M · #19. Two profiles, and neither can reach the other's data through any `src/db/` function.
 
 1. `src/db/isolation.test.ts` makes profiles A and B, each with links and hits, on its own throwaway database. *(unit)*
-2. For every exported function in `src/db/`, the test calls it with A and proves it returns or counts none of B's rows, and that any write it makes with A leaves B's rows byte-for-byte unchanged (read back through B). *(unit)*
+2. For every exported function in `src/db/` (read as `src/db/index.ts`, imported as `@/db`: app code in `src/` outside `src/db/` imports no other `src/db/` file, which `db.test.ts` enforces; `seed.ts` and `fresh.ts` are tooling for the seed and the tests), the test calls it with A and proves it returns or counts none of B's rows, and that any write it makes with A leaves B's rows byte-for-byte unchanged (read back through B). *(unit)*
 3. Passing A's profile with one of B's link ids (a click, an edit, a reorder) is refused or does nothing; B's rows are unchanged. *(unit)*
 4. A new exported `src/db/` function with no isolation case fails the test, naming the function (the test compares the module's exports with its list of cases). *(unit: the builder shows it failing once with a stub export, in the pull request)*
 5. The stats summary for A, with B's hits in the same table, equals the summary for A alone. *(unit)*

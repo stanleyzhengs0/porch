@@ -12,14 +12,16 @@ const api = await import("./index.ts");
 const { addHit, readHits, readLinks, readProfile, updateLink } = api;
 const sql = postgres(url, { onnotice: () => {} });
 
-// Exports that take no profile, so there's nothing to isolate. A new export goes in `cases`, or here with its reason.
+// Exports that take no profile, so there's nothing to isolate. A new export, of any kind, goes in `cases`, or here with its reason.
+// index.ts is the app's only door to the database: db.test.ts fails any app file that imports another src/db/ file.
 const exempt: Record<string, string> = {
   firstProfileId: "R1's one owner: finds the page's profile, it doesn't read a profile's rows (R2 looks profiles up by handle)",
   close: "ends the connection; reads and writes nothing",
 };
 
-type Side = { id: number; name: string; links: number[] };
+type Side = { id: number; handle: string; name: string; links: number[] };
 let a: Side, b: Side;
+let owned: string[]; // every table with a profile_id column, read from the schema, so a new table is snapshotted with no edit here
 const now = Date.now();
 
 async function makeProfile(handle: string, name: string, labels: string[]): Promise<Side> {
@@ -31,15 +33,14 @@ async function makeProfile(handle: string, name: string, labels: string[]): Prom
     await addHit(id, { ts, kind: "view", link: null, ref: `${handle}.test`, device: i ? "phone" : "desktop" });
     await addHit(id, { ts, kind: "click", link: String(ids[i]), ref: `${handle}.test`, device: "phone" });
   }
-  return { id, name, links: ids };
+  return { id, handle, name, links: ids };
 }
 
-// Everything B has, read back through B, and its rows as the database holds them, to the byte.
+// Everything B has, read back through B, and its rows in every table as the database holds them, to the byte.
 const snapshot = async (p: Side) => JSON.stringify({
   profile: await readProfile(p.id), links: await readLinks(p.id, true), hits: await readHits(p.id, 0),
-  rows: await sql`SELECT (SELECT row_to_json(p)::text FROM profiles p WHERE id = ${p.id}) AS profile,
-    (SELECT json_agg(l ORDER BY id)::text FROM links l WHERE profile_id = ${p.id}) AS links,
-    (SELECT json_agg(h ORDER BY id)::text FROM hits h WHERE profile_id = ${p.id}) AS hits`,
+  profileRow: await sql`SELECT x::text FROM profiles x WHERE id = ${p.id}`,
+  rows: await Promise.all(owned.map((t) => sql`SELECT string_agg(x::text, E'\n' ORDER BY x::text) FROM ${sql(t)} x WHERE profile_id = ${p.id}`)),
 });
 async function leavesAlone(them: Side, write: () => Promise<unknown>) {
   const was = await snapshot(them);
@@ -56,9 +57,12 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
     for (const hidden of [false, true]) assert.deepEqual((await readLinks(me.id, hidden)).map((l) => l.id), me.links);
   },
   async readHits(me) {
-    const hits = await readHits(me.id, 0);
-    assert.equal(hits.length, 4);
-    for (const h of hits) assert.ok(h.ref === `${me.name.toLowerCase()}.test` && (h.link === null || me.links.includes(Number(h.link))), `${me.name} read ${JSON.stringify(h)}`);
+    // all of them, then a real window: the last minute's view, click and stray click, not the hour-old ones
+    for (const [since, n] of [[0, 5], [now - 1_800_000, 3]]) {
+      const hits = await readHits(me.id, since);
+      assert.equal(hits.length, n, `${me.name}'s hits since ${since}`);
+      for (const h of hits) assert.equal(h.ref, `${me.handle}.test`, `${me.name} read ${JSON.stringify(h)}`);
+    }
   },
   async updateLink(me, them) {
     const [mine] = me.links;
@@ -74,10 +78,14 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
   },
   async addHit(me, them) {
     await leavesAlone(them, () => addHit(me.id, { ts: now, kind: "view", link: null, ref: "added.test", device: "tablet" }));
-    // a click carrying their link id: the route refuses it before here (e2e/edit.spec.ts); stored, it is still only mine
-    await leavesAlone(them, () => addHit(me.id, { ts: now, kind: "click", link: String(them.links[0]), ref: "added.test", device: "tablet" }));
-    const added = await sql`SELECT profile_id FROM hits WHERE source = 'added.test'`;
-    assert.deepEqual(added.map((r) => r.profile_id), [me.id, me.id]);
+    await leavesAlone(them, () => addHit(me.id, { ts: now, kind: "click", link: String(me.links[1]), ref: "added.test", device: "tablet" }));
+    // a click carrying their link id, or no real link id at all, stores nothing
+    const myWas = await snapshot(me);
+    for (const link of [String(them.links[0]), "youtube", null])
+      await leavesAlone(them, () => addHit(me.id, { ts: now, kind: "click", link, ref: "added.test", device: "tablet" }));
+    assert.equal(await snapshot(me), myWas, `${me.name}'s rows changed`);
+    const added = await sql`SELECT profile_id, kind, link FROM hits WHERE source = 'added.test' ORDER BY id`;
+    assert.deepEqual(added.map((r) => ({ ...r })), [{ profile_id: me.id, kind: "view", link: null }, { profile_id: me.id, kind: "click", link: String(me.links[1]) }]);
     await sql`DELETE FROM hits WHERE source = 'added.test'`;
   },
 };
@@ -87,11 +95,17 @@ before(async () => {
   migrate(url);
   a = await makeProfile("a", "A", ["One", "Two", "Three"]);
   b = await makeProfile("b", "B", ["One", "Two"]);
+  // a hit that names the other profile's link (addHit refuses one now; an older row or a bad import could still hold one),
+  // so a query that joins hits to links and filters only one side of the join is caught
+  for (const [mine, theirs] of [[a, b], [b, a]])
+    await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (${mine.id}, ${new Date(now - 60_000)}, 'click', ${String(theirs.links[0])}, ${mine.handle + ".test"}, 'phone')`;
+  owned = (await sql`SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id' ORDER BY 1`).map((r) => r.table_name);
+  assert.deepEqual(owned.filter((t) => ["hits", "links"].includes(t)), ["hits", "links"]);
 });
 after(async () => { await sql.end(); await api.close(); await drop(url); });
 
 test("every src/db export has an isolation case, or is exempt with its reason", () => {
-  const fns = Object.keys(api).filter((k) => typeof api[k as keyof typeof api] === "function");
+  const fns = Object.keys(api); // functions or not: an exported query object or db handle needs a case too
   for (const name of fns) assert.ok(name in cases || name in exempt, `${name} has no isolation case in src/db/isolation.test.ts`);
   for (const name of [...Object.keys(cases), ...Object.keys(exempt)]) assert.ok(fns.includes(name), `${name} is listed but src/db doesn't export it`);
 });
@@ -106,7 +120,7 @@ test("A's stats, with B's hits in the same table, equal A's stats alone", async 
   const stats = async (p: Side) => summarize(await readHits(p.id, now - 8 * 86_400_000), (await readLinks(p.id, true)).map((l) => String(l.id)), 7, now, "UTC");
   const together = await stats(a);
   assert.equal(together.views, 2);
-  assert.deepEqual(together.links.map((l) => l.clicks), [1, 1, 0]);
+  assert.deepEqual(together.links.map((l) => l.clicks), [1, 1, 0]); // the stray click on B's link counts for none of A's links
   assert.deepEqual(together.referrers, [{ name: "a.test", views: 2, share: 1 }]);
   assert.deepEqual((await stats(b)).referrers, [{ name: "b.test", views: 2, share: 1 }]); // B's summary in between, as the page would for user two
   await sql`DELETE FROM hits WHERE profile_id = ${b.id}`;
