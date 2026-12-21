@@ -13,15 +13,17 @@ Straight quotes here; the app uses curly ones.
 
 - **Look.** The settled public page (#38): paper ground, Geist, pills and circles, the Polaroid, the hand-drawn "About me" and arrow. Tokens
   from `src/app/globals.css`. No cards with shadows, no gradients, no icons without a word beside them, except Share and the drag handle (both labelled for VoiceOver).
-- **Widths.** Phone (390) first; works at 320 with no sideways scroll. Admin is one 640px column; from 1100px the page editor adds a live preview beside it.
+- **Widths.** Phone (390) first; works at 320 with no sideways scroll. Admin is one 640px column; from 1100px Page and Look add the live preview beside it, and Stats and Share use two columns.
 - **Admin navigation**, in this order: **Page · Look · Stats · Share · Settings**. A pill bar fixed to the bottom on a phone (above the safe area),
   the same pill at the top from 768px. "Look" appears with R4. The current one is ink on paper, as the stats range toggle is today.
 - **Banners** sit above an admin screen's title, one at a time, the most serious first: suspended, warning, held part, payment failed,
-  email bouncing, domain problem, broken links, offline.
+  email bouncing, domain problem, broken links, offline. Suspended and offline are worded below; the others are links:
+  **"Fix this by {date}"** and **"We turned off one part of your page"** (→ S18) · **"We couldn't take your $29"** (→ S26) ·
+  **"We can't reach you at {email}. Update it so you don't miss a warning."** (→ S16) · **"{domain} stopped pointing to Porch on {date}."** (→ S30) · **"{n} links on your page look broken"** (→ S8).
 - **Buttons.** One ink pill per screen for the main action; everything else is underlined text or a paper pill. A destructive action is never the ink pill,
   except on the screen whose only purpose it is.
 - **Saving.** The editor saves each change as you make it. The word beside the title says **"Saving"**, **"Saved"** or **"Not saved. Try again"** (a button).
-  Settings screens save with a button.
+  Settings screens save with a button, except S34, which saves like the editor.
 - **States every admin screen has** (a screen in §2 lists only what differs):
 
 | State | What it shows |
@@ -101,13 +103,13 @@ Who: signed in, no page yet (every other admin path comes here). In order: headi
 | Wrong characters | **"Use letters, numbers, dots, dashes and underscores, starting and ending with a letter or number."** |
 | Lost the race on submit | **"Someone just took {handle}. Try another."** |
 
-GitHub gave no confirmed email: an extra field first, **"Your email"**, **"We use it to warn you before anything happens to your page."**; the page is made after the link in that email is used.
+GitHub gave no confirmed email: an extra field first, **"Your email"**, **"We use it to warn you before anything happens to your page."**; the page is made after the link in that email (E2, with S5 as the waiting screen) is used.
 
 #### S8. Page (the editor), `/admin`
 Purpose: change the page and see it at once. In order: title **"Page"** and the saving word · the address `porch.link/{handle}` with **"Copy"** and **"Open"** ·
 the profile row (small Polaroid, name, bio, **"Edit"** → S10) · **"Add a link"** (ink pill) · the links as rows · on a phone, a floating **"Preview"** pill above the navigation. From 1100px the live preview sits on the right, in a phone-width frame of paper.
 
-A link row, left to right: drag handle · platform mark · name and address · on/off switch · the row opens S9. Under the name, when it applies: **"Hidden"**, **"Shows {Fri 3 Jan, 9:00 am}"**, **"Ended {4 Jan}"**, **"Held. See why"**, **"Looks broken: {reason}"**.
+A link row, left to right: drag handle · platform mark · name and address · on/off switch · the row opens S9. Pressing the handle without dragging shows **"Move up"** and **"Move down"** (EDIT-2). Under the name, when it applies: **"Hidden"**, **"Shows {Fri 3 Jan, 9:00 am}"**, **"Ended {4 Jan}"**, **"Held. See why"**, **"Looks broken: {reason}"**.
 
 | State | What it shows |
 |---|---|
@@ -134,9 +136,9 @@ A bottom sheet on a phone, a panel in the column on wider screens. In order: hea
 | Nothing typed and closed | No link is made |
 
 #### S10. Profile, a sheet over S8 (`/admin?profile`)
-Photo in the Polaroid with **"Change photo"** / **"Remove"** · **"Describe the photo"** (help: "Read aloud to people who can't see it.") · **"Name"** (60) · **"Bio"** (160, a count appears in the last 20) · switch **"Show 'About me' by the photo"** · **"Time zone"** · **"Done"**.
+Heading **"Your photo, name and bio"** · photo in the Polaroid with **"Change photo"** / **"Remove"** · **"Describe the photo"** (help: "Read aloud to people who can't see it.") · **"Name"** (60) · **"Bio"** (160, in the last 20, **"{n} letters left"**) · switch **"Show 'About me' by the photo"** · **"Time zone"** · **"Done"**.
 
-States: uploading (the photo at 60% until saved) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"**.
+States: uploading (the photo at 60% until saved) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"** · removed: toast **"Photo removed"**, **"Undo"**.
 
 #### S11. Share, `/admin/share`
 In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · from R3, **"A link for each post"** (S29).
@@ -146,11 +148,14 @@ States: copied **"Copied"** · suspended: the code stays, the banner explains.
 For showing a phone in person (#13). The code large on white, the name, the address, **"Close"**. Fits 320×568 without scrolling; dark mode keeps the white ground.
 
 #### S13. Stats, `/admin/stats`
-Today's screen, for each account. In order: range toggle **"7 days" "30 days"** (paid adds **"12 months"**) · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"** (paid) · **"Posts"** (paid, R3).
+Today's screen, for each account. In order: range toggle **"7 days" "30 days"** (paid adds **"12 months"**) · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"** (paid).
+From R3 a paid page opens with **"Posts"**, right under the totals, since it is what they pay for: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29).
 
 | State | What it shows |
 |---|---|
 | No views yet | Zeros, and **"No visits yet. Put porch.link/{handle} in a bio and they'll show here."** |
+| 12 months | Twelve bars, headed **"Views by month"**; 365 don't fit a phone |
+| Paid, no post links | S29's empty words and **"Make link"** (→ S29) |
 | Free plan (from R3) | In place of the two paid lists, one row: **"See which app and post sent people"**, **"Part of the $29 plan"** (→ S26). No blurred numbers, no teasing counts |
 | Deleted links with clicks | One row, **"Deleted links"** |
 | Suspended | Past numbers stay |
@@ -180,6 +185,7 @@ Who: an account with a held part, a warning or a suspension. In order: heading b
 | Held | **"We turned off one part of your page"** / **"{Link name} is off since {date} because {reason}. The rest of your page is up."** / **"Change it"**. If our automatic check held it, a clean new address turns it back on at once. If a person did, **"I've fixed it"** → **"Thanks. We'll look, then turn it back on."** |
 | Warning | **"Fix this by {date}"** / **"{What} breaks our rule on {rule}. If it isn't fixed by {date}, your page will be paused."** / **"I've fixed it"** → **"Thanks. We'll look, and your page stays up while we do."** |
 | Suspended | **"Your page is paused"** / **"Since {date}, because {reason}. We warned you on {date}."** / **"You can still download everything, cancel your plan or delete your account."** / with a plan: **"Your plan won't renew while your page is paused."** |
+| Nothing written in the appeal | **"Tell us why first."** |
 | Address refused (from S9) | **"Tell us why {address} is safe"** / the appeal form below / **"We'll check it by hand. Until then it can't go on your page."** |
 | Nothing | **"Nothing's wrong with your page."** |
 
@@ -187,7 +193,7 @@ Appeal: **"Think we got it wrong?"** · **"Tell us why"** (1,000) · **"Send app
 
 #### S19. Report a page, `/report?page={handle}`
 Who: anyone, no account. Heading **"Report a page"** · **"Which page?"** (prefilled) · **"What's wrong?"**: **"It's a scam or steals passwords" · "It pretends to be someone else" · "It's sexual or harmful content involving a child" · "It uses my work without permission" · "Something else against the law" · "It breaks Porch's rules another way"** · **"Tell us more"** (required for all but the first; 2,000) · **"Your email"** (optional: "Only if you want an answer.") · **"Send report"**.
-States: done **"Thanks. A person will look at it."** · unknown page **"We can't find that page. Check the name."** · too many **"Too many reports from here today. Write to {support address}."** · copyright chosen: also **"For a formal copyright notice, follow the steps in our terms."** (link to S22)
+States: no reason picked **"Pick what's wrong."** · nothing more said **"Tell us a little more."** · done **"Thanks. A person will look at it."** · unknown page **"We can't find that page. Check the name."** · too many **"Too many reports from here today. Write to {support address}."** · copyright chosen: also **"For a formal copyright notice, follow the steps in our terms."** (link to S22)
 
 #### S20. Desk, `/ops`
 Who: the operator only (R1's owner account); anyone else gets the 404. Purpose: work through what needs a person. Lists, oldest first: **"Reports"** · **"Fixes to check"** · **"Appeals"** · **"Couldn't email"** · **"Stuck jobs"**. A row: handle, what, when; opens S21. State: nothing waiting **"Nothing needs you."**
@@ -216,10 +222,10 @@ On the free plan: heading **"$29 a year"** · **"Your own domain"**, **"No Porch
 | Given by us | **"You have the paid plan until {date}."** / **"It won't renew and you won't be charged."** |
 | Plan ended | The free screen, with **"Your plan ended on {date}. Your page, links and stats are all still here."** |
 | Suspended | No "Pay $29"; cancel and withdraw still work |
-| Stripe down | **"We couldn't reach our payment company. You haven't been charged. Try again in a minute."** |
+| Stripe down | **"We couldn't reach our payment company. You haven't been charged. Try again in a minute."** When cancelling: **"We couldn't reach our payment company. Your plan isn't cancelled yet. Try again in a minute."** |
 
 #### S27. Back from paying, `/admin/plan/done`
-**"Payment received"** / **"Turning on your plan"**, then S26 with **"You're on the $29 plan. Connect your domain?"** (→ S30).
+**"Payment received"** / **"Turning on your plan"**, then S26, its heading now **"You're on the $29 plan. Connect your domain?"** (→ S30).
 States: after 30 s **"This is taking longer than usual. You've paid once; don't pay again. We'll email you when it's on."** · left without paying: S26 with **"You weren't charged."**
 
 #### S28. Withdraw, `/admin/plan/withdraw`
@@ -234,6 +240,7 @@ States: done **"Done. Your $29 is on its way; banks take 5 to 10 days."** · mor
 | Free | **"Part of the $29 plan"** and **"See the plan"** |
 | Empty | **"No post links yet. Make one for your next video."** |
 | Limit (500) | **"That's 500 post links, the most a page can have. Delete one to add another."** |
+| No name typed | **"Give it a name, like the video's title."** |
 | Deleted | Toast **"Deleted. The link still opens your page."**, **"Undo"** |
 | Plan ended | The rows stay without numbers: **"These still open your page. Counts come back with the $29 plan."** |
 
@@ -242,7 +249,7 @@ States: done **"Done. Your $29 is on its way; banks take 5 to 10 days."** · mor
 | State | Words |
 |---|---|
 | Free | **"Use your own domain"** / **"Part of the $29 plan. You bring a domain you've bought; we connect it."** / **"See the plan"** |
-| None yet | Field **"Your domain"**, **"like example.com or links.example.com"**, **"Connect"** |
+| None yet | Heading **"Own domain"** (also while making it secure and disconnecting) · field **"Your domain"**, **"like example.com or links.example.com"**, **"Connect"** |
 | Waiting | **"Add these at the company you bought {domain} from"**: a table of Type, Name, Value, each with **"Copy"** · **"Check now"** · **"This can take up to 48 hours. We'll email you when it works."** Each record says **"Found"** or **"Not found yet"** |
 | Making it secure | **"Found it. Making {domain} secure; a few minutes."** |
 | Working | **"{domain} is your page"** / **"porch.link/{handle} works too, always."** / **"Disconnect"** |
@@ -264,18 +271,18 @@ States: failed: the old pick returns with "That didn't save. Try again." · susp
 2. **"Linktree doesn't let other sites read its pages, so you do the copying. It takes a minute."** · **"1. Open linktr.ee/{name}"** (a link) · **"2. Select the whole page and copy it."** · **"3. Paste it here."** (a large box) · **"On a phone, it can be easier to paste one address per line."**
 3. **"We found {8} links"**: rows with a tick, name, address · **"These are my links, or I'm allowed to use them."** (tick) · **"Add {8} links"**.
 
-States: not a Linktree address **"That isn't a Linktree address. It looks like linktr.ee/yourname. You can also paste your links below."** (the box opens) · nothing found **"We didn't find any links in that. Try copying the whole page, or paste one address per line."** · some refused **"Left out {2}: they aren't web, email or phone links."** · flagged **"Left out {1}: Google lists it as dangerous."** · already there **"Already on your page"** (unticked) · over the limit **"Your page has room for {12}. Pick which."** · done: S8, **"Added {8} links. They're at the bottom of your page."**
+States: not a Linktree address **"That isn't a Linktree address. It looks like linktr.ee/yourname. You can also paste your links below."** (the box opens) · nothing found **"We didn't find any links in that. Try copying the whole page, or paste one address per line."** · some refused **"Left out {2}: they aren't web, email or phone links."** (one: **"Left out 1: it isn't a web, email or phone link."**) · flagged **"Left out {1}: Google lists it as dangerous."** · already there **"Already on your page"** (unticked) · over the limit **"Your page has room for {12}. Pick which."** · done: S8, **"Added {8} links. They're at the bottom of your page."**
 
 ### Release 5
 
 #### S33. Video, a sheet over S8 (`/admin?video`)
-S8 gains **"Add a video"** under "Add a link". **"YouTube address"** (help: "A video, or your channel's address to always show your newest.") · **"Title"** (prefilled **"Watch"**) · **"Show on my page"** · **"Done"** · **"Remove"**.
+S8 gains **"Add a video"** under "Add a link"; once there is one, a row above the links instead (mark, title, address, switch, no handle, since the video is always first). **"YouTube address"** (help: "A video, or your channel's address to always show your newest.") · **"Title"** (prefilled **"Watch"**) · **"Show on my page"** · **"Done"** · **"Remove"**.
 States: not YouTube **"Porch can show YouTube videos. For anything else, add a link."** · an @name address **"We need your channel's long address. In YouTube, open Settings, then Advanced settings, and copy your Channel ID."**
 
 On S2, before a tap: a 16:9 paper card with the title, a play mark and **"Plays from YouTube, which may set cookies."** After a tap: YouTube's own player in the same box. States: script off, a plain link to the video · video gone or not embeddable: YouTube's own message.
 
 #### S34. Email sign-ups, `/admin/signups`
-Switch **"Collect email addresses on my page"** · **"What are people signing up for?"** (100, prefilled "News from {name}") · preview of the form · **"{124} people"** · **"Download CSV"** · the latest 50: email, date, **"Remove"** · line **"You're responsible for what you send them. Include your postal address and a way to leave; the CSV has a leave link for each person."**
+Switch **"Collect email addresses on my page"** · **"What are people signing up for?"** (100, prefilled "News from {name}") · preview of the form · **"{124} people"** · **"Download CSV"** · the latest 50: email, date, **"Remove"** (toast **"{email} removed"**, **"Undo"**) · line **"You're responsible for what you send them. Include your postal address and a way to leave; the CSV has a leave link for each person."**
 States: empty **"Nobody yet. People confirm by email before they show here."** · limit (5,000) **"That's 5,000 people, the most Porch keeps. Download them, then remove some."** and the form leaves the page · suspended: download works, collecting is off.
 
 On S2, the form: the text · **"Your email"** · **"Sign up"** · **"{Name} will get your address and can email you. You can leave any time."** with a link to S23. States: sent **"Check your email to finish."** (always the same words) · bad address, as S3 · too many or the day's emails used up **"Sign-ups are busy. Try again tomorrow."** · offline **"That didn't send. Try again."**
