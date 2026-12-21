@@ -33,7 +33,7 @@ What a visitor sees, on a phone first (nearly every visit comes from an in-app b
    "Link copied".
 
 Acceptance:
-- Content from one config file (`links`, `name`, `bio`, `portrait`, `timeZone`); adding a link is one entry.
+- Content from the database, seeded once from `src/config/porch.ts` (`links`, `name`, `bio`, `portrait`, `timeZone`); adding a link is one row.
 - Follows the system's light or dark mode.
 - 390, 768 and 1440 px wide with no overflow; the links above the fold on a 390×844 phone.
 - Real links and buttons, visible focus, alt text, every row labelled for VoiceOver; Lighthouse ≥ 95 in all four.
@@ -84,7 +84,7 @@ projects (phone, tablet, desktop × light, dark).
 
 Order 1 · Size M · #17. Drizzle, the first migration, `src/db/`, and CI on a real Postgres; hits move off SQLite.
 
-1. `drizzle/` holds the migrations Drizzle generated, and the first creates `profiles` (handle, name, bio, portrait, portrait alt, time zone, theme), `links` (profile, platform, label, handle, url, position, visible) and `hits` (profile, ts, kind, link, source, device). Every table but `profiles` has a non-null `profile_id` that references `profiles`; `profiles.handle` is unique, compared lowercase. *(unit: a test reads the migrated database's columns and constraints)*
+1. `drizzle/` holds the migrations Drizzle generated, and the first creates `profiles` (handle, name, bio, portrait, portrait alt, signature, time zone, theme), `links` (profile, platform, label, handle, line, url, position, visible) and `hits` (profile, ts, kind, link, source, device). Every table but `profiles` has a non-null `profile_id` that references `profiles`; `profiles.handle` is unique, compared lowercase. (`signature` and `line` are dropped by migration 0002, #38.) *(unit: a test reads the migrated database's columns and constraints)*
 2. `npm run db:migrate` applied to an empty database creates every table and exits 0; run a second time it changes nothing and exits 0. *(CI: a step against the fresh service container, before the gates)*
 3. The schema and the migrations agree: `drizzle-kit generate` after a clean checkout produces no new migration. *(CI step that fails on a new file)*
 4. `npm run db:seed` makes the first profile and its three links from today's `src/config/porch.ts` values (handle `stanley` (chosen)), and running it again leaves exactly one profile and three links. *(unit)*
@@ -208,10 +208,10 @@ records Vercel asks for; the production OAuth app's homepage and callback change
 
 #38. The owner settled the page's look on 2026-12-21, in a preview built on the real page. It replaces the first look everywhere.
 
-1. `/` matches the approved preview at phone, tablet and desktop, light and dark, with no sideways overflow at 320 px. *(Playwright for the overflow and where "About me" sits; screenshots `e2e/shots/<project>.png`)*
+1. `/` matches the approved preview at phone, tablet and desktop, light and dark, with no sideways overflow at 320 px, a name or bio with nowhere to break included. *(Playwright for the overflow and where "About me" sits; screenshots `e2e/shots/<project>.png`)*
 2. Every word, handle, link and the portrait on the page comes from the database. *(Playwright: the long-text state differs from the config in each)*
-3. "About me" and its arrow have at least 3:1 contrast on the frame and on the paper, light and dark, and are hidden from screen readers; a link reads as "YouTube, @stanley_zheng". *(Playwright)*
-4. The arrow draws itself in; with Reduce Motion it is simply there. *(Playwright)*
+3. "About me" and its arrow have at least 3:1 contrast on the frame and on the paper, light and dark, and are hidden from screen readers; a link reads as "YouTube, @stanley_zheng", or just its name when it has no handle. *(Playwright)*
+4. The words are drawn, with no font of their own to load, so they and the arrow come together on a slow connection. The arrow draws itself in; with Reduce Motion it is simply there. *(Playwright)*
 5. Nothing of the first look's own parts is left in the page, the 404, error and sign-in screens, the share card, styles, fonts, fields or tests, and the migration that drops their two columns keeps every other value of a database with rows. *(unit)*
 6. "Link copied" is fully visible, over the Polaroid on a phone. *(Playwright)*
 7. No photo in `public/` carries camera, location or any other metadata. *(unit)*

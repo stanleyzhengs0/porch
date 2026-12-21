@@ -78,8 +78,10 @@ test("every field the page shows comes from the database, not the config", async
   await expect(portrait).toHaveAttribute("src", new RegExp(encodeURIComponent(them.portrait)));
   expect(await portrait.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
   const links = page.getByRole("list").getByRole("link");
-  for (const [i, l] of porch.links.entries()) {
-    await expect(links.nth(i)).toHaveAccessibleName(`${l.label}, ${theirs.handle}`);
+  await expect(links).toHaveCount(3);
+  for (const [i, handle] of [theirs.handle, theirs.handle, ""].entries()) {
+    await expect(links.nth(i).locator(".name > *")).toHaveText([theirs.label, handle]);
+    await expect(links.nth(i)).toHaveAccessibleName(handle ? `${theirs.label}, ${handle}` : theirs.label); // no handle, no comma
     await expect(links.nth(i)).toHaveAttribute("href", theirs.url);
   }
   await expect(page).toHaveTitle(them.name);

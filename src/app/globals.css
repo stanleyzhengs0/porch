@@ -3,7 +3,7 @@
     --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6; --track: #dcdcd8;
     --ink: #161616; --soft: #5c5c5a; --accent: #c8301f;
     --bar: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --scribble: #ec5300; /* the portfolio's #ff6a00, darkened to 3:1 on the frame */
-    --sans: var(--font-geist), system-ui, sans-serif; --hand: var(--font-hand), cursive;
+    --sans: var(--font-geist), system-ui, sans-serif;
     --ease: cubic-bezier(.2, .7, .2, 1);
   }
   @media (prefers-color-scheme: dark) {
@@ -36,8 +36,9 @@
   .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) calc(var(--w) * .22); background: var(--frame); }
   .slot { position: relative; aspect-ratio: 1; background: var(--slot); overflow: hidden; }
   .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* "About me", drawn as on the portfolio: beside the Polaroid, or in its bottom strip on a phone. Decoration until the portfolio has an address to link to. */
-  .scribble { position: absolute; left: 97%; top: 56%; font: 400 calc(var(--w) * .17)/1 var(--hand); color: var(--scribble); white-space: nowrap; rotate: -14deg; }
+  /* "About me" (components/about-me.tsx): beside the Polaroid, or in its bottom strip on a phone; its em sizes the words */
+  .scribble { position: absolute; left: 97%; top: 56%; font-size: calc(var(--w) * .17); color: var(--scribble); rotate: -14deg; }
+  .words { height: 1em; fill: currentColor; overflow: visible; }
   .arrow { position: absolute; left: 34%; top: 100%; width: calc(var(--w) * .2); rotate: 40deg; overflow: visible; }
   .arrow path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   @media (max-width: 699px) {
@@ -45,7 +46,7 @@
     .arrow { left: calc(100% + 6px); top: 18%; width: calc(var(--w) * .13); rotate: 0deg; }
   }
 
-  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; }
+  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; overflow-wrap: anywhere; }
   h1 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
   .bio { color: var(--ink); max-width: 32ch; }
 

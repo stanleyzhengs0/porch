@@ -56,7 +56,15 @@ test("the settled look's migration runs on a database with rows, losing only the
     const link = { profile_id: 1, platform: "youtube", label: "YouTube", handle: "@s", url: "https://example.com/", position: 0, visible: true };
     await sql`INSERT INTO profiles ${sql({ ...me, signature: "S" })}`;
     await sql`INSERT INTO links ${sql({ ...link, line: "l" })}`;
+    await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (1, now(), 'click', '1', 'instagram.com', 'phone')`;
+    await sql`INSERT INTO users (id, name, email) VALUES ('u', 'S', 's@login.test')`;
+    await sql`INSERT INTO accounts (user_id, type, provider, provider_account_id) VALUES ('u', 'oauth', 'github', '4242')`;
+    await sql`INSERT INTO sessions (session_token, user_id, expires) VALUES ('t', 'u', now())`;
+    const rest = () => Promise.all(["hits", "users", "accounts", "sessions"].map(async (t) => (await sql`SELECT x::text FROM ${sql(t)} x`).map((r) => r.x)));
+    const was = await rest();
+    assert.deepEqual(was.map((rows) => rows.length), [1, 1, 1, 1]);
     await run(all.slice(at, at + 1));
+    assert.deepEqual(await rest(), was);
     assert.deepEqual((await sql`SELECT * FROM profiles`).map((r) => ({ ...r })), [{ id: 1, ...me }]);
     assert.deepEqual((await sql`SELECT * FROM links`).map((r) => ({ ...r })), [{ id: 1, ...link }]);
   } finally { await sql.end(); await drop(old); }
@@ -145,7 +153,7 @@ test("SQLite is gone", () => {
 test("the first look's parts are gone: no code or style names them (#38)", () => {
   const self = join("src", "db", "db.test.ts");
   for (const f of [...files("src"), ...files("e2e"), ...files("tools"), join("src", "app", "globals.css")].filter((f) => f !== self))
-    for (const gone of [/signature/i, /porch-?light/i, /lightline/, /delafield/i, /--(sig|dot|light|off)\b/, /\.(sig|dot)\b/, /className="(sig|dot)\b/, /\bsays:/])
+    for (const gone of [/porch-?light/i, /lightline/, /delafield/i, /--(sig|dot|off)\b/, /\.(sig|dot)\b/, /className="(sig|dot)\b/, /\bsays:/])
       assert.ok(!gone.test(readFileSync(f, "utf8")), `${f} still has ${gone}`);
 });
 

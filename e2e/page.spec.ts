@@ -61,17 +61,17 @@ test("About me: hidden from screen readers, no link, clear of the photo, at leas
   await page.emulateMedia({ reducedMotion: "reduce" }); // at rest
   await page.goto("/");
   const words = page.locator(".scribble");
-  await expect(words).toHaveText("About me");
-  await expect(words).toBeVisible();
+  await expect(words.locator(".words path")).toBeVisible();
+  // drawn, not typed: no font of its own to wait for, so the words and the arrow always come together
+  expect(await page.evaluate(() => [...document.fonts].map((f) => f.family).filter((f) => !/^"?Geist/.test(f)))).toEqual([]);
   expect(await words.evaluate((e) => [!!e.closest('[aria-hidden="true"]'), !!e.closest("a, button")])).toEqual([true, false]);
-  expect(await page.locator("main").ariaSnapshot()).not.toContain("About me");
   const { on, box, slot, frame } = await words.evaluate((e) => {
     const lum = (css: string) => {
       const [r, g, b] = css.match(/[\d.]+/g)!.map((v) => (+v / 255 <= 0.04045 ? +v / 255 / 12.92 : ((+v / 255 + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const polaroid = document.querySelector(".polaroid")!, rect = (x: Element) => x.getBoundingClientRect().toJSON() as DOMRect;
-    const inks = [getComputedStyle(e).color, getComputedStyle(e.querySelector("path")!).stroke];
+    const inks = [getComputedStyle(e.querySelector(".words path")!).fill, getComputedStyle(e.querySelector(".arrow path")!).stroke];
     const on = inks.flatMap((c) => [polaroid, document.body].map((b) => {
       const [hi, lo] = [lum(c), lum(getComputedStyle(b).backgroundColor)].sort((x, y) => y - x);
       return (hi + 0.05) / (lo + 0.05);
@@ -117,6 +117,12 @@ test("nothing overflows sideways at 320 px, or at 700 where About me moves besid
   for (const width of [320, 700]) {
     await page.setViewportSize({ width, height: 700 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
+  }
+  // a name or bio with nowhere to break wraps too
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const part of ["h1", ".bio"]) {
+    await page.locator(part).evaluate((e) => { e.textContent = "W".repeat(40); });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), part).toBeLessThanOrEqual(320);
   }
 });
 

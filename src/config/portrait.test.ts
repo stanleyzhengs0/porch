@@ -4,7 +4,10 @@ import { readdirSync, readFileSync } from "node:fs";
 
 // A JPEG's header is a run of segments; APP1 holds Exif (camera, location) and XMP, APP13 Photoshop's IPTC, COM a comment.
 test("no photo in public/ carries metadata (#38)", () => {
-  const photos = readdirSync("public").filter((f) => /\.jpe?g$/i.test(f));
+  const all = readdirSync("public", { recursive: true, encoding: "utf8" });
+  // only JPEGs are read below, so a photo in another format is refused, not passed unchecked
+  assert.deepEqual(all.filter((f) => /\.(png|apng|webp|avif|hei[cf]s?|tiff?|gif|bmp|jxl|jp2|jfif|dng|raw)$/i.test(f)), [], "save photos as .jpg");
+  const photos = all.filter((f) => /\.jpe?g$/i.test(f));
   assert.ok(photos.includes("me.jpg"));
   for (const f of photos) {
     const b = readFileSync(`public/${f}`);
