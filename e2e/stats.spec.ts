@@ -4,10 +4,28 @@ import { test, expect } from "@playwright/test";
 const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const owner = { httpCredentials: { username: "owner", password: "e2e" }, userAgent: mac };
 
-test("stats needs the password", async ({ request }) => {
-  expect((await request.get("/stats")).status()).toBe(401);
-  const wrong = await request.get("/stats", { headers: { authorization: `Basic ${btoa("owner:nope")}` } });
-  expect(wrong.status()).toBe(401);
+test("stats needs the password, and so does every path under /admin", async ({ request }) => {
+  // the trailing slash redirects to /admin/stats and is followed; %61 is "a"; .rsc, .json and the rsc header are Next's other doors
+  const asks: { path: string; headers: Record<string, string> }[] = [
+    ...["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/anything", "/admin/a/b", "/admin/stats/", "/admin/stats.rsc", "/admin.json", "/%61dmin/stats"]
+      .map((path) => ({ path, headers: {} })),
+    { path: "/admin/stats", headers: { rsc: "1" } },
+    { path: "/admin/stats", headers: { authorization: `Basic ${btoa("owner:nope")}` } },
+  ];
+  for (const { path, headers } of asks) {
+    const res = await request.get(path, { headers });
+    const what = `${path} ${JSON.stringify(headers)}`;
+    expect(res.status(), what).toBe(401);
+    expect(await res.text(), what).toBe("Password needed"); // nothing of the page, not even a number
+  }
+});
+
+// #20: stats moved under /admin; the old path is gone for everyone, owner included, and its 404 leads back to the page.
+test("/stats is a 404, with or without the password", async ({ request }) => {
+  for (const path of ["/stats", "/stats?days=30"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+    expect((await request.get(path, { headers: { authorization: `Basic ${btoa("owner:e2e")}` } })).status(), path).toBe(404);
+  }
 });
 
 test("no cookies and no third parties, from the page or the beacon", async ({ page }) => {
@@ -48,7 +66,7 @@ test.describe(() => {
     await expect.poll(() => clicksOf(page, "YouTube")).toBe(before + 1);
     // Each beacon lands on its own; reload until both views are in, rather than reading the page drawn while the click was awaited.
     const views = async () => {
-      await page.goto("/stats");
+      await page.goto("/admin/stats");
       const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: new URL(from).hostname });
       return (await row.count()) ? row.locator(".num b").textContent() : null;
     };
@@ -60,7 +78,7 @@ test.describe(() => {
     const [bot, person] = [`https://bot-${Date.now()}.test/`, `https://person-${Date.now()}.test/`];
     await request.post("/api/hit", { data: { kind: "view", ref: bot }, headers: { "user-agent": "Googlebot/2.1" } });
     await request.post("/api/hit", { data: { kind: "view", ref: person } }); // the owner block's Mac user agent
-    const page = await (await request.get("/stats?days=30")).text();
+    const page = await (await request.get("/admin/stats?days=30")).text();
     expect(page).not.toContain(new URL(bot).hostname);
     expect(page).toContain(new URL(person).hostname);
   });
@@ -76,6 +94,19 @@ test.describe(() => {
     await expect.poll(() => clicksOf(page, "TikTok")).toBe(before + 1);
   });
 
+  test("the owner at /stats gets the 404 and its way back to the page", async ({ page }) => {
+    await page.setExtraHTTPHeaders({ authorization: `Basic ${btoa("owner:e2e")}` }); // httpCredentials are sent only after a 401
+    expect((await page.goto("/stats"))!.status()).toBe(404);
+    await expect(page.getByRole("link", { name: "Back to the page" })).toHaveAttribute("href", "/");
+    await expect(page.getByRole("heading", { name: "Stats" })).toHaveCount(0);
+  });
+
+  test("stats is noindex, and its range links stay under /admin", async ({ page }) => {
+    await page.goto("/admin/stats");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    for (const d of [7, 30]) await expect(page.getByRole("link", { name: `${d} days` })).toHaveAttribute("href", `/admin/stats?days=${d}`);
+  });
+
   test("a hit's body over 2 KB is refused", async ({ request }) => {
     expect((await request.post("/api/hit", { data: { kind: "view", ref: "x".repeat(3000) } })).status()).toBe(413);
   });
@@ -86,19 +117,19 @@ test.describe(() => {
     await page.goto("/", { referer: "https://l.instagram.com/" });
     await page.goto("/", { referer: "https://a-very-long-referring-site-name-for-the-overflow-check.example.org/post" });
     for (const days of [7, 30]) {
-      await page.goto(`/stats?days=${days}`);
+      await page.goto(`/admin/stats?days=${days}`);
       await expect(page.getByRole("link", { name: `${days} days` })).toHaveAttribute("aria-current", "page");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: "a-very-long" });
       const [name, count] = [await row.locator(".src").boundingBox(), await row.locator(".num").boundingBox()];
       expect(name!.x + name!.width).toBeLessThanOrEqual(count!.x);
-      await page.screenshot({ path: `e2e/shots/stats-${info.project.name}${days === 30 ? "-30" : ""}.png`, fullPage: true });
+      await page.screenshot({ path: `e2e/shots/admin-stats-${info.project.name}${days === 30 ? "-30" : ""}.png`, fullPage: true });
     }
   });
 });
 
 async function clicksOf(page: import("@playwright/test").Page, label: string) {
-  await page.goto("/stats");
+  await page.goto("/admin/stats");
   const row = page.getByRole("region", { name: "Links" }).getByRole("listitem").filter({ hasText: label });
   return parseInt((await row.locator(".num b").textContent())!);
 }
@@ -113,6 +144,6 @@ test.describe("before the page's JavaScript loads", () => {
     await page.goto("/", { referer: from, waitUntil: "commit" });
     await page.waitForResponse((r) => r.url().endsWith("/api/hit"));
     await page.unrouteAll({ behavior: "ignoreErrors" });
-    await expect.poll(async () => (await (await page.request.get("/stats")).text()).includes(new URL(from).hostname)).toBe(true);
+    await expect.poll(async () => (await (await page.request.get("/admin/stats")).text()).includes(new URL(from).hostname)).toBe(true);
   });
 });

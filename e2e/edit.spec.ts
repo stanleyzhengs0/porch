@@ -37,7 +37,7 @@ test("a hidden link isn't on the page, its click is refused, and stats still lis
     await expect(shown(page)).toHaveCount(2);
     await expect(page.getByRole("link", { name: /TikTok/ })).toHaveCount(0);
     expect((await page.request.post("/api/hit", { data: { kind: "click", link: String(tt.id) } })).status()).toBe(400);
-    await page.goto("/stats");
+    await page.goto("/admin/stats");
     await expect(page.getByRole("region", { name: "Links" }).getByRole("listitem").locator(".what b")).toHaveText(["YouTube", "TikTok", "Instagram"]);
   } finally {
     await updateLink(id, tt.id, { visible: true });

@@ -17,7 +17,7 @@ product requirement the AI team builds against: the decisions, the shipped stori
 | Releases (2026-12-19) | [`docs/plan.md`](docs/plan.md) holds the releases and the architecture; it replaces the local-only build. R1 goes live with real services: Neon, Auth.js with GitHub (one owner), Vercel, the product domain. |
 | Where the spec is silent | Do what Linktree does, and say so in the commit. Don't ask the owner. |
 | Design | New screens stay in the portfolio's family (the mock's tokens, pills and circles); the QA agent grades them; the owner reviews the finished app once, at the end. |
-| SEO gate | Lighthouse SEO ≥ 95 applies to public pages only; private ones (/stats, the editor) are noindex on purpose. |
+| SEO gate | Lighthouse SEO ≥ 95 applies to public pages only; private ones (/admin/…: stats, the editor) are noindex on purpose. |
 | Copy | Draft bio, link lines and stub handles stay; the final report lists what to swap. |
 
 ## Day one: the page (P-1)

@@ -46,6 +46,15 @@ test("migrating again changes nothing and exits 0", async () => {
   assert.deepEqual(await tables(), was);
 });
 
+// Before the seed's own test, so a refusal that still writes shows there too, as a second profile.
+test("the seed refuses a reserved handle, naming it, and writes nothing (#20)", async () => {
+  const count = async () => (await sql`SELECT (SELECT count(*) FROM profiles) + (SELECT count(*) FROM links) AS n`)[0].n;
+  const was = await count();
+  for (const handle of ["admin", "Stats", "api.", "-login-", "favicon.ico", "icon.svg"])
+    await assert.rejects(seed(handle), (e: Error) => e.message.includes(`"${handle}"`), handle);
+  assert.equal(await count(), was);
+});
+
 test("the seed makes the first profile and its three links from the config, once", async () => {
   const { porch } = await import("../config/porch.ts");
   await seed();

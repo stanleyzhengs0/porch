@@ -3,13 +3,16 @@
 import { porch } from "../config/porch.ts";
 import { close, db } from "./client.ts";
 import { links, profiles } from "./schema.ts";
+import { isReserved } from "../lib/reserved.ts";
 
 export const firstHandle = "stanley";
 
-export async function seed() {
+// The one place a profile is made (R1); a reserved handle is refused before anything is written.
+export async function seed(handle = firstHandle) {
+  if (isReserved(handle)) throw new Error(`The handle "${handle}" is a reserved name (src/lib/reserved.ts)`);
   await db().transaction(async (tx) => {
     const [p] = await tx.insert(profiles).values({
-      handle: firstHandle, name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt,
+      handle, name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt,
       signature: porch.signature, timeZone: porch.timeZone,
     }).onConflictDoNothing().returning({ id: profiles.id }); // the handle is its only unique column
     if (!p) return;

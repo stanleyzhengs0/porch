@@ -18,10 +18,10 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
 | `src/components/` | `Share`, `PorchLight` (client), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |
-| `src/lib/stats.ts`, `owner.ts` | P-2's rules (tested), the owner check (tested) |
+| `src/lib/stats.ts`, `owner.ts` | P-2's rules (tested), the owner check (tested); `reserved.ts`: the names no handle can take (tested, with a walk of `src/app`'s top level) |
 | `src/db/` (`states.ts`: the long state's profile, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
 | `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
-| `src/app/api/hit/route.ts`, `src/app/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page, the owner gate |
+| `src/app/api/hit/route.ts`, `src/app/admin/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page (`admin/layout.tsx`: every `/admin` page `noindex`), the owner gate on every `/admin` path |
 | `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
