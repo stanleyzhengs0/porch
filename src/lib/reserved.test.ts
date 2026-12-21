@@ -19,9 +19,12 @@ const routes = (dir: string): string[] => readdirSync(dir, { withFileTypes: true
 
 // A handle is served at /<handle>, so every name src/app serves at its top level (and what Next serves beside them) is taken:
 // icon.svg as /icon.svg and as icon, opengraph-image.tsx as opengraph-image (source files, .css too, aren't served under their own name), page.tsx as page (no route, but costs nothing to hold).
+// Next's metadata files are served under another name: robots.ts is /robots.txt.
+const servedAs: Record<string, string> = { robots: "robots.txt", sitemap: "sitemap.xml", manifest: "manifest.webmanifest" };
+
 test("every top-level route in src/app is reserved, by its served name and its stem", () => {
   for (const entry of [...routes(fileURLToPath(new URL("../app/", import.meta.url))), "_next", "favicon.ico", "opengraph-image", "icon"])
-    for (const name of new Set([entry.replace(/\.(tsx?|jsx?|css)$/, ""), entry.replace(/\..*$/, "")]))
+    for (const name of new Set([entry.replace(/\.(tsx?|jsx?|css)$/, ""), entry.replace(/\..*$/, ""), servedAs[entry.replace(/\..*$/, "")] ?? entry.replace(/\..*$/, "")]))
       assert.ok(isReserved(name), `src/app/${entry}: "${name}" isn't in src/lib/reserved.ts`);
 });
 

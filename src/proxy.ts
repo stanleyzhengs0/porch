@@ -8,4 +8,4 @@ export function proxy(req: NextRequest) {
   return new NextResponse("Password needed", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="Porch stats", charset="UTF-8"' } });
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/admin.:ext"] };
+export const config = { matcher: ["/admin", "/admin/:path*"] };

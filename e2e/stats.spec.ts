@@ -7,7 +7,7 @@ const owner = { httpCredentials: { username: "owner", password: "e2e" }, userAge
 test("stats needs the password, and so does every path under /admin", async ({ request }) => {
   // the trailing slash redirects to /admin/stats and is followed; %61 is "a"; .rsc, .json and the rsc header are Next's other doors
   const asks: { path: string; headers: Record<string, string> }[] = [
-    ...["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/anything", "/admin/stats/", "/admin/stats.rsc", "/admin.json", "/%61dmin/stats"]
+    ...["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/anything", "/admin/a/b", "/admin/stats/", "/admin/stats.rsc", "/admin.json", "/%61dmin/stats"]
       .map((path) => ({ path, headers: {} })),
     { path: "/admin/stats", headers: { rsc: "1" } },
     { path: "/admin/stats", headers: { authorization: `Basic ${btoa("owner:nope")}` } },
@@ -16,7 +16,7 @@ test("stats needs the password, and so does every path under /admin", async ({ r
     const res = await request.get(path, { headers });
     const what = `${path} ${JSON.stringify(headers)}`;
     expect(res.status(), what).toBe(401);
-    expect(await res.text(), what).not.toContain("Views by day");
+    expect(await res.text(), what).toBe("Password needed"); // nothing of the page, not even a number
   }
 });
 
