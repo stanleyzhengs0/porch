@@ -30,8 +30,9 @@ test("OWNER_GITHUB_ID unset or empty lets nobody in", async () => {
 
 test("after sign-in the owner lands on next when it's under /admin, else on /admin/stats", () => {
   for (const next of ["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/links/3"]) assert.equal(landing(next), next);
-  for (const next of [undefined, "", "/", "/login", "/administrator", "/admin/../login", "admin/stats", "//evil.example", "//evil.example/admin/stats",
-    "/\\evil.example/admin/stats", "https://evil.example/admin/stats", "http://localhost:3100/admin/stats", "javascript:alert(1)//admin"])
+  // the other hosts name /admin/links, not the default, so dropping the host and keeping the path would still show here
+  for (const next of [undefined, "", "/", "/login", "/administrator", "/admin/../login", "admin/links", "//evil.example", "//evil.example/admin/links",
+    "/\\evil.example/admin/links", "https://evil.example/admin/links", "http://localhost:3100/admin/links", "javascript:alert(1)//admin"])
     assert.equal(landing(next), "/admin/stats", JSON.stringify(next));
 });
 
