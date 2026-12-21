@@ -190,6 +190,51 @@ test("share copies the link where there is no share sheet", async ({ page, conte
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 });
 
+// #41: a browser that refuses the clipboard (permission denied, an in-app browser), or has none, gets the address to copy by hand.
+for (const [how, stub] of [
+  ["refuses", () => Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.reject(new DOMException("denied", "NotAllowedError")) })],
+  ["has no", () => Object.defineProperty(navigator, "clipboard", { value: undefined })],
+] as const) {
+  test(`share shows the address to copy when the browser ${how} clipboard`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+    await page.addInitScript(stub);
+    await page.goto("/");
+    if (how === "refuses") await page.waitForTimeout(1900); // the entrance settles, for the screenshot
+    const share = page.getByRole("button", { name: "Share this page" });
+    await share.press("Enter"); // the keyboard
+    await expect(page.getByRole("status")).toHaveText("Copy this link");
+    const field = page.getByRole("textbox", { name: "This page's address" });
+    await expect(field).toHaveValue(page.url());
+    await expect(field).toHaveAttribute("readonly", "");
+    await expect(field).toBeFocused();
+    expect(await field.evaluate((f: HTMLInputElement) => [f.selectionStart, f.selectionEnd])).toEqual([0, page.url().length]);
+    await expect(field).toBeInViewport({ ratio: 1 });
+    if (how === "refuses") {
+      await page.waitForTimeout(300); // the message's fade
+      await page.screenshot({ path: `e2e/shots/${test.info().project.name}-refused-copy.png` });
+    }
+    await page.keyboard.press("Escape"); // done with it: focus goes back where it came from
+    await expect(share).toBeFocused();
+    await expect(field).toHaveCount(0);
+    await expect(page.getByRole("status")).toHaveText("");
+    await page.waitForTimeout(100); // a late rejection would land here
+    expect(errors).toEqual([]);
+  });
+}
+
+test("copying the shown address by hand says Link copied", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto("/");
+  const share = page.getByRole("button", { name: "Share this page" });
+  await share.click();
+  await page.getByRole("textbox", { name: "This page's address" }).dispatchEvent("copy"); // as ⌘C or the iOS callout's Copy
+  await expect(page.getByRole("status")).toHaveText("Link copied");
+  await expect(share).toBeFocused();
+});
+
 test("the share card is an image", async ({ request }) => {
   const res = await request.get("/opengraph-image");
   expect(res.ok()).toBe(true);

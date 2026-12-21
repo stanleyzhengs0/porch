@@ -30,6 +30,12 @@
   .share svg { width: 20px; height: 20px; }
   .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; z-index: 1; }
   .said.on { opacity: 1; translate: none; }
+  /* A refused copy (#41): the address under the message, selected, to copy by hand */
+  .address { position: fixed; top: max(107px, calc(env(safe-area-inset-top) + 93px)); right: 14px; width: min(340px, calc(100vw - 28px)); min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--track); font: 400 15px var(--sans); text-overflow: ellipsis; z-index: 1; }
+  @supports (field-sizing: content) { .address { field-sizing: content; width: auto; max-width: calc(100vw - 28px); } } /* as wide as the address */
+  @keyframes drop { from { opacity: 0; translate: 0 -4px; } }
+  @media (prefers-reduced-motion: no-preference) { .address { animation: drop .2s var(--ease); } }
+  @media (prefers-reduced-motion: reduce) { .said { translate: none; } }
 
   /* The Polaroid, as on the portfolio's first tab, its bottom strip in the padding */
   .pin { --w: clamp(210px, 58vw, 280px); position: relative; margin-top: 18px; }
