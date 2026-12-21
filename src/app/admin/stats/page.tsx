@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { isOwner } from "@/lib/owner";
+import { notFound, redirect } from "next/navigation";
+import { owner, signOut } from "@/auth";
 import { marks } from "@/components/marks";
 import { rangeWords, summarize } from "@/lib/stats";
 import { firstProfileId, readHits, readLinks, readProfile } from "@/db";
@@ -15,7 +14,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const short = (day: string) => new Date(`${day}T00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export default async function Stats({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  if (!isOwner((await headers()).get("authorization"), process.env.PORCH_STATS_PASSWORD)) notFound();
+  if (!(await owner())) redirect("/login?next=/admin/stats");
   const days = (await searchParams).days === "30" ? 30 : 7;
   const now = Date.now();
   const id = await firstProfileId();
@@ -93,6 +92,10 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
           ) : <p className="none">No views yet</p>}
         </section>
       ))}
+
+      <form className="signout" action={async () => { "use server"; await signOut({ redirectTo: "/login" }); }}>
+        <button type="submit">Sign out</button>
+      </form>
     </main>
   );
 }

@@ -129,7 +129,7 @@ test("only src/db talks to the database, and its every function takes the profil
   }
   const api = readFileSync("src/db/index.ts", "utf8");
   const fns = [...api.matchAll(/export (?:(?:async )?function (\w+)\(|const (\w+) = (?:async )?\(?)(\w*)/g)]
-    .map(([, fn, arrow, arg]) => [fn ?? arrow, arg]).filter(([name]) => name !== "firstProfileId");
+    .map(([, fn, arrow, arg]) => [fn ?? arrow, arg]).filter(([name]) => !["firstProfileId", "authAdapter"].includes(name)); // authAdapter: Auth.js's logins, no profile (isolation.test.ts proves it touches none)
   assert.ok(fns.length >= 2);
   for (const [name, first] of fns) assert.equal(first, "profileId", `${name}'s first argument`);
 });

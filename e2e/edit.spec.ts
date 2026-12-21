@@ -2,11 +2,13 @@
 // Runs in the "edit" project only: its own server (baseURL) and database, so no other test sees these changes.
 import { test, expect } from "@playwright/test";
 import { close, firstProfileId, readHits, readLinks, updateLink } from "../src/db/index.ts";
+import { ownerSession, shared, signedIn } from "./owner.ts";
 
 process.env.DATABASE_URL = process.env.PORCH_E2E_EDIT_URL; // set before the first query opens the client
 const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
-test.use({ userAgent: mac, httpCredentials: { username: "owner", password: "e2e" } });
+test.use({ userAgent: mac, ...signedIn });
 test.describe.configure({ mode: "serial" });
+test.beforeAll(() => ownerSession(shared)); // this project's own database
 test.afterAll(close);
 
 const shown = (page: import("@playwright/test").Page) => page.getByRole("list").getByRole("link");

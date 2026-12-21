@@ -1,30 +1,36 @@
 import { test, expect } from "@playwright/test";
+import { shared, signedIn } from "./owner.ts";
 
 // Headless Chrome says "HeadlessChrome" and is rightly dropped as a bot; these tests visit as a real Mac would.
 const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
-const owner = { httpCredentials: { username: "owner", password: "e2e" }, userAgent: mac };
+const owner = { ...signedIn, userAgent: mac };
 
-test("stats needs the password, and so does every path under /admin", async ({ request }) => {
+test("signed out, stats and every path under /admin go to /login, with nothing of the page", async ({ request }) => {
   // the trailing slash redirects to /admin/stats and is followed; %61 is "a"; .rsc, .json and the rsc header are Next's other doors
   const asks: { path: string; headers: Record<string, string> }[] = [
     ...["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/anything", "/admin/a/b", "/admin/stats/", "/admin/stats.rsc", "/admin.json", "/%61dmin/stats"]
       .map((path) => ({ path, headers: {} })),
     { path: "/admin/stats", headers: { rsc: "1" } },
-    { path: "/admin/stats", headers: { authorization: `Basic ${btoa("owner:nope")}` } },
+    { path: "/admin/stats", headers: { cookie: "authjs.session-token=" } }, // an empty cookie is no cookie
   ];
   for (const { path, headers } of asks) {
-    const res = await request.get(path, { headers });
     const what = `${path} ${JSON.stringify(headers)}`;
-    expect(res.status(), what).toBe(401);
-    expect(await res.text(), what).toBe("Password needed"); // nothing of the page, not even a number
+    const res = await request.get(path, { headers, maxRedirects: 0 });
+    expect([307, 308], what).toContain(res.status());
+    expect(await res.text(), what).not.toMatch(/<|Views|Clicks|YouTube|Where they came from/); // nothing of the page (the body is the redirect's URL)
+    const to = new URL(res.headers().location, "http://localhost:3100");
+    if (res.status() === 307) expect(to.pathname, what).toBe("/login");
+    else expect(to.pathname, what).toBe("/admin/stats"); // the trailing slash; that redirect is asked above too
   }
+  for (const path of ["/admin/stats", "/admin/stats?days=30"])
+    expect(new URL((await request.get(path, { maxRedirects: 0 })).headers().location, "http://localhost:3100").searchParams.get("next")).toBe(path);
 });
 
 // #20: stats moved under /admin; the old path is gone for everyone, owner included, and its 404 leads back to the page.
-test("/stats is a 404, with or without the password", async ({ request }) => {
+test("/stats is a 404, signed in or not", async ({ request }) => {
   for (const path of ["/stats", "/stats?days=30"]) {
     expect((await request.get(path)).status(), path).toBe(404);
-    expect((await request.get(path, { headers: { authorization: `Basic ${btoa("owner:e2e")}` } })).status(), path).toBe(404);
+    expect((await request.get(path, { headers: { cookie: `authjs.session-token=${shared}` } })).status(), path).toBe(404);
   }
 });
 
@@ -95,7 +101,6 @@ test.describe(() => {
   });
 
   test("the owner at /stats gets the 404 and its way back to the page", async ({ page }) => {
-    await page.setExtraHTTPHeaders({ authorization: `Basic ${btoa("owner:e2e")}` }); // httpCredentials are sent only after a 401
     expect((await page.goto("/stats"))!.status()).toBe(404);
     await expect(page.getByRole("link", { name: "Back to the page" })).toHaveAttribute("href", "/");
     await expect(page.getByRole("heading", { name: "Stats" })).toHaveCount(0);
@@ -135,7 +140,7 @@ async function clicksOf(page: import("@playwright/test").Page, label: string) {
 }
 
 test.describe("before the page's JavaScript loads", () => {
-  test.use({ httpCredentials: { username: "owner", password: "e2e" }, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
+  test.use({ ...signedIn, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
 
   test("a visitor who leaves at once is still counted", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop-light", "counts are shared by the one test server; count once");

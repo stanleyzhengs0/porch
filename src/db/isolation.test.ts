@@ -9,7 +9,7 @@ import { summarize, type Hit } from "../lib/stats.ts";
 const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
 process.env.DATABASE_URL = url; // the client reads it on first use
 const api = await import("./index.ts");
-const { addHit, readHits, readLinks, readProfile, updateLink } = api;
+const { addHit, authAdapter, readHits, readLinks, readProfile, updateLink } = api;
 const sql = postgres(url, { onnotice: () => {} });
 
 // Exports that take no profile, so there's nothing to isolate. A new export, of any kind, goes in `cases`, or here with its reason.
@@ -89,6 +89,21 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
     const myWas = await snapshot(me);
     for (const change of [{ label: "Taken" }, { position: -1 }, { visible: false }])
       await leavesAlone(them, () => updateLink(me.id, them.links[0], change));
+    assert.equal(await snapshot(me), myWas, `${me.name}'s rows changed`);
+  },
+  // Auth.js's tables hold logins, not profiles (no profile_id): a sign-in's every write and its sign-out leave both profiles' rows alone.
+  async authAdapter(me, them) {
+    const adapter = authAdapter();
+    const myWas = await snapshot(me);
+    await leavesAlone(them, async () => {
+      const user = await adapter.createUser!({ id: crypto.randomUUID(), email: `${me.handle}@login.test`, emailVerified: null });
+      await adapter.linkAccount!({ userId: user.id, type: "oauth", provider: "github", providerAccountId: String(me.id) });
+      const { sessionToken } = await adapter.createSession!({ sessionToken: crypto.randomUUID(), userId: user.id, expires: new Date(now + 86_400_000) });
+      assert.equal((await adapter.getSessionAndUser!(sessionToken))?.user.id, user.id);
+      await adapter.deleteSession!(sessionToken);
+      assert.equal(await adapter.getSessionAndUser!(sessionToken), null);
+      await adapter.deleteUser!(user.id);
+    });
     assert.equal(await snapshot(me), myWas, `${me.name}'s rows changed`);
   },
   async addHit(me, them) {
