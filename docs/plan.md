@@ -82,7 +82,7 @@ pull requests show the checks. The owner gets a push notification at each releas
 
 **Stop rules.** The loop stops and asks only when:
 - the release is ready for approval
-- a story fails QA or review twice in a row
+- the same criterion fails QA, or the same review finding comes back, twice in a row; or a story's third QA round fails
 - it needs something only the owner has (an account, money, a decision the plan doesn't make)
 
 **Memory.** The loop's state is GitHub (issues, pull requests, comments), not the conversation, so a compacted or new

@@ -20,7 +20,9 @@ decisions both say nothing, pick the plainer choice and mark it "(chosen)".
 
 Evals first: write the failing tests for every testable criterion, run them, see them fail. Then the smallest code that passes
 (ponytail's rules), in the portfolio's look. Self-check before handing off: `npm run gates` green, then open every screenshot the
-criteria name and critique them against the criteria and the mock for up to three rounds. Never edit a test to make it pass;
+criteria name and critique them against the criteria and the mock for up to three rounds. Before handing off, break the code on purpose for each criterion a unit or Playwright
+test proves and see that test fail (a break that doesn't compile proves nothing; read every line of the run), then restore it,
+and `git diff` shows only the PR's changes; list each break and the test line it turned red in the pull request. Never edit a test to make it pass;
 if a criterion was wrong, change it in `SPEC.md` first and say so in the commit.
 
 ## `QA: R<n>-<issue>`
@@ -28,7 +30,7 @@ if a criterion was wrong, change it in `SPEC.md` first and say so in the commit.
 The same brief as round one of P-2 used, with the story's acceptance list added: read `SPEC.md` (the story's acceptance),
 `docs/qa.md`, the mock, every screenshot in `e2e/shots/`, and the story's tests. Grade each acceptance criterion PASS or FAIL
 with the proof (screenshot or test name), then the six rubric lines. Judge whether each test can actually fail when the
-behaviour is wrong. Edit nothing. A fresh agent each round; never show it the last round's report.
+behaviour is wrong. Start from docs/qa.md's standing breaks, then add your own. Edit nothing. A fresh agent each round; never show it the last round's report.
 
 ## `review: R<n>-<issue>`
 

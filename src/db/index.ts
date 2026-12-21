@@ -1,5 +1,5 @@
 // Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows.
-import { and, asc, eq, gte } from "drizzle-orm";
+import { and, asc, eq, gte, sql } from "drizzle-orm";
 import type { Hit } from "../lib/stats.ts";
 import { db } from "./client.ts";
 
@@ -31,8 +31,11 @@ export async function updateLink(profileId: number, linkId: number, change: Part
   await db().update(links).set({ label, position, visible }).where(and(eq(links.profileId, profileId), eq(links.id, linkId)));
 }
 
+// A view always goes in; a click only on one of this profile's own links, so another profile's link id stores nothing.
 export async function addHit(profileId: number, h: Hit) {
-  await db().insert(hits).values({ profileId, ts: new Date(h.ts), kind: h.kind, link: h.link, source: h.ref, device: h.device });
+  await db().execute(sql`INSERT INTO ${hits} (profile_id, ts, kind, link, source, device)
+    SELECT ${profileId}::int, ${new Date(h.ts).toISOString()}::timestamptz, ${h.kind}, ${h.link}, ${h.ref}, ${h.device}
+    WHERE ${h.kind} = 'view' OR EXISTS (SELECT 1 FROM ${links} WHERE ${links.id}::text = ${h.link} AND ${links.profileId} = ${profileId}::int)`);
 }
 
 export async function readHits(profileId: number, since: number): Promise<Hit[]> {

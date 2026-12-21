@@ -19,7 +19,7 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
 | `src/components/` | `Share`, `PorchLight` (client), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |
 | `src/lib/stats.ts`, `owner.ts` | P-2's rules (tested), the owner check (tested) |
-| `src/db/` (`states.ts`: the long state's profile, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database |
+| `src/db/` (`states.ts`: the long state's profile, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
 | `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
 | `src/app/api/hit/route.ts`, `src/app/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page, the owner gate |
 | `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
@@ -68,7 +68,7 @@ The state lives in GitHub, so a new or compacted session resumes from the board.
 (statuses: To do, In progress, In QA, In review, Done, Blocked). Name each agent for its job, as in `docs/agents.md`.
 
 **Stop and tell the owner** (a push notification, the card `Blocked`, the `blocked-on-owner` label, and a comment saying
-exactly what to do) only when: a release is ready for approval; a story fails QA or review twice in a row; or it truly needs
+exactly what to do) only when: a release is ready for approval; the same criterion fails QA, or the same review finding comes back, twice in a row; or a story's third QA round fails; or it truly needs
 the owner (an account, money, a real handle). Everything else is decided by `docs/plan.md` and `SPEC.md`'s decisions table:
 where they're silent, do what Linktree does and say so in the pull request.
 
