@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
 import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
-import { summarize } from "../lib/stats.ts";
+import { summarize, type Hit } from "../lib/stats.ts";
 
 const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
 process.env.DATABASE_URL = url; // the client reads it on first use
@@ -19,21 +19,23 @@ const exempt: Record<string, string> = {
   close: "ends the connection; reads and writes nothing",
 };
 
-type Side = { id: number; handle: string; name: string; links: number[] };
+type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet" };
 let a: Side, b: Side;
 let owned: string[]; // every table with a profile_id column, read from the schema, so a new table is snapshotted with no edit here
 const now = Date.now();
 
-async function makeProfile(handle: string, name: string, labels: string[]): Promise<Side> {
+// The two profiles differ in every column a read returns, and the last link of each is hidden, so a read that fills
+// any column from the other profile, or loses a mode's filter, returns rows that differ from the profile's own.
+async function makeProfile(handle: string, name: string, platform: string, timeZone: string, device: Side["device"], shift: number, labels: string[]): Promise<Side> {
   const [{ id }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, signature, time_zone)
-    VALUES (${handle}, ${name}, ${name + "'s bio"}, ${"/" + handle + ".jpg"}, ${name}, ${name}, 'UTC') RETURNING id`;
-  const links = await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform: "youtube", label, handle: "@" + handle, line: label, url: `https://${handle}.test/${position}`, position })))} RETURNING id`;
+    VALUES (${handle}, ${name}, ${name + "'s bio"}, ${"/" + handle + ".jpg"}, ${name + "'s portrait"}, ${name + " signs"}, ${timeZone}) RETURNING id`;
+  const links = await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform, label: `${name} ${label}`, handle: "@" + handle, line: `${name}'s ${label} line`, url: `https://${handle}.test/${position}`, position, visible: position < labels.length - 1 })))} RETURNING id`;
   const ids = links.map((l) => l.id as number);
-  for (const [i, ts] of [now - 3_600_000, now - 60_000].entries()) {
-    await addHit(id, { ts, kind: "view", link: null, ref: `${handle}.test`, device: i ? "phone" : "desktop" });
-    await addHit(id, { ts, kind: "click", link: String(ids[i]), ref: `${handle}.test`, device: "phone" });
+  for (const [i, ts] of [now - 3_600_000 - shift, now - 60_000 - shift].entries()) {
+    await addHit(id, { ts, kind: "view", link: null, ref: `${handle}.test`, device: i ? device : "desktop" });
+    await addHit(id, { ts, kind: "click", link: String(ids[i]), ref: `${handle}.test`, device });
   }
-  return { id, handle, name, links: ids };
+  return { id, handle, name, links: ids, device };
 }
 
 // Everything B has, read back through B, and its rows in every table as the database holds them, to the byte.
@@ -50,18 +52,26 @@ async function leavesAlone(them: Side, write: () => Promise<unknown>) {
 
 // One per profile-taking export: called with `me`, it sees none of `them`'s rows and changes none of them.
 const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
+  // Each read deep-equals the profile's own rows as stored, every column it returns, read with plain SQL by profile_id.
   async readProfile(me) {
-    assert.equal((await readProfile(me.id))?.name, me.name);
+    const [row] = await sql`SELECT name, bio, portrait, portrait_alt AS "portraitAlt", signature, time_zone AS "timeZone" FROM profiles WHERE id = ${me.id}`;
+    assert.deepEqual(await readProfile(me.id), { ...row });
   },
   async readLinks(me) {
-    for (const hidden of [false, true]) assert.deepEqual((await readLinks(me.id, hidden)).map((l) => l.id), me.links);
+    for (const [hidden, n] of [[false, me.links.length - 1], [true, me.links.length]] as const) {
+      const rows = await sql`SELECT id, platform, label, handle, line, url, visible FROM links
+        WHERE profile_id = ${me.id} ${hidden ? sql`` : sql`AND visible`} ORDER BY position, id`;
+      assert.equal(rows.length, n);
+      assert.deepEqual(await readLinks(me.id, hidden), rows.map((r) => ({ ...r })), `${me.name}'s links, hidden ${hidden}`);
+    }
   },
   async readHits(me) {
     // all of them, then a real window: the last minute's view, click and stray click, not the hour-old ones
+    const sorted = (hs: Hit[]) => hs.map((h) => JSON.stringify(h)).sort(); // readHits promises no order
     for (const [since, n] of [[0, 5], [now - 1_800_000, 3]]) {
-      const hits = await readHits(me.id, since);
-      assert.equal(hits.length, n, `${me.name}'s hits since ${since}`);
-      for (const h of hits) assert.equal(h.ref, `${me.handle}.test`, `${me.name} read ${JSON.stringify(h)}`);
+      const rows = await sql`SELECT ts, kind, link, source AS ref, device FROM hits WHERE profile_id = ${me.id} AND ts >= ${new Date(since)}`;
+      assert.equal(rows.length, n, `${me.name}'s hits since ${since}`);
+      assert.deepEqual(sorted(await readHits(me.id, since)), sorted(rows.map((r) => ({ ...r, ts: r.ts.getTime() }) as Hit)), `${me.name}'s hits since ${since}`);
     }
   },
   async updateLink(me, them) {
@@ -93,12 +103,12 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
 before(async () => {
   await recreate(url);
   migrate(url);
-  a = await makeProfile("a", "A", ["One", "Two", "Three"]);
-  b = await makeProfile("b", "B", ["One", "Two"]);
+  a = await makeProfile("a", "A", "youtube", "UTC", "phone", 0, ["One", "Two", "Three"]);
+  b = await makeProfile("b", "B", "tiktok", "Asia/Tokyo", "tablet", 1000, ["One", "Two"]);
   // a hit that names the other profile's link (addHit refuses one now; an older row or a bad import could still hold one),
   // so a query that joins hits to links and filters only one side of the join is caught
   for (const [mine, theirs] of [[a, b], [b, a]])
-    await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (${mine.id}, ${new Date(now - 60_000)}, 'click', ${String(theirs.links[0])}, ${mine.handle + ".test"}, 'phone')`;
+    await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (${mine.id}, ${new Date(now - 60_000)}, 'click', ${String(theirs.links[0])}, ${mine.handle + ".test"}, ${mine.device})`;
   owned = (await sql`SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id' ORDER BY 1`).map((r) => r.table_name);
   assert.deepEqual(owned.filter((t) => ["hits", "links"].includes(t)), ["hits", "links"]);
 });

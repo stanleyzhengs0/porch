@@ -68,7 +68,7 @@ The state lives in GitHub, so a new or compacted session resumes from the board.
 (statuses: To do, In progress, In QA, In review, Done, Blocked). Name each agent for its job, as in `docs/agents.md`.
 
 **Stop and tell the owner** (a push notification, the card `Blocked`, the `blocked-on-owner` label, and a comment saying
-exactly what to do) only when: a release is ready for approval; a story fails QA or review twice in a row; or it truly needs
+exactly what to do) only when: a release is ready for approval; the same criterion fails QA, or the same review finding comes back, twice in a row; or a story's third QA round fails; or it truly needs
 the owner (an account, money, a real handle). Everything else is decided by `docs/plan.md` and `SPEC.md`'s decisions table:
 where they're silent, do what Linktree does and say so in the pull request.
 
