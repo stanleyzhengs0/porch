@@ -10,9 +10,13 @@ writes the test as a list; each later story adds its screen, table, key or email
 
 The motion rows a story adds (M1 to M13) are in [motion.md](motion.md) and are proved in that story.
 
+## Gate: would anyone pay?
+
+The owner's, not a story (plan §2). R2 starts after five prepayments, or on the owner's word.
+
 ## R2 Anyone can have a page
 
-Starts when R1 is live and the owner has approved the mock. Built with sign-up closed.
+Starts when R1 is live and the gate has passed. Built with sign-up closed.
 
 ### R2.1 Accounts own pages · L
 Users tied to profiles, the page taken from the session, `handles`, `link_id`, the isolation test grown to match.
@@ -113,12 +117,8 @@ S22, S23, drafted for the lawyer, and the public page's footer that leads to the
 Needs: R2.24. Covers: PAGE-7, LAW-1, LAW-2
 
 ### R2.26 Home, and the switch that opens Porch · M
-S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step after the gate, once his bios point at `/{handle}`.
+S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step, once his bios point at `/{handle}`.
 Needs: R2.25. Covers: HOME-1, HOME-2, HOME-3
-
-## Gate: would anyone pay?
-
-The owner's, not a story (plan §2). R3 starts after five prepayments, or on the owner's word.
 
 ## R3 Worth paying for
 
