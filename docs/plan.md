@@ -1,27 +1,50 @@
 # Porch: the plan
 
-Decided with the owner on 2026-12-19. Everything the team builds traces to this page; `SPEC.md` holds each release's
-acceptance criteria, GitHub Issues holds the work, `CLAUDE.md` holds the rules.
+Decided with the owner on 2026-12-19; releases R2 onward decided again on 2026-12-21. Everything the team builds traces to this page.
+`SPEC.md` holds R1's acceptance criteria; **[`docs/app/`](app/) holds the whole app after R1**:
+[requirements](app/requirements.md) (every screen, rule and word), [stories](app/stories.md) (the build order),
+[data](app/data.md), [motion](app/motion.md) and [local proof](app/local-proof.md). GitHub Issues holds the work, `CLAUDE.md`
+the rules. For R2 onward, `docs/app/` wins over `SPEC.md`'s decisions table and backlog, which describe the one-owner page.
 
 ## 1. The goal
 
-**Now:** one link for every bio that opens Stanley's page in his portfolio's style, with private stats on who visits and
-what they tap. **Later:** Porch as a product: anyone signs up, claims `porch.link/<handle>`, builds a page and reads its
-stats; paid features follow. Day one needs only the page live; everything else ships as releases.
+**Now:** one link for every bio that opens the owner's page in his portfolio's style, with private stats on who visits and
+what they tap. **Next:** Porch as a product, **the link you own**. Anyone claims `porch.link/<handle>`, builds a page on a
+phone and reads its stats. It answers what people complain about in other tools:
+
+| Complaint | Porch's answer | Release |
+|---|---|---|
+| The product shut down and took my page with it | Download the whole page and its data at any time; your own domain | R2, R3 |
+| A renewal surprised me | A reminder 30 and 7 days before, one-tap cancel, money back for 14 days | R3 |
+| My page was suspended without warning | A warning with 7 days to fix it, an appeal a person answers, and the download stays open | R2 |
+| Basic features cost money | The free plan has the page, themes, scheduling, stats, QR code, video and email sign-ups | R2 to R5 |
+| Switching is hard | Import from Linktree | R4 |
+
+New, beyond answering complaints: a separate link per post or video that shows which one sent people (R3), and broken-link alerts (R4).
+
+**Out:** selling products, courses, AI tools, any cut of sales.
+
+**Money:** a free plan, and one paid plan at $29 a year: own domain, no Porch logo, full stats (source app and post).
+
+**The look:** the settled public page's paper style (#38) for the whole app. The owner approves a mock of every screen before any R2 story is built.
 
 ## 2. Releases
 
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
 | **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
-| **R2 SaaS foundation** | Sign-up (GitHub and email), claim a handle, `porch.link/<handle>`, each account's own page and stats, account deletion | A second account can sign up and build a page, and never see the first one's data (isolation tests) | Decide to sell; privacy policy and terms text |
-| **R3 Edit without code** | The editor: add, reorder, hide, schedule links; profile and bio; live preview | An owner edits on a phone and the public page changes at once | — |
-| **R4 Make it yours** | Themes and the accent colour; QR code | Five presets in the portfolio's family, previewed live; QR as PNG and SVG | — |
-| **R5 Grow** | Latest YouTube video embed; email signup with export | Signups stored and exported as CSV, double opt-in by real email | An email service (Resend) |
-| **R6 Pro** | Plans and billing (Stripe), the paid features chosen then | Decided at R2's end, from real use | Stripe account, prices |
+| **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, each account's page and free stats, the QR code, full download, account deletion; reports, holds, warnings, suspension and appeals; terms, privacy, the product's home | On a phone, a new account goes from sign-up to a live page; no account can reach another's data (isolation tests); a suspended account can still download everything; the acceptance run passes with sign-up closed in production | The mock approved; Vercel Pro and a Neon paid plan before sign-up opens; Resend with the domain verified; a Web Risk key; terms, rules and privacy text read by a lawyer |
+| **Gate: would anyone pay?** | No code. The owner shows the mock to 15 to 20 creators and tries for 5 prepayments of $29 | 5 creators have paid: R3 starts and sign-up opens. Nobody has: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | A Stripe account and one Payment Link; the promise to refund if R3 doesn't ship |
+| **R3 Worth paying for** | The $29 plan (checkout, reminders, cancel, refund, failed and disputed payments), own domain, no Porch logo, full stats, a link per post | A creator pays, connects a domain, sees which post sent people, cancels in one tap, and the page never goes dark at any step | Stripe live keys and settings; a Vercel API token; tax and consumer-law answers (a lawyer and an accountant) |
+| **R4 Easy to switch, easy to keep** | Five themes, scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within two weeks | — (see the import note in `docs/app/requirements.md` §5) |
+| **R5 Grow** | A YouTube video on the page; email sign-ups with export | Sign-ups are confirmed by email, stored, exported as CSV, and people can leave | The data-processing terms read by a lawyer |
 
-Each release: requirements first, then stories, then the loop, then the acceptance run, then the owner's approval, then
-production. Paused from the old backlog: P-3 to P-8 are R3 to R5, rebuilt for many users.
+R2 is built and proved locally without waiting for the gate; **opening it to the public, and starting R3, waits for the gate.**
+The owner can run the gate as soon as the mock is approved, and the earlier the better: a "no" saves R2's build too.
+
+Each release: its stories from `docs/app/stories.md` become issues, then the loop, then the acceptance run, then the owner's
+approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3 to P-8 are replaced by this table
+(R6 Pro is now R3; accent colours are cut, five themes replace them).
 
 ## 3. How it's built to scale (all in R1)
 
@@ -32,12 +55,12 @@ production. Paused from the old backlog: P-3 to P-8 are R3 to R5, rebuilt for ma
 | Tenancy | Every table has `profile_id`. Every read and write goes through `src/db/` functions that take a profile; no query elsewhere | Going from one profile to many is adding rows, not migrating |
 | Isolation test | A test makes two profiles and proves neither can read, count or edit the other's data, through every `src/db/` function | The SaaS bug that costs the most, caught before user two |
 | Data model (R1) | `profiles` (handle, name, bio, portrait, time zone, theme), `links` (profile, platform, label, line, url, position, visible), `hits` (profile, ts, kind, link, source, device), `users` and `sessions` from the auth library | The config file becomes the first profile's rows |
-| URLs | `/` is the owner's page until R2 makes it the product's home; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that R2's handles can't take | Moving routes after people share links breaks them |
-| Login | Auth.js with GitHub; R1 lets exactly one GitHub account in (the owner); R2 opens sign-up | Sign-up becomes a setting, not a rewrite |
-| Config and secrets | Env vars only (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID/SECRET`, `OWNER_GITHUB_ID`), validated at startup; Vercel holds production's; `.env.local` for development, never committed | One switch per environment |
+| URLs | `/` is the owner's page until sign-up opens (`PORCH_OPEN`), then the product's home, with the owner's page at `/<handle>`; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
+| Login | Auth.js with GitHub; R1 lets exactly one GitHub account in (the owner); R2 adds email links and opens sign-up | Sign-up becomes a setting, not a rewrite |
+| Config and secrets | Env vars only (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID/SECRET`, `OWNER_GITHUB_ID`), validated at startup; R2 onward adds one key per outside service (`docs/app/local-proof.md`); Vercel holds production's; `.env.local` for development, never committed | One switch per environment |
 | Privacy | No cookies for visitors, no IP stored, no third parties (P-2's rules, kept) | It's the product's promise, and simpler law |
-| Errors | Vercel's logs and a `/api/health` check; an error tracker (Sentry) when there are users | Enough for one owner |
-| Not now | Billing, plans, per-user custom domains, analytics rollups, a CMS, caching layers | Each is a column or a service later; none changes what R1 builds |
+| Errors | Vercel's logs and a `/api/health` check; an error tracker is decided at R2's acceptance run, since it would be a new third party | Enough for one owner |
+| Not in R1 | Billing, plans and own domains (R3); analytics rollups, a CMS, caching layers (when traffic asks for them) | Each is a table or a service later (`docs/app/data.md`); none changes what R1 builds |
 
 ## 4. How the work runs
 
@@ -67,7 +90,7 @@ production. Paused from the old backlog: P-3 to P-8 are R3 to R5, rebuilt for ma
 
 | Step | Who | Proves |
 |---|---|---|
-| 1. Requirements | `requirements` agent, once per release | Each story's numbered acceptance criteria in `SPEC.md`, taken from Linktree's behaviour and the decisions; the issues created |
+| 1. Requirements | R1: `requirements` agent. R2 onward: written for the whole app in `docs/app/`; at each release's start the agent only turns that release's stories into issues | Every requirement has an ID, a pass/fail check and exactly one story (`node docs/app/check.mjs`); the issues created |
 | 2. Evals first | builder | A failing test for every testable criterion, before code |
 | 3. Build and self-check | builder | The gates green; its own screenshots critiqued against the criteria for up to three rounds |
 | 4. CI | GitHub Actions | The same gates on a clean machine; a preview link |
@@ -83,7 +106,7 @@ pull requests show the checks. The owner gets a push notification at each releas
 **Stop rules.** The loop stops and asks only when:
 - the release is ready for approval
 - the same criterion fails QA, or the same review finding comes back, twice in a row; or a story's third QA round fails
-- it needs something only the owner has (an account, money, a decision the plan doesn't make)
+- it needs something only the owner has (an account, money, a decision the plan doesn't make), or the next release waits for the gate (§2)
 
 **Memory.** The loop's state is GitHub (issues, pull requests, comments), not the conversation, so a compacted or new
 session picks up exactly where the last one stopped: the first `In progress` card, else the next `To do`.
@@ -99,7 +122,8 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 2. **Repo and push:** say yes, and I create the private `stanleyzhengs0/porch`, push, and turn on branch protection
    (`master` needs green checks).
 3. **Vercel:** sign in at vercel.com with GitHub, then import `porch` (free Hobby plan; it's personal for now, and moving
-   to Pro, $20 a month, is needed before it earns money).
+   to Pro, $20 a month, is needed before sign-up opens: Hobby is for "personal or non-commercial use",
+   [Vercel's terms](https://vercel.com/legal/terms)).
 4. **Neon:** done 2026-12-19. Project `gentle-math-75007294` (org `org-holy-king-37190232`), linked with `neon init`. Story #23 connects Vercel to it.
 5. **GitHub OAuth app:** GitHub Settings, then Developer settings, then OAuth Apps, then New. The callback is
    `https://<domain>/api/auth/callback/github`. Paste the ID and secret into Vercel's env vars (I'll give you the exact
@@ -117,6 +141,15 @@ Each item blocks the loop until it's done; the agents can't do these for you.
    /loop run the Porch loop on R1
    ```
 
+**Later, one release at a time** (nothing here blocks R1 or any local build):
+
+| Before | The owner sets up |
+|---|---|
+| The gate | A Stripe account and a $29 Payment Link |
+| R2 opens to the public | Vercel Pro; a Neon paid plan (free keeps 6 hours of history); Resend with the domain's DNS records; a Google Cloud project with a Web Risk key; a support address people can write to; the DMCA agent registration; terms and privacy read by a lawyer; his own bios changed from `/` to `/<handle>` |
+| R3 opens | Stripe live keys, webhook and settings (3-week retries, receipts on); a Vercel API token for domains; the tax answer |
+| R5 opens | The data-processing terms |
+
 ## 7. Risks and how they're handled
 
 | Risk | Handling |
@@ -126,5 +159,10 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 | A test is edited to pass | Forbidden by the rules; review checks test diffs; a changed criterion changes `SPEC.md` first |
 | A production mistake | Only `master` deploys, only after approval; Vercel's instant rollback |
 | Secrets leak | Env vars only; `.env*` git-ignored; review checks every diff for secrets |
-| Costs | Everything here is free at one owner's traffic; Neon and Vercel limits are watched at R2 |
-| Linktree look-alike | Porch's own name, look and copy; no Linktree branding or wording |
+| Costs | Free at one owner's traffic. Once sign-up opens, Vercel Pro ($20 a month) alone needs about nine paying creators; Resend's free plan sends 100 emails a day, Web Risk's first 100,000 checks a month are free. Re-check at each release |
+| Nobody pays | The gate comes before R3 and before sign-up opens |
+| Phishing and spam pages | Every address is checked before it shows, one bad part is held at once while the page stays up, anyone can report a page (`docs/app/requirements.md`, SAFE) |
+| Someone else's domain or handle | Ownership proved by a DNS record and re-checked daily; reserved and held names; handles are never handed to someone else (DOM, HAN) |
+| A server that fetches users' addresses | One guarded fetcher, used only by link checks (CHK) |
+| Law we got wrong | Each legal rule links its source and is marked "lawyer" (`docs/app/requirements.md` §5) |
+| Linktree look-alike | Porch's own name, look and copy; no Linktree branding or wording; its name appears only to say where an import comes from |
