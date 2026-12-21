@@ -34,22 +34,29 @@ test("/stats is a 404, signed in or not", async ({ request }) => {
   }
 });
 
-test("no cookies and no third parties, from the page or the beacon", async ({ page }) => {
-  await page.context().route((url) => url.host !== "localhost:3100", (r) => r.abort()); // never reach the real platforms
-  const hosts = new Set<string>();
-  const cookies: string[] = [];
-  page.on("request", (r) => hosts.add(new URL(r.url()).host));
-  page.on("response", async (r) => { const c = await r.headerValue("set-cookie"); if (c) cookies.push(`${r.url()}: ${c}`); });
-  const sent = (n: number) => page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204 && n-- <= 1);
-  const both = sent(2);
-  await page.goto("/");
-  await page.getByRole("link", { name: /YouTube/ }).dispatchEvent("click"); // the click's beacon, without leaving
-  await both; // the view and the click were both sent, so the checks below see the beacon's traffic
-  await page.waitForLoadState("networkidle");
-  expect([...hosts]).toEqual(["localhost:3100"]);
-  expect(cookies).toEqual([]);
-  expect(await page.context().cookies()).toEqual([]);
-});
+// #35: as a bot (Headless Chrome's own agent) the beacon stops early, so the real visitors' path is checked too.
+const safari = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15";
+for (const [who, userAgent] of [["a bot", undefined], ["Chrome on a Mac", mac], ["Safari on a Mac", safari]] as const)
+  test(`no cookies and no third parties, from the page or the beacon, as ${who}`, async ({ browser }, info) => {
+    const context = await browser.newContext({ ...info.project.use, userAgent });
+    const page = await context.newPage();
+    await context.route((url) => url.host !== "localhost:3100", (r) => r.abort()); // never reach the real platforms
+    const hosts = new Set<string>();
+    const cookies: string[] = [];
+    page.on("request", (r) => hosts.add(new URL(r.url()).host));
+    page.on("response", async (r) => { const c = await r.headerValue("set-cookie"); if (c) cookies.push(`${r.url()}: ${c}`); });
+    const sent = (n: number) => page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204 && n-- <= 1);
+    const both = sent(2);
+    await page.goto("/");
+    // the click's beacon, without leaving; Instagram, since the count tests below read YouTube's and TikTok's clicks
+    await page.getByRole("link", { name: /Instagram/ }).dispatchEvent("click");
+    await both; // the view and the click were both sent, so the checks below see the beacon's traffic
+    await page.waitForLoadState("networkidle");
+    expect([...hosts]).toEqual(["localhost:3100"]);
+    expect(cookies).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    await context.close();
+  });
 
 test("the hit endpoint refuses anything but a view or a click on our links", async ({ request }) => {
   expect((await request.post("/api/hit", { data: { kind: "click", link: "evil" } })).status()).toBe(400);

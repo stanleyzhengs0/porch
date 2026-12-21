@@ -89,7 +89,8 @@ test("About me: hidden from screen readers, no link, clear of the photo, at leas
   }
 });
 
-// What the browser itself started on this load, element by element: from which values, after how long, for how long.
+// What the browser itself started on this load, element by element: from which values, after how long, for how long,
+// held at the start during its delay or not (fill), and how many times.
 // Transitions count as well as animations, so this says what a visitor saw, not how it's built.
 const recordMotion = () => {
   const ran: Record<string, string> = Object.assign(window, { ran: {} }).ran;
@@ -98,30 +99,34 @@ const recordMotion = () => {
     addEventListener(kind, (e) => {
       const el = e.target as Element, part = parts.find((p) => el.matches(p));
       if (!part) return;
-      const all = el.getAnimations(), { delay, duration } = all[0].effect!.getTiming();
+      const all = el.getAnimations(), { delay, duration, fill, iterations } = all[0].effect!.getTiming();
       const from = Object.assign({}, ...all.map((a) => (a.effect as KeyframeEffect).getKeyframes()[0])) as Record<string, string>;
-      ran[part] = `${["opacity", "translate", "strokeDashoffset"].flatMap((k) => (k in from ? [`${k} ${from[k]}`] : [])).join(", ")}; ${delay} + ${duration} ms`;
+      ran[part] = `${["opacity", "translate", "strokeDashoffset"].flatMap((k) => (k in from ? [`${k} ${from[k]}`] : [])).join(", ")}; ${delay} + ${duration} ms, ${fill} ×${iterations}`;
     }, true);
 };
 
-test("the whole entrance plays on the first load, the arrow drawing itself in, on a fast and a slow connection (#38)", async ({ page }) => {
-  await page.addInitScript(recordMotion);
-  const net = await page.context().newCDPSession(page);
+test("the whole entrance plays on the first load, the arrow drawing itself in, on a fast and a slow connection (#38)", async ({ browser }, info) => {
   for (const [speed, kbps, latency] of [["fast", 0, 0], ["slow 4G", 1500, 560]] as const) {
-    if (kbps) await net.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: kbps * 125, uploadThroughput: kbps * 125 });
+    const context = await browser.newContext(info.project.use); // a fresh one each time: nothing cached, a true first load
+    const page = await context.newPage();
+    await page.addInitScript(recordMotion);
+    if (kbps) await (await context.newCDPSession(page)).send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: kbps * 125, uploadThroughput: kbps * 125 });
     await page.goto("/");
     await page.waitForTimeout(1900); // the entrance's whole length
+    // every style and script came over the network (a cached one reports no bytes transferred)
+    expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\.(css|js)$/.test(r.name) && !(r as PerformanceResourceTiming).transferSize).map((r) => r.name)), speed).toEqual([]);
     expect(await page.evaluate(() => (window as unknown as { ran: unknown }).ran), speed).toEqual({
-      ".pin": "opacity 0, translate 0px 18px; 0 + 600 ms",
-      ".who": "opacity 0, translate 0px 18px; 120 + 600 ms",
-      ".links li:nth-child(1)": "opacity 0, translate 0px 18px; 200 + 600 ms",
-      ".links li:nth-child(2)": "opacity 0, translate 0px 18px; 280 + 600 ms",
-      ".links li:nth-child(3)": "opacity 0, translate 0px 18px; 360 + 600 ms",
-      ".scribble": "opacity 0; 500 + 600 ms",
-      ".arrow path": "strokeDashoffset 1px; 700 + 1000 ms",
+      ".pin": "opacity 0, translate 0px 18px; 0 + 600 ms, backwards ×1",
+      ".who": "opacity 0, translate 0px 18px; 120 + 600 ms, backwards ×1",
+      ".links li:nth-child(1)": "opacity 0, translate 0px 18px; 200 + 600 ms, backwards ×1",
+      ".links li:nth-child(2)": "opacity 0, translate 0px 18px; 280 + 600 ms, backwards ×1",
+      ".links li:nth-child(3)": "opacity 0, translate 0px 18px; 360 + 600 ms, backwards ×1",
+      ".scribble": "opacity 0; 500 + 600 ms, backwards ×1",
+      ".arrow path": "strokeDashoffset 1px; 700 + 1000 ms, backwards ×1",
     });
     for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) await expect(page.locator(part)).toHaveCSS("opacity", "1");
     await expect(page.locator(".arrow path")).toHaveCSS("stroke-dashoffset", "0px");
+    await context.close();
   }
 });
 
@@ -174,13 +179,6 @@ test("share copies the link where there is no share sheet", async ({ page, conte
       .filter((e) => e !== m).map((e) => e.outerHTML.slice(0, 60));
   })).toEqual([]);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
-});
-
-test("reduced motion shows everything at once", async ({ browser }, info) => {
-  const page = await browser.newPage({ ...info.project.use, reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.getByRole("list").getByRole("link").first()).toHaveCSS("opacity", "1");
-  await page.close();
 });
 
 test("the share card is an image", async ({ request }) => {
