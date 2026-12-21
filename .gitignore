@@ -7,6 +7,8 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 next-env.d.ts
+# next dev writes it on every start; this repo's rules are in CLAUDE.md
+/AGENTS.md
 data/
 .env.local
 .neon
