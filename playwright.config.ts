@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { ownerGitHubId } from "./e2e/owner.ts";
 
 const sizes = { phone: { width: 390, height: 844 }, tablet: { width: 768, height: 1024 }, desktop: { width: 1440, height: 900 } };
 
@@ -9,6 +10,9 @@ const named = (name: string) => Object.assign(new URL(process.env.DATABASE_URL!)
 process.env.DATABASE_URL = named("porch_e2e");
 process.env.PORCH_E2E_EDIT_URL = named("porch_e2e_edit"); // e2e/edit.spec.ts writes there
 
+// Auth.js on every test server: no real OAuth app (GitHub is never reached), AUTH_TRUST_HOST for `next start` off Vercel.
+const auth = { AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId };
+
 // Each of the page's other states on a server and database of its own (`node src/db/fresh.ts <state>`).
 const states = { empty: 3102, long: 3103, bare: 3104, edit: 3105 };
 
@@ -18,7 +22,7 @@ export default defineConfig({
     {
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "node src/db/fresh.ts && npm run start -- -p 3100",
-      env: { DATABASE_URL: process.env.DATABASE_URL, PORCH_STATS_PASSWORD: "e2e" },
+      env: { DATABASE_URL: process.env.DATABASE_URL, ...auth },
       url: "http://localhost:3100",
       reuseExistingServer: false,
     },
@@ -26,14 +30,14 @@ export default defineConfig({
     {
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "npm run start -- -p 3101",
-      env: { DATABASE_URL: "postgres://localhost:1/porch", PORCH_STATS_PASSWORD: "e2e" },
+      env: { DATABASE_URL: "postgres://localhost:1/porch", ...auth },
       url: "http://localhost:3101/me.jpg",
       reuseExistingServer: false,
     },
     ...Object.entries(states).map(([state, port]) => ({
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: `node src/db/fresh.ts ${state} && npm run start -- -p ${port}`,
-      env: { DATABASE_URL: named(`porch_e2e_${state}`), PORCH_STATS_PASSWORD: "e2e" },
+      env: { DATABASE_URL: named(`porch_e2e_${state}`), ...auth },
       url: `http://localhost:${port}/me.jpg`,
       reuseExistingServer: false,
     })),

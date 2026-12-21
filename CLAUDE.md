@@ -18,11 +18,12 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
 | `src/components/` | `Share`, `PorchLight` (client), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |
-| `src/lib/stats.ts`, `owner.ts` | P-2's rules (tested), the owner check (tested); `reserved.ts`: the names no handle can take (tested, with a walk of `src/app`'s top level) |
-| `src/db/` (`states.ts`: the long state's profile, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
+| `src/lib/stats.ts` | P-2's rules (tested); `reserved.ts`: the names no handle can take (tested, with a walk of `src/app`'s top level) |
+| `src/lib/signin.ts`, `src/auth.ts`, `src/app/login/`, `src/app/api/auth/` | owner sign-in (#21): Auth.js with GitHub and database sessions; `signin.ts` is the config and its rules, `isOwner` (GitHub's numeric id equals `OWNER_GITHUB_ID`) and `landing` (`next` under `/admin`), tested in `signin.test.ts`, the whole round trip in `src/db/auth.test.ts` (GitHub's tokens never kept); `session-cookie.ts`'s `hasSession`, the proxy's cookie look (it imports nothing, so the proxy never bundles the database code); the session's `owner` flag, from `accounts` on every read; `auth.ts` hands it to NextAuth and holds `owner()`, every `/admin` page's first check; `/login` and its errors |
+| `src/db/` (`states.ts`: the long state's profile, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first except `firstProfileId` and `authAdapter`, Auth.js's tables, which have no profile; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
 | `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
-| `src/app/api/hit/route.ts`, `src/app/admin/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page (`admin/layout.tsx`: every `/admin` page `noindex`), the owner gate on every `/admin` path |
-| `e2e/*.spec.ts` | Playwright at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
+| `src/app/api/hit/route.ts`, `src/app/admin/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page (`admin/layout.tsx`: every `/admin` page `noindex`), the proxy sending every `/admin` path without a session cookie to `/login` |
+| `e2e/*.spec.ts` | Playwright (`e2e/owner.ts`: the owner's session written to the database, as GitHub's round trip would) at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
 | `docs/agents.md`, `docs/qa.md` | each agent's brief, QA's rubric (`docs/run-log.md`: history up to the move to GitHub) |
@@ -36,6 +37,11 @@ Never put a Neon URL in this checkout's `.env.local`: Next loads it for every te
 non-local database, but the app's own writes don't. Neon (`neon.ts`, `.neon`) is production's, set in Vercel by story #23.
 Every gate needs `DATABASE_URL`: the unit tests make and drop their own `porch_test_<pid>`, Playwright and Lighthouse
 recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `postgres:17` service container.
+
+**Env for sign-in** (#21; `.env.local` in development, Vercel for previews and production): `AUTH_SECRET` (`npx auth secret`),
+`AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` (the GitHub OAuth app; callback `<origin>/api/auth/callback/github`), and `OWNER_GITHUB_ID`
+(the owner's numeric id, `gh api users/<login> -q .id`; unset lets nobody in). `next start` off Vercel also needs `AUTH_TRUST_HOST=1`
+(the tests set it; Vercel and `next dev` don't need it). Tests never reach GitHub: `playwright.config.ts` and `tools/lighthouse.mjs` set stand-ins.
 
 - `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once. `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
 - A schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <what>` and commit the new migration; CI fails if the schema and `drizzle/` disagree.

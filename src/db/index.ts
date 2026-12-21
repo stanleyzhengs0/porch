@@ -1,10 +1,12 @@
-// Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows.
+// Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
+// firstProfileId (finds R1's one profile) and authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it).
 import { and, asc, eq, gte, sql } from "drizzle-orm";
+import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { Hit } from "../lib/stats.ts";
 import { db } from "./client.ts";
 
 export { close } from "./client.ts";
-import { hits, links, profiles } from "./schema.ts";
+import { accounts, hits, links, profiles, sessions, users } from "./schema.ts";
 
 // shortcut: only seed() calls isReserved; R2's create and rename must call it too, after a [a-z0-9._-] charset check (whitespace, Unicode lookalikes, fullwidth, empty, public/ files).
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
@@ -43,4 +45,9 @@ export async function readHits(profileId: number, since: number): Promise<Hit[]>
   const rows = await db().select({ ts: hits.ts, kind: hits.kind, link: hits.link, ref: hits.source, device: hits.device })
     .from(hits).where(and(eq(hits.profileId, profileId), gte(hits.ts, new Date(since))));
   return rows.map((r) => ({ ...r, ts: r.ts.getTime() }));
+}
+
+// Auth.js's reads and writes of users, accounts and sessions; none touches a profile's rows. A function, so the client still opens on first query.
+export function authAdapter() {
+  return DrizzleAdapter(db(), { usersTable: users, accountsTable: accounts, sessionsTable: sessions });
 }

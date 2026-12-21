@@ -7,14 +7,20 @@ import { withDatabase } from "../src/db/fresh.ts";
 
 const pages = [
   { path: "/", public: true },
-  { path: "/admin/stats", public: false },
+  { path: "/login", public: false },
+  { path: "/admin/stats", public: false }, // signed in: the seeded session's cookie
   // add each new page here: { path: "/edit", public: false }
 ];
 const dir = mkdtempSync(join(tmpdir(), "porch-lh-"));
 const port = 3109;
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (CLAUDE.md, Commands)");
-const env = { ...process.env, DATABASE_URL: withDatabase(process.env.DATABASE_URL, "porch_lh"), PORCH_STATS_PASSWORD: "lh" };
+const env = { ...process.env, DATABASE_URL: withDatabase(process.env.DATABASE_URL, "porch_lh"), AUTH_SECRET: "lh-only-secret-lh-only-secret-lh-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "lh", AUTH_GITHUB_SECRET: "lh", OWNER_GITHUB_ID: "4242" };
 execFileSync("node", ["src/db/fresh.ts"], { env, stdio: "inherit" }); // a fresh database, migrated and seeded
+process.env.DATABASE_URL = env.DATABASE_URL; // the session goes in porch_lh
+const { ownerSession } = await import("../e2e/owner.ts");
+const { close } = await import("../src/db/index.ts");
+const session = await ownerSession();
+await close();
 const server = spawn("npx", ["next", "start", "-p", String(port)], { env, stdio: "ignore", detached: true });
 const stop = () => { try { process.kill(-server.pid); } catch {} };
 process.on("exit", stop);
@@ -23,17 +29,22 @@ for (let i = 0; ; i++) {
   try { await fetch(`http://localhost:${port}/`); break; } catch { if (i > 60) throw new Error("server didn't start"); await new Promise((r) => setTimeout(r, 500)); }
 }
 
-const auth = `Basic ${Buffer.from("owner:lh").toString("base64")}`;
 let failed = 0;
 for (const page of pages) {
   for (const form of ["mobile", "desktop"]) {
     const out = join(dir, "r.json");
     execFileSync("npx", ["-y", "lighthouse@12", `http://localhost:${port}${page.path}`, ...(form === "desktop" ? ["--preset=desktop"] : []), "--quiet",
-      `--extra-headers=${JSON.stringify({ Authorization: auth })}`, "--chrome-flags=--headless=new", "--output=json", `--output-path=${out}`], { stdio: "ignore" });
-    const cats = Object.values(JSON.parse(readFileSync(out, "utf8")).categories).filter((c) => page.public || c.id !== "seo");
+      `--extra-headers=${JSON.stringify({ Cookie: `authjs.session-token=${session}` })}`, "--chrome-flags=--headless=new", "--output=json", `--output-path=${out}`], { stdio: "ignore" });
+    const report = JSON.parse(readFileSync(out, "utf8"));
+    // a redirect would audit another page under this one's name (a stale session cookie: /login instead of /admin/stats)
+    const landed = new URL(report.finalDisplayedUrl).pathname;
+    if (landed !== page.path) { failed++; console.log(`FAIL ${page.path} ${form}: ended up at ${landed}`); continue; }
+    const cats = Object.values(report.categories).filter((c) => page.public || c.id !== "seo");
     const low = cats.filter((c) => c.score < 0.95);
     failed += low.length;
     console.log(`${low.length ? "FAIL" : "ok  "} ${page.path} ${form}: ${cats.map((c) => `${c.title} ${Math.round(c.score * 100)}`).join(" · ")}`);
+    // the metrics behind Performance, for every run, so a CI-only drop can be read against the runs that passed
+    console.log(`     ${["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index", "server-response-time"].map((id) => `${id} ${report.audits[id]?.displayValue}`).join(" · ")}`);
   }
 }
 stop();

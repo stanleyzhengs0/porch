@@ -114,4 +114,9 @@ main.stats { width: min(100%, 640px); display: block; justify-items: stretch; pa
 main.notice { min-height: 100svh; align-content: center; padding-bottom: max(56px, 12svh); }
 .notice .pin { --w: 168px; margin-top: 0; }
 .notice .sig { height: calc(var(--w) * .22); }
-.notice .back { justify-self: center; margin-top: 10px; padding: 12px 4px; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 4px; }
+.signout button { font: inherit; background: none; border: 0; cursor: pointer; }
+/* /login's one action, in the stats range toggle's ink */
+.notice .continue { margin-top: 18px; white-space: nowrap; min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 500; cursor: pointer; transition: opacity .2s; }
+.notice .continue:hover { opacity: .85; }
+.signout { margin-top: 48px; text-align: center; }
+.notice .back, .signout button { justify-self: center; margin-top: 10px; padding: 12px 4px; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 4px; }

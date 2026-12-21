@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isOwner } from "@/lib/owner";
+import { hasSession } from "@/lib/session-cookie";
 
-// Every /admin path asks for the password; the page checks it again, so another route to it still fails closed.
+// Every /admin path without a session cookie goes to /login. Only the cookie's presence is looked at here (no database in the proxy):
+// each page checks the session itself with owner(), so a forged cookie, or another route to the page, still fails closed.
 export function proxy(req: NextRequest) {
-  if (!process.env.PORCH_STATS_PASSWORD) return new NextResponse(null, { status: 404 });
-  if (isOwner(req.headers.get("authorization"), process.env.PORCH_STATS_PASSWORD)) return NextResponse.next();
-  return new NextResponse("Password needed", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="Porch stats", charset="UTF-8"' } });
+  if (hasSession(req.cookies)) return NextResponse.next();
+  const login = new URL("/login", req.url);
+  login.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
+  return NextResponse.redirect(login);
 }
 
 export const config = { matcher: ["/admin", "/admin/:path*"] };
