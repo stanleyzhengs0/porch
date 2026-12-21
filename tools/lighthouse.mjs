@@ -43,6 +43,8 @@ for (const page of pages) {
     const low = cats.filter((c) => c.score < 0.95);
     failed += low.length;
     console.log(`${low.length ? "FAIL" : "ok  "} ${page.path} ${form}: ${cats.map((c) => `${c.title} ${Math.round(c.score * 100)}`).join(" · ")}`);
+    // a low score says why: the metrics behind Performance, so a CI-only drop can be read from the log
+    if (low.length) console.log(`     ${["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index", "server-response-time"].map((id) => `${id} ${report.audits[id]?.displayValue}`).join(" · ")}`);
   }
 }
 stop();
