@@ -32,6 +32,7 @@
   .said.on { opacity: 1; translate: none; }
   /* A refused copy (#41): the address under the message, selected, to copy by hand */
   .address { position: fixed; top: max(107px, calc(env(safe-area-inset-top) + 93px)); right: 14px; max-width: calc(100vw - 28px); min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--track); font: 400 16px var(--sans); text-overflow: ellipsis; z-index: 1; } /* 16px: iOS zooms into a smaller field */
+  @supports (field-sizing: content) { .address { field-sizing: content; } } /* as wide as the address; size= is the fallback */
   .address:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--soft); }
   .address::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
   @keyframes drop { from { opacity: 0; translate: 0 -4px; } }

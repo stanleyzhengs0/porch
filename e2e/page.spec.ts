@@ -292,6 +292,22 @@ test("a long address shows its start", async ({ page }) => {
   expect(await field.evaluate((f) => [f.scrollLeft, f.scrollWidth > f.clientWidth])).toEqual([0, true]);
 });
 
+test("the field is as wide as its address, not wider", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(noSheet);
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Share this page" }).click();
+  const field = page.getByRole("textbox", { name: "This page's address" });
+  await expect(field).toBeFocused();
+  const [width, fits] = await field.evaluate((f: HTMLInputElement) => {
+    const css = getComputedStyle(f), ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    return [f.offsetWidth, ctx.measureText(f.value).width + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)];
+  });
+  expect(Math.abs(width - fits)).toBeLessThanOrEqual(24); // size= alone guesses wide in Geist and covers more of the Polaroid
+});
+
 test("the share card is an image", async ({ request }) => {
   const res = await request.get("/opengraph-image");
   expect(res.ok()).toBe(true);
