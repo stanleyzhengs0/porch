@@ -5,9 +5,19 @@ const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 
 const owner = { httpCredentials: { username: "owner", password: "e2e" }, userAgent: mac };
 
 test("stats needs the password, and so does every path under /admin", async ({ request }) => {
-  for (const path of ["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/anything"]) expect((await request.get(path)).status(), path).toBe(401);
-  const wrong = await request.get("/admin/stats", { headers: { authorization: `Basic ${btoa("owner:nope")}` } });
-  expect(wrong.status()).toBe(401);
+  // the trailing slash redirects to /admin/stats and is followed; %61 is "a"; .rsc, .json and the rsc header are Next's other doors
+  const asks: { path: string; headers: Record<string, string> }[] = [
+    ...["/admin/stats", "/admin/stats?days=30", "/admin", "/admin/anything", "/admin/stats/", "/admin/stats.rsc", "/admin.json", "/%61dmin/stats"]
+      .map((path) => ({ path, headers: {} })),
+    { path: "/admin/stats", headers: { rsc: "1" } },
+    { path: "/admin/stats", headers: { authorization: `Basic ${btoa("owner:nope")}` } },
+  ];
+  for (const { path, headers } of asks) {
+    const res = await request.get(path, { headers });
+    const what = `${path} ${JSON.stringify(headers)}`;
+    expect(res.status(), what).toBe(401);
+    expect(await res.text(), what).not.toContain("Views by day");
+  }
 });
 
 // #20: stats moved under /admin; the old path is gone for everyone, owner included, and its 404 leads back to the page.

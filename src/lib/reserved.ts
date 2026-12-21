@@ -1,9 +1,10 @@
 // Names no handle can take: a handle is served at /<handle>, so each of these is, or may become, one of the app's own paths.
-// The plan's list, the common ones, and every top-level entry of src/app (reserved.test.ts walks it) and what Next serves beside them.
+// The plan's list, the common ones, and every name src/app serves at its top level, by its served name and its stem (reserved.test.ts walks it),
+// and what Next serves beside them.
 const reserved = new Set([
   "admin", "api", "login", "logout", "signup", "signin", "stats", "settings", "help", "about", "pricing", "terms", "privacy",
   "account", "dashboard", "www", "static", "assets",
-  "_next", "favicon", "icon", "opengraph-image", "twitter-image", "page", "layout", "error", "not-found", "globals",
+  "_next", "favicon", "favicon.ico", "icon", "icon.svg", "opengraph-image", "twitter-image", "page", "layout", "error", "not-found", "globals",
 ]);
 
 // `Admin`, `ADMIN` and `admin.` are all /admin to a visitor's eye.

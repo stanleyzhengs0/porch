@@ -6,6 +6,7 @@ import { db } from "./client.ts";
 export { close } from "./client.ts";
 import { hits, links, profiles } from "./schema.ts";
 
+// shortcut: only seed() calls isReserved; R2's create and rename must call it too, after a [a-z0-9._-] charset check (whitespace, Unicode lookalikes, fullwidth, empty, public/ files).
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
 let first: number | undefined;
 export async function firstProfileId() {

@@ -76,7 +76,7 @@
   .js.in .links li:nth-child(3) { transition-delay: .36s; }
   @media (prefers-reduced-motion: reduce) { .js .pin, .js .who, .js .links li, .js .dot { opacity: 1; translate: none; scale: 1; transition: none; } }
 
-/* /stats (P-2): the owner's numbers, in the page's tokens: pills and circles only, one column */
+/* /admin/stats (P-2): the owner's numbers, in the page's tokens: pills and circles only, one column */
 main.stats { width: min(100%, 640px); display: block; justify-items: stretch; padding: 40px 20px 72px; }
 .stats header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .stats h1 { font-size: 32px; }
