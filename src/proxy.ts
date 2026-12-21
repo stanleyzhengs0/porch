@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { hasSession } from "@/lib/signin";
+import { hasSession } from "@/lib/session-cookie";
 
 // Every /admin path without a session cookie goes to /login. Only the cookie's presence is looked at here (no database in the proxy):
 // each page checks the session itself with owner(), so a forged cookie, or another route to the page, still fails closed.

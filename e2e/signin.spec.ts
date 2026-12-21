@@ -1,5 +1,5 @@
 // #21: /login, its errors, the stats page's own session check, and signing out. GitHub's side of the round trip is
-// src/lib/signin.test.ts's; here GitHub is never reached (its authorize URL is answered by the test).
+// src/db/auth.test.ts's; here GitHub is never reached (its authorize URL is answered by the test).
 import { test, expect } from "@playwright/test";
 import { authAdapter, close } from "../src/db/index.ts";
 import { cookie, ownerSession } from "./owner.ts";

@@ -19,12 +19,6 @@ export function landing(next: string | undefined) {
   return "/admin/stats";
 }
 
-// The proxy's look at the request: a non-empty session cookie under either of Auth.js's names (http's, https's). Only its presence;
-// whether it's the owner's is the page's owner() check, against the database.
-export function hasSession(cookies: { get(name: string): { value: string } | undefined }) {
-  return !!(cookies.get("authjs.session-token")?.value || cookies.get("__Secure-authjs.session-token")?.value);
-}
-
 // Whether a session's user holds the GitHub account OWNER_GITHUB_ID names, read on every session read: a session row for anyone else
 // (a database write, or the owner id changed since) opens nothing.
 async function holdsOwnerAccount(userId: string) {

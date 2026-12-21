@@ -9,7 +9,8 @@ import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
 const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`);
 process.env.DATABASE_URL = url; // the client reads it on first use
 Object.assign(process.env, { AUTH_SECRET: "test-secret-test-secret-test-secret", AUTH_GITHUB_ID: "test-id", AUTH_GITHUB_SECRET: "test-secret" });
-const { authConfig, hasSession } = await import("../lib/signin.ts");
+const { authConfig } = await import("../lib/signin.ts");
+const { hasSession } = await import("../lib/session-cookie.ts");
 const { authAdapter, close } = await import("./index.ts");
 const sql = postgres(url, { onnotice: () => {} });
 

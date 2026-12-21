@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
-import { hasSession, isOwner, landing } from "./signin.ts";
+import { hasSession } from "./session-cookie.ts";
+import { isOwner, landing } from "./signin.ts";
 
 const OWNER = "4242";
 const withOwner = async (id: string | undefined, run: () => Promise<void>) => {
