@@ -30,7 +30,7 @@ if a criterion was wrong, change it in `SPEC.md` first and say so in the commit.
 The same brief as round one of P-2 used, with the story's acceptance list added: read `SPEC.md` (the story's acceptance),
 `docs/qa.md`, the mock, every screenshot in `e2e/shots/`, and the story's tests. Grade each acceptance criterion PASS or FAIL
 with the proof (screenshot or test name), then the six rubric lines. Judge whether each test can actually fail when the
-behaviour is wrong. Edit nothing. A fresh agent each round; never show it the last round's report.
+behaviour is wrong. Start from docs/qa.md's standing breaks, then add your own. Edit nothing. A fresh agent each round; never show it the last round's report.
 
 ## `review: R<n>-<issue>`
 

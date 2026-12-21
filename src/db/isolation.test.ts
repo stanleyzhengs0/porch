@@ -19,23 +19,25 @@ const exempt: Record<string, string> = {
   close: "ends the connection; reads and writes nothing",
 };
 
-type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet" };
+type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet"; hits: number };
 let a: Side, b: Side;
 let owned: string[]; // every table with a profile_id column, read from the schema, so a new table is snapshotted with no edit here
 const now = Date.now();
 
 // The two profiles differ in every column a read returns, and the last link of each is hidden, so a read that fills
 // any column from the other profile, or loses a mode's filter, returns rows that differ from the profile's own.
+// But they share what two real creators would: each one's first link is a YouTube link at @shared, and B has a view
+// from A's referrer host (in before()), so a read or write keyed by platform, handle or referrer instead of the profile reaches the other.
 async function makeProfile(handle: string, name: string, platform: string, timeZone: string, device: Side["device"], shift: number, labels: string[]): Promise<Side> {
   const [{ id }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, signature, time_zone)
     VALUES (${handle}, ${name}, ${name + "'s bio"}, ${"/" + handle + ".jpg"}, ${name + "'s portrait"}, ${name + " signs"}, ${timeZone}) RETURNING id`;
-  const links = await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform, label: `${name} ${label}`, handle: "@" + handle, line: `${name}'s ${label} line`, url: `https://${handle}.test/${position}`, position, visible: position < labels.length - 1 })))} RETURNING id`;
+  const links = await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform: position ? platform : "youtube", label: `${name} ${label}`, handle: position ? "@" + handle : "@shared", line: `${name}'s ${label} line`, url: `https://${handle}.test/${position}`, position, visible: position < labels.length - 1 })))} RETURNING id`;
   const ids = links.map((l) => l.id as number);
   for (const [i, ts] of [now - 3_600_000 - shift, now - 60_000 - shift].entries()) {
     await addHit(id, { ts, kind: "view", link: null, ref: `${handle}.test`, device: i ? device : "desktop" });
     await addHit(id, { ts, kind: "click", link: String(ids[i]), ref: `${handle}.test`, device });
   }
-  return { id, handle, name, links: ids, device };
+  return { id, handle, name, links: ids, device, hits: 4 };
 }
 
 // Everything B has, read back through B, and its rows in every table as the database holds them, to the byte.
@@ -68,7 +70,7 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
   async readHits(me) {
     // all of them, then a real window: the last minute's view, click and stray click, not the hour-old ones
     const sorted = (hs: Hit[]) => hs.map((h) => JSON.stringify(h)).sort(); // readHits promises no order
-    for (const [since, n] of [[0, 5], [now - 1_800_000, 3]]) {
+    for (const [since, n] of [[0, me.hits], [now - 1_800_000, 3]]) {
       const rows = await sql`SELECT ts, kind, link, source AS ref, device FROM hits WHERE profile_id = ${me.id} AND ts >= ${new Date(since)}`;
       assert.equal(rows.length, n, `${me.name}'s hits since ${since}`);
       assert.deepEqual(sorted(await readHits(me.id, since)), sorted(rows.map((r) => ({ ...r, ts: r.ts.getTime() }) as Hit)), `${me.name}'s hits since ${since}`);
@@ -76,7 +78,10 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
   },
   async updateLink(me, them) {
     const [mine] = me.links;
+    const myOthers = async () => JSON.stringify((await readLinks(me.id, true)).filter((l) => l.id !== mine));
+    const othersWas = await myOthers();
     await leavesAlone(them, () => updateLink(me.id, mine, { label: "Renamed", position: 9, visible: false }));
+    assert.equal(await myOthers(), othersWas, `${me.name}'s other links changed`); // the write reaches only the link named
     const last = (await readLinks(me.id, true)).at(-1)!;
     assert.deepEqual([last.id, last.label, last.visible], [mine, "Renamed", false]); // the write did happen, to my link
     await updateLink(me.id, mine, { label: "One", position: 0, visible: true });
@@ -105,10 +110,14 @@ before(async () => {
   migrate(url);
   a = await makeProfile("a", "A", "youtube", "UTC", "phone", 0, ["One", "Two", "Three"]);
   b = await makeProfile("b", "B", "tiktok", "Asia/Tokyo", "tablet", 1000, ["One", "Two"]);
+  await addHit(b.id, { ts: now - 7_200_000, kind: "view", link: null, ref: "a.test", device: "tablet" }); // B's visitor came from A's host
+  b.hits++;
   // a hit that names the other profile's link (addHit refuses one now; an older row or a bad import could still hold one),
   // so a query that joins hits to links and filters only one side of the join is caught
-  for (const [mine, theirs] of [[a, b], [b, a]])
+  for (const [mine, theirs] of [[a, b], [b, a]]) {
+    mine.hits++;
     await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (${mine.id}, ${new Date(now - 60_000)}, 'click', ${String(theirs.links[0])}, ${mine.handle + ".test"}, ${mine.device})`;
+  }
   owned = (await sql`SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id' ORDER BY 1`).map((r) => r.table_name);
   assert.deepEqual(owned.filter((t) => ["hits", "links"].includes(t)), ["hits", "links"]);
 });
@@ -132,7 +141,7 @@ test("A's stats, with B's hits in the same table, equal A's stats alone", async 
   assert.equal(together.views, 2);
   assert.deepEqual(together.links.map((l) => l.clicks), [1, 1, 0]); // the stray click on B's link counts for none of A's links
   assert.deepEqual(together.referrers, [{ name: "a.test", views: 2, share: 1 }]);
-  assert.deepEqual((await stats(b)).referrers, [{ name: "b.test", views: 2, share: 1 }]); // B's summary in between, as the page would for user two
+  assert.deepEqual((await stats(b)).referrers, [{ name: "b.test", views: 2, share: 2 / 3 }, { name: "a.test", views: 1, share: 1 / 3 }]); // B's summary in between, as the page would for user two
   await sql`DELETE FROM hits WHERE profile_id = ${b.id}`;
   assert.deepEqual(await stats(a), together);
 });
