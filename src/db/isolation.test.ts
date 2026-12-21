@@ -29,9 +29,9 @@ const now = Date.now();
 // But they share what two real creators would: each one's first link is a YouTube link at @shared, and B has a view
 // from A's referrer host (in before()), so a read or write keyed by platform, handle or referrer instead of the profile reaches the other.
 async function makeProfile(handle: string, name: string, platform: string, timeZone: string, device: Side["device"], shift: number, labels: string[]): Promise<Side> {
-  const [{ id }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, signature, time_zone)
-    VALUES (${handle}, ${name}, ${name + "'s bio"}, ${"/" + handle + ".jpg"}, ${name + "'s portrait"}, ${name + " signs"}, ${timeZone}) RETURNING id`;
-  const links = await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform: position ? platform : "youtube", label: `${name} ${label}`, handle: position ? "@" + handle : "@shared", line: `${name}'s ${label} line`, url: `https://${handle}.test/${position}`, position, visible: position < labels.length - 1 })))} RETURNING id`;
+  const [{ id }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, time_zone)
+    VALUES (${handle}, ${name}, ${name + "'s bio"}, ${"/" + handle + ".jpg"}, ${name + "'s portrait"}, ${timeZone}) RETURNING id`;
+  const links = await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform: position ? platform : "youtube", label: `${name} ${label}`, handle: position ? "@" + handle : "@shared", url: `https://${handle}.test/${position}`, position, visible: position < labels.length - 1 })))} RETURNING id`;
   const ids = links.map((l) => l.id as number);
   for (const [i, ts] of [now - 3_600_000 - shift, now - 60_000 - shift].entries()) {
     await addHit(id, { ts, kind: "view", link: null, ref: `${handle}.test`, device: i ? device : "desktop" });
@@ -56,12 +56,12 @@ async function leavesAlone(them: Side, write: () => Promise<unknown>) {
 const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
   // Each read deep-equals the profile's own rows as stored, every column it returns, read with plain SQL by profile_id.
   async readProfile(me) {
-    const [row] = await sql`SELECT name, bio, portrait, portrait_alt AS "portraitAlt", signature, time_zone AS "timeZone" FROM profiles WHERE id = ${me.id}`;
+    const [row] = await sql`SELECT name, bio, portrait, portrait_alt AS "portraitAlt", time_zone AS "timeZone" FROM profiles WHERE id = ${me.id}`;
     assert.deepEqual(await readProfile(me.id), { ...row });
   },
   async readLinks(me) {
     for (const [hidden, n] of [[false, me.links.length - 1], [true, me.links.length]] as const) {
-      const rows = await sql`SELECT id, platform, label, handle, line, url, visible FROM links
+      const rows = await sql`SELECT id, platform, label, handle, url, visible FROM links
         WHERE profile_id = ${me.id} ${hidden ? sql`` : sql`AND visible`} ORDER BY position, id`;
       assert.equal(rows.length, n);
       assert.deepEqual(await readLinks(me.id, hidden), rows.map((r) => ({ ...r })), `${me.name}'s links, hidden ${hidden}`);

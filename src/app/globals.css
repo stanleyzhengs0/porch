@@ -2,15 +2,15 @@
   :root {
     --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6; --track: #dcdcd8;
     --ink: #161616; --soft: #5c5c5a; --accent: #c8301f;
-    --dot: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --light: #ff6a00; --off: #a3a3a0;
-    --sans: var(--font-geist), system-ui, sans-serif; --sig: var(--font-sig), cursive;
+    --bar: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --scribble: #ec5300; /* the portfolio's #ff6a00, darkened to 3:1 on the frame */
+    --sans: var(--font-geist), system-ui, sans-serif;
     --ease: cubic-bezier(.2, .7, .2, 1);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --paper: #121212; --raised: #1e1e1d; --press: #2a2a29; --track: #3a3a38;
       --ink: #f3f3f2; --soft: #a3a3a0; --accent: #ff5a45;
-      --dot: #5b7cff; --frame: #2a2a2a; --slot: #333; --off: #6a6a68;
+      --bar: #5b7cff; --frame: #2a2a2a; --slot: #333; --scribble: #ff6a00;
     }
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -28,25 +28,27 @@
   .share:hover { background: var(--press); }
   .share:active { scale: .92; }
   .share svg { width: 20px; height: 20px; }
-  .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; }
+  .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; z-index: 1; }
   .said.on { opacity: 1; translate: none; }
 
-  /* The Polaroid, as on the portfolio's first tab */
+  /* The Polaroid, as on the portfolio's first tab, its bottom strip in the padding */
   .pin { --w: clamp(210px, 58vw, 280px); position: relative; margin-top: 18px; }
-  .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) 0; background: var(--frame); }
+  .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) calc(var(--w) * .22); background: var(--frame); }
   .slot { position: relative; aspect-ratio: 1; background: var(--slot); overflow: hidden; }
   .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .sig { height: calc(var(--w) * .22); display: flex; align-items: center; justify-content: flex-end; padding-right: 16%; font: 400 calc(var(--w) * .15)/1 var(--sig); color: var(--accent); }
-  .dot { position: absolute; width: calc(var(--w) * .17); aspect-ratio: 1; border-radius: 50%; background: var(--dot); translate: -50% -50%; }
-  .dot.tl { left: 1%; top: 1%; }
-  .dot.br { left: 98%; top: 96%; }
+  /* "About me" (components/about-me.tsx): beside the Polaroid, or in its bottom strip on a phone; its em sizes the words */
+  .scribble { position: absolute; left: 97%; top: 56%; font-size: calc(var(--w) * .17); color: var(--scribble); rotate: -14deg; }
+  .words { height: 1em; fill: currentColor; overflow: visible; }
+  .arrow { position: absolute; left: 34%; top: 100%; width: calc(var(--w) * .2); rotate: 40deg; overflow: visible; }
+  .arrow path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  @media (max-width: 699px) {
+    .scribble { left: 9%; top: auto; bottom: 2.5%; font-size: calc(var(--w) * .15); rotate: -4deg; }
+    .arrow { left: calc(100% + 6px); top: 18%; width: calc(var(--w) * .13); rotate: 0deg; }
+  }
 
-  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; }
+  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; overflow-wrap: anywhere; }
   h1 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
   .bio { color: var(--ink); max-width: 32ch; }
-  .lightline { margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--soft); }
-  .lightline i { width: 8px; height: 8px; border-radius: 50%; background: var(--light); }
-  .lightline.off i { background: var(--off); }
 
   /* The links: one row each, the whole row is the target */
   .links { list-style: none; margin: 30px 0 0; padding: 0; width: 100%; display: grid; gap: 10px; }
@@ -57,24 +59,27 @@
   .mark svg { width: 22px; height: 22px; }
   .yt { background: #ff0033; } .tt { background: #111; } .ig { background: #d62976; }
   @media (prefers-color-scheme: dark) { .tt { background: #f3f3f2; color: #111; } }
-  .name { display: grid; line-height: 1.3; }
+  .name { display: grid; line-height: 1.3; overflow-wrap: anywhere; } /* a long handle has no space to break at */
   .name b { font-weight: 500; font-size: 17px; }
   .name span { color: var(--soft); font-size: 14px; }
   .go { width: 18px; height: 18px; color: var(--soft); transition: translate .2s var(--ease); }
   .links a:hover .go { translate: 2px -2px; }
 
 
-  /* One entrance: the Polaroid, its dots, then the rows */
-  .js .pin, .js .who, .js .links li { opacity: 0; translate: 0 18px; transition: opacity .6s var(--ease), translate .6s var(--ease); }
-  .js .dot { scale: 0; transition: scale .6s cubic-bezier(.3, 1.4, .5, 1); }
-  .js.in .pin, .js.in .who, .js.in .links li { opacity: 1; translate: none; }
-  .js.in .dot { scale: 1; }
-  .js.in .who { transition-delay: .12s; }
-  .js.in .dot.tl { transition-delay: .3s; } .js.in .dot.br { transition-delay: .42s; }
-  .js.in .links li:nth-child(1) { transition-delay: .2s; }
-  .js.in .links li:nth-child(2) { transition-delay: .28s; }
-  .js.in .links li:nth-child(3) { transition-delay: .36s; }
-  @media (prefers-reduced-motion: reduce) { .js .pin, .js .who, .js .links li, .js .dot { opacity: 1; translate: none; scale: 1; transition: none; } }
+  /* One entrance: the Polaroid, the rows, then "About me" and its arrow drawing itself in. Animations, not transitions a script
+     starts: they run from each element's first frame, so a load can't skip them, and nothing waits on JavaScript to show. */
+  @keyframes rise { from { opacity: 0; translate: 0 18px; } }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pin, .who, .links li { animation: rise .6s var(--ease) backwards; }
+    .who { animation-delay: .12s; }
+    .links li:nth-child(1) { animation-delay: .2s; }
+    .links li:nth-child(2) { animation-delay: .28s; }
+    .links li:nth-child(3) { animation-delay: .36s; }
+    .scribble { animation: appear .6s var(--ease) .5s backwards; }
+    .arrow path { animation: draw 1s var(--ease) .7s backwards; }
+  }
 
 /* /admin/stats (P-2): the owner's numbers, in the page's tokens: pills and circles only, one column */
 main.stats { width: min(100%, 640px); display: block; justify-items: stretch; padding: 40px 20px 72px; }
@@ -93,7 +98,7 @@ main.stats { width: min(100%, 640px); display: block; justify-items: stretch; pa
 .totals dt { color: var(--soft); font-size: 15px; }
 .daily { list-style: none; margin: 0; padding: 0; height: 140px; display: flex; align-items: flex-end; gap: 4px; }
 .daily li { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.daily i { width: 100%; max-width: 20px; min-height: 4px; border-radius: 999px; background: var(--dot); }
+.daily i { width: 100%; max-width: 20px; min-height: 4px; border-radius: 999px; background: var(--bar); }
 .daily i.zero { background: var(--track); }
 .ticks { display: flex; justify-content: space-between; margin-top: 8px; color: var(--soft); font-size: 14px; }
 .rows, .tally { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -113,7 +118,6 @@ main.stats { width: min(100%, 640px); display: block; justify-items: stretch; pa
 /* The not-found and error screens (components/notice.tsx): an empty Polaroid, centred */
 main.notice { min-height: 100svh; align-content: center; padding-bottom: max(56px, 12svh); }
 .notice .pin { --w: 168px; margin-top: 0; }
-.notice .sig { height: calc(var(--w) * .22); }
 .signout button { font: inherit; background: none; border: 0; cursor: pointer; }
 /* /login's one action, in the stats range toggle's ink */
 .notice .continue { margin-top: 18px; white-space: nowrap; min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 500; cursor: pointer; transition: opacity .2s; }

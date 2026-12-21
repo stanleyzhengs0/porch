@@ -1,6 +1,5 @@
 import { test, expect } from "@playwright/test";
 import { porch } from "../src/config/porch";
-import { porchLight } from "../src/lib/porch-light";
 import { close, firstProfileId, readLinks, readProfile } from "../src/db/index.ts";
 
 test.afterAll(close);
@@ -13,13 +12,14 @@ test("shows the first profile and its links from the database, each opening its 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(me.name);
   await expect(page.getByText(me.bio)).toBeVisible();
   await expect(page.getByRole("img", { name: me.portraitAlt })).toBeVisible();
-  await expect(page.locator(".sig")).toHaveText(me.signature);
+  await expect(page.locator(".slot img")).toHaveAttribute("src", new RegExp(encodeURIComponent(me.portrait)));
   const links = page.getByRole("list").getByRole("link");
   await expect(links).toHaveCount(rows.length);
   for (const [i, l] of rows.entries()) {
     await expect(links.nth(i)).toHaveAttribute("href", l.url);
     await expect(links.nth(i)).toHaveAttribute("target", "_blank");
-    await expect(links.nth(i)).toHaveAccessibleName(`${l.label}, ${l.handle}, ${l.line}`, { ignoreCase: false });
+    await expect(links.nth(i)).toHaveAccessibleName(`${l.label}, ${l.handle}`, { ignoreCase: false });
+    await expect(links.nth(i).locator(".name > *")).toHaveText([l.label, l.handle]);
     await expect(links.nth(i).locator(".mark svg")).toHaveCount(1);
     expect((await links.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(56);
   }
@@ -46,14 +46,116 @@ test("the links sit above the fold and nothing overflows sideways", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the porch light says the owner's time, in the profile's time zone", async ({ page }) => {
-  const before = new Date();
+test("the settled words: the bio, and each link read as its name and handle (#38)", async ({ page }) => {
   await page.goto("/");
-  const light = page.getByTestId("porch-light");
-  await expect(light).toHaveText(/Porch light’s (on|off) · \d{1,2}:\d\d\s?[ap]m for me/);
-  const shown = (await light.textContent())!.trim();
-  // the seed's time zone; either side of the load, in case the minute turned
-  expect([porchLight(before, porch.timeZone).words, porchLight(new Date(), porch.timeZone).words]).toContain(shown);
+  await expect(page.locator(".bio")).toHaveText("Software Engineer addicted to coffee and filming my life");
+  const links = page.getByRole("list").getByRole("link");
+  for (const [i, [name, url]] of [["YouTube, @stanley_zheng", "https://www.youtube.com/@stanley_zheng"], ["TikTok, @stanley_zheng", "https://www.tiktok.com/@stanley_zheng"],
+    ["Instagram, @stanleyzhengss", "https://www.instagram.com/stanleyzhengss/"]].entries()) {
+    await expect(links.nth(i)).toHaveAccessibleName(name, { ignoreCase: false });
+    await expect(links.nth(i)).toHaveAttribute("href", url);
+  }
+});
+
+test("About me: hidden from screen readers, no link, clear of the photo, at least 3:1 on what's behind it (#38)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // at rest
+  await page.goto("/");
+  const words = page.locator(".scribble");
+  await expect(words.locator(".words path")).toBeVisible();
+  // drawn, not typed: no font of its own to wait for, so the words and the arrow always come together
+  expect(await page.evaluate(() => [...document.fonts].map((f) => f.family).filter((f) => !/^"?Geist/.test(f)))).toEqual([]);
+  expect(await words.evaluate((e) => [!!e.closest('[aria-hidden="true"]'), !!e.closest("a, button")])).toEqual([true, false]);
+  const { on, box, slot, frame } = await words.evaluate((e) => {
+    const lum = (css: string) => {
+      const [r, g, b] = css.match(/[\d.]+/g)!.map((v) => (+v / 255 <= 0.04045 ? +v / 255 / 12.92 : ((+v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const polaroid = document.querySelector(".polaroid")!, rect = (x: Element) => x.getBoundingClientRect().toJSON() as DOMRect;
+    const inks = [getComputedStyle(e.querySelector(".words path")!).fill, getComputedStyle(e.querySelector(".arrow path")!).stroke];
+    const on = inks.flatMap((c) => [polaroid, document.body].map((b) => {
+      const [hi, lo] = [lum(c), lum(getComputedStyle(b).backgroundColor)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    }));
+    return { on, box: rect(e), slot: rect(document.querySelector(".slot")!), frame: rect(polaroid) };
+  });
+  expect(on).toHaveLength(4);
+  for (const ratio of on) expect(ratio).toBeGreaterThanOrEqual(3);
+  if (page.viewportSize()!.width < 700) { // in the bottom strip
+    expect(box.top).toBeGreaterThan(slot.bottom);
+    expect(box.bottom).toBeLessThanOrEqual(frame.bottom);
+  } else { // beside the Polaroid
+    expect(box.left).toBeGreaterThan(slot.right);
+    expect(box.right).toBeGreaterThan(frame.right + 100);
+  }
+});
+
+// What the browser itself started on this load, element by element: from which values, after how long, for how long.
+// Transitions count as well as animations, so this says what a visitor saw, not how it's built.
+const recordMotion = () => {
+  const ran: Record<string, string> = Object.assign(window, { ran: {} }).ran;
+  const parts = [".pin", ".who", ".links li:nth-child(1)", ".links li:nth-child(2)", ".links li:nth-child(3)", ".scribble", ".arrow path"];
+  for (const kind of ["animationstart", "transitionstart"])
+    addEventListener(kind, (e) => {
+      const el = e.target as Element, part = parts.find((p) => el.matches(p));
+      if (!part) return;
+      const all = el.getAnimations(), { delay, duration } = all[0].effect!.getTiming();
+      const from = Object.assign({}, ...all.map((a) => (a.effect as KeyframeEffect).getKeyframes()[0])) as Record<string, string>;
+      ran[part] = `${["opacity", "translate", "strokeDashoffset"].flatMap((k) => (k in from ? [`${k} ${from[k]}`] : [])).join(", ")}; ${delay} + ${duration} ms`;
+    }, true);
+};
+
+test("the whole entrance plays on the first load, the arrow drawing itself in, on a fast and a slow connection (#38)", async ({ page }) => {
+  await page.addInitScript(recordMotion);
+  const net = await page.context().newCDPSession(page);
+  for (const [speed, kbps, latency] of [["fast", 0, 0], ["slow 4G", 1500, 560]] as const) {
+    if (kbps) await net.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: kbps * 125, uploadThroughput: kbps * 125 });
+    await page.goto("/");
+    await page.waitForTimeout(1900); // the entrance's whole length
+    expect(await page.evaluate(() => (window as unknown as { ran: unknown }).ran), speed).toEqual({
+      ".pin": "opacity 0, translate 0px 18px; 0 + 600 ms",
+      ".who": "opacity 0, translate 0px 18px; 120 + 600 ms",
+      ".links li:nth-child(1)": "opacity 0, translate 0px 18px; 200 + 600 ms",
+      ".links li:nth-child(2)": "opacity 0, translate 0px 18px; 280 + 600 ms",
+      ".links li:nth-child(3)": "opacity 0, translate 0px 18px; 360 + 600 ms",
+      ".scribble": "opacity 0; 500 + 600 ms",
+      ".arrow path": "strokeDashoffset 1px; 700 + 1000 ms",
+    });
+    for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) await expect(page.locator(part)).toHaveCSS("opacity", "1");
+    await expect(page.locator(".arrow path")).toHaveCSS("stroke-dashoffset", "0px");
+  }
+});
+
+test("with reduced motion nothing moves: it is all simply there (#38)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(recordMotion);
+  await page.goto("/");
+  for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) expect(await page.locator(part).evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  expect(await page.locator(".arrow path").evaluate((e) => getComputedStyle(e).strokeDashoffset)).toBe("0px");
+  await page.waitForTimeout(1900);
+  expect(await page.evaluate(() => (window as unknown as { ran: unknown }).ran)).toEqual({});
+});
+
+test("without JavaScript the page still shows everything (#38)", async ({ browser }, info) => {
+  const page = await browser.newPage({ ...info.project.use, javaScriptEnabled: false });
+  await page.goto("/");
+  for (const part of [".pin", ".who", ".links li >> nth=2", ".scribble"]) await expect(page.locator(part)).toHaveCSS("opacity", "1");
+  await expect(page.locator(".arrow path")).toHaveCSS("stroke-dashoffset", "0px");
+  await page.close();
+});
+
+test("nothing overflows sideways at 320 px, or at 700 where About me moves beside the Polaroid (#38)", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "it sets its own widths");
+  await page.goto("/");
+  for (const width of [320, 700]) {
+    await page.setViewportSize({ width, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
+  }
+  // a name or bio with nowhere to break wraps too
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const part of ["h1", ".bio"]) {
+    await page.locator(part).evaluate((e) => { e.textContent = "W".repeat(40); });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), part).toBeLessThanOrEqual(320);
+  }
 });
 
 test("share copies the link where there is no share sheet", async ({ page, context }) => {
@@ -62,6 +164,15 @@ test("share copies the link where there is no share sheet", async ({ page, conte
   await page.goto("/");
   await page.getByRole("button", { name: "Share this page" }).click();
   await expect(page.getByRole("status")).toHaveText("Link copied");
+  // nothing drawn over it: every point of the message, corners aside, is the message's own (it ignores the pointer, so hit-testing needs that back)
+  await expect(page.getByRole("status")).toHaveCSS("opacity", "1");
+  expect(await page.getByRole("status").evaluate((m) => {
+    m.style.pointerEvents = "auto";
+    const { left, top, right, bottom, width, height } = m.getBoundingClientRect();
+    if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return ["off screen"];
+    return [.15, .3, .5, .7, .85].flatMap((x) => [.1, .5, .9].map((y) => document.elementFromPoint(left + width * x, top + height * y)!))
+      .filter((e) => e !== m).map((e) => e.outerHTML.slice(0, 60));
+  })).toEqual([]);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 });
 
@@ -81,7 +192,6 @@ test("the share card is an image", async ({ request }) => {
 // The QA agent grades these against SPEC.md and mocks/a.
 test("screenshot for QA", async ({ page }, info) => {
   await page.goto("/");
-  await expect(page.getByTestId("porch-light")).toContainText("for me");
-  await page.waitForTimeout(900); // the entrance settles
+  await page.waitForTimeout(1900); // the entrance settles, the arrow last
   await page.screenshot({ path: `e2e/shots/${info.project.name}.png`, fullPage: true });
 });

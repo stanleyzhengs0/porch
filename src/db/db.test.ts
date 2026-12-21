@@ -21,8 +21,8 @@ after(async () => { await sql.end(); await close(); await drop(url); });
 test("the migration makes profiles, links and hits, each tied to a profile", async () => {
   const cols = await sql`SELECT table_name, column_name, is_nullable FROM information_schema.columns WHERE table_schema = 'public'`;
   const of = (t: string) => cols.filter((c) => c.table_name === t).map((c) => c.column_name).sort();
-  assert.deepEqual(of("profiles"), ["bio", "handle", "id", "name", "portrait", "portrait_alt", "signature", "theme", "time_zone"]);
-  assert.deepEqual(of("links"), ["handle", "id", "label", "line", "platform", "position", "profile_id", "url", "visible"]);
+  assert.deepEqual(of("profiles"), ["bio", "handle", "id", "name", "portrait", "portrait_alt", "theme", "time_zone"]);
+  assert.deepEqual(of("links"), ["handle", "id", "label", "platform", "position", "profile_id", "url", "visible"]);
   assert.deepEqual(of("hits"), ["device", "id", "kind", "link", "profile_id", "source", "ts"]);
   for (const t of ["links", "hits"]) {
     assert.equal(cols.find((c) => c.table_name === t && c.column_name === "profile_id")!.is_nullable, "NO", `${t}.profile_id`);
@@ -35,10 +35,39 @@ test("the migration makes profiles, links and hits, each tied to a profile", asy
 });
 
 test("a handle is unique whatever its case", async () => {
-  const row = { name: "x", bio: "", portrait: "", portrait_alt: "", signature: "", time_zone: "UTC" };
+  const row = { name: "x", bio: "", portrait: "", portrait_alt: "", time_zone: "UTC" };
   await sql`INSERT INTO profiles ${sql({ ...row, handle: "Case" })}`;
   await assert.rejects(sql`INSERT INTO profiles ${sql({ ...row, handle: "cASE" })}`, /unique/);
   await sql`DELETE FROM profiles WHERE lower(handle) = 'case'`;
+});
+
+// #38 drops two columns: a database seeded before it must come through with every other value it had.
+test("the settled look's migration runs on a database with rows, losing only the two dropped columns (#38)", async () => {
+  const old = withDatabase(url, `porch_test_${process.pid}_rows`);
+  await recreate(old);
+  const sql = postgres(old, { onnotice: () => {} });
+  try {
+    const all = readdirSync("drizzle").filter((f) => f.endsWith(".sql")).sort();
+    const at = all.findIndex((f) => f.startsWith("0002"));
+    assert.ok(at > 0, "no migration 0002");
+    const run = async (some: string[]) => { for (const f of some) await sql.unsafe(readFileSync(join("drizzle", f), "utf8")); };
+    await run(all.slice(0, at));
+    const me = { handle: "stanley", name: "S", bio: "b", portrait: "/me.jpg", portrait_alt: "a", time_zone: "America/New_York", theme: "default" };
+    const link = { profile_id: 1, platform: "youtube", label: "YouTube", handle: "@s", url: "https://example.com/", position: 0, visible: true };
+    await sql`INSERT INTO profiles ${sql({ ...me, signature: "S" })}`;
+    await sql`INSERT INTO links ${sql({ ...link, line: "l" })}`;
+    await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (1, now(), 'click', '1', 'instagram.com', 'phone')`;
+    await sql`INSERT INTO users (id, name, email) VALUES ('u', 'S', 's@login.test')`;
+    await sql`INSERT INTO accounts (user_id, type, provider, provider_account_id) VALUES ('u', 'oauth', 'github', '4242')`;
+    await sql`INSERT INTO sessions (session_token, user_id, expires) VALUES ('t', 'u', now())`;
+    const rest = () => Promise.all(["hits", "users", "accounts", "sessions"].map(async (t) => (await sql`SELECT x::text FROM ${sql(t)} x`).map((r) => r.x)));
+    const was = await rest();
+    assert.deepEqual(was.map((rows) => rows.length), [1, 1, 1, 1]);
+    await run(all.slice(at, at + 1));
+    assert.deepEqual(await rest(), was);
+    assert.deepEqual((await sql`SELECT * FROM profiles`).map((r) => ({ ...r })), [{ id: 1, ...me }]);
+    assert.deepEqual((await sql`SELECT * FROM links`).map((r) => ({ ...r })), [{ id: 1, ...link }]);
+  } finally { await sql.end(); await drop(old); }
 });
 
 test("migrating again changes nothing and exits 0", async () => {
@@ -63,18 +92,18 @@ test("the seed makes the first profile and its three links from the config, once
   await seed();
   const profiles = await sql`SELECT * FROM profiles`;
   assert.equal(profiles.length, 1);
-  const { handle, name, bio, portrait, portrait_alt, signature, time_zone } = profiles[0];
-  assert.deepEqual({ handle, name, bio, portrait, portrait_alt, signature, time_zone },
-    { handle: "stanley", name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portrait_alt: porch.portrait.alt, signature: porch.signature, time_zone: porch.timeZone });
-  const links = await sql`SELECT platform, label, handle, line, url, position, visible FROM links ORDER BY position`;
-  assert.deepEqual(links.map((l) => ({ ...l })), porch.links.map((l, i) => ({ platform: l.platform, label: l.label, handle: l.handle, line: l.says, url: l.href, position: i, visible: true })));
+  const { handle, name, bio, portrait, portrait_alt, time_zone } = profiles[0];
+  assert.deepEqual({ handle, name, bio, portrait, portrait_alt, time_zone },
+    { handle: "stanley", name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portrait_alt: porch.portrait.alt, time_zone: porch.timeZone });
+  const links = await sql`SELECT platform, label, handle, url, position, visible FROM links ORDER BY position`;
+  assert.deepEqual(links.map((l) => ({ ...l })), porch.links.map((l, i) => ({ platform: l.platform, label: l.label, handle: l.handle, url: l.href, position: i, visible: true })));
   assert.equal(await firstProfileId(), profiles[0].id);
 });
 
 test("a hit is stored under its profile, and only that profile reads it back", async () => {
   const mine = await firstProfileId();
-  const [{ id: other }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, signature, time_zone)
-    VALUES ('other', 'Other', '', '', '', '', 'UTC') RETURNING id`;
+  const [{ id: other }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, time_zone)
+    VALUES ('other', 'Other', '', '', '', 'UTC') RETURNING id`;
   const ts = Date.now();
   const yt = String((await readLinks(mine))[0].id); // a click names its link by id (#18)
   await addHit(mine, { ts, kind: "click", link: yt, ref: "instagram.com", device: "phone" });
@@ -89,9 +118,9 @@ test("a hit is stored under its profile, and only that profile reads it back", a
 test("the page's profile and its links, visible ones in position order, read fresh after a change (#18)", async () => {
   const { porch } = await import("../config/porch.ts");
   const mine = await firstProfileId();
-  assert.deepEqual(await readProfile(mine), { name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt, signature: porch.signature, timeZone: porch.timeZone });
+  assert.deepEqual(await readProfile(mine), { name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt, timeZone: porch.timeZone });
   const [yt, tt, ig] = await readLinks(mine, true);
-  assert.deepEqual([yt, tt, ig].map((l) => [l.label, l.handle, l.line, l.url, l.visible]), porch.links.map((l) => [l.label, l.handle, l.says, l.href, true]));
+  assert.deepEqual([yt, tt, ig].map((l) => [l.label, l.handle, l.url, l.visible]), porch.links.map((l) => [l.label, l.handle, l.href, true]));
   await updateLink(mine, ig.id, { position: -1, label: "Insta" });
   await updateLink(mine, tt.id, { visible: false });
   assert.deepEqual((await readLinks(mine)).map((l) => l.label), ["Insta", "YouTube"]);
@@ -119,6 +148,13 @@ test("SQLite is gone", () => {
   const gone = ["node:" + "sqlite", "PORCH" + "_DB"]; // split so this file doesn't find itself
   for (const f of [...files("src"), ...files("e2e")]) for (const word of gone) assert.ok(!readFileSync(f, "utf8").includes(word), `${f} mentions ${word}`);
   assert.throws(() => readFileSync("src/lib/store.ts"));
+});
+
+test("the first look's parts are gone: no code or style names them (#38)", () => {
+  const self = join("src", "db", "db.test.ts");
+  for (const f of [...files("src"), ...files("e2e"), ...files("tools"), join("src", "app", "globals.css")].filter((f) => f !== self))
+    for (const gone of [/porch-?light/i, /lightline/, /delafield/i, /--(sig|dot|off)\b/, /\.(sig|dot)\b/, /className="(sig|dot)\b/, /\bsays:/])
+      assert.ok(!gone.test(readFileSync(f, "utf8")), `${f} still has ${gone}`);
 });
 
 // The two functions that take no profile, and why. authAdapter's reason holds only while Auth.js's tables carry no profile_id;

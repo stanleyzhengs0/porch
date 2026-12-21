@@ -3,9 +3,7 @@ export function Notice({ title, line, children }: { title: string; line: string;
   return (
     <main className="notice">
       <div className="pin" aria-hidden="true">
-        <div className="polaroid"><div className="slot" /><div className="sig" /></div>
-        <span className="dot tl" />
-        <span className="dot br" />
+        <div className="polaroid"><div className="slot" /></div>
       </div>
       <div className="who">
         <h1>{title}</h1>

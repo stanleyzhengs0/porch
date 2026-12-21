@@ -18,14 +18,14 @@ export async function firstProfileId() {
 }
 
 export async function readProfile(profileId: number) {
-  const [p] = await db().select({ name: profiles.name, bio: profiles.bio, portrait: profiles.portrait, portraitAlt: profiles.portraitAlt, signature: profiles.signature, timeZone: profiles.timeZone })
+  const [p] = await db().select({ name: profiles.name, bio: profiles.bio, portrait: profiles.portrait, portraitAlt: profiles.portraitAlt, timeZone: profiles.timeZone })
     .from(profiles).where(eq(profiles.id, profileId));
   return p;
 }
 
 // The page's links in position order; `hidden` adds the hidden ones, for stats.
 export async function readLinks(profileId: number, hidden = false) {
-  return db().select({ id: links.id, platform: links.platform, label: links.label, handle: links.handle, line: links.line, url: links.url, visible: links.visible })
+  return db().select({ id: links.id, platform: links.platform, label: links.label, handle: links.handle, url: links.url, visible: links.visible })
     .from(links).where(and(eq(links.profileId, profileId), hidden ? undefined : eq(links.visible, true))).orderBy(asc(links.position), asc(links.id));
 }
 

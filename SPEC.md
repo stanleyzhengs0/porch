@@ -9,7 +9,7 @@ product requirement the AI team builds against: the decisions, the shipped stori
 | Decision | Choice |
 |---|---|
 | Who | One owner (Stanley). No sign-up, no other users. Keep the data model clean, build nothing for many. |
-| Look | The web portfolio's (`~/Desktop/web_portfolio`): paper ground, Geist, the Polaroid with two blue dots and the red signature. The approved mock in `mocks/` is the reference QA checks against. |
+| Look | The web portfolio's (`~/Desktop/web_portfolio`): paper ground, Geist, the Polaroid, and "About me" with its hand-drawn arrow. Settled by the owner on 2026-12-21 (#38). The mock in `mocks/` shows it and is the reference QA checks against. |
 | Stack | Next.js 16, React 19, TypeScript, plain CSS, as the portfolio. |
 | Runs | Locally first. Vercel URL, custom domain and database are stubbed until their items. |
 | Later storage | Neon Postgres via the Vercel Marketplace; owner login with GitHub, his account only. Not installed until an item needs it. |
@@ -18,30 +18,29 @@ product requirement the AI team builds against: the decisions, the shipped stori
 | Where the spec is silent | Do what Linktree does, and say so in the commit. Don't ask the owner. |
 | Design | New screens stay in the portfolio's family (the mock's tokens, pills and circles); the QA agent grades them; the owner reviews the finished app once, at the end. |
 | SEO gate | Lighthouse SEO ≥ 95 applies to public pages only; private ones (/admin/…: stats, the editor) are noindex on purpose. |
-| Copy | Draft bio, link lines and stub handles stay; the final report lists what to swap. |
+| Copy | The bio and all three handles are the owner's, settled on 2026-12-21 (#38). |
 
 ## Day one: the page (P-1)
 
 What a visitor sees, on a phone first (nearly every visit comes from an in-app browser):
 
-1. **The Polaroid**: his portrait in the portfolio's frame, the two blue dots, his signature.
-2. **Name and one line**: "Stanley Zheng" and a short bio (draft; the owner approves).
-3. **The porch light** (the one live thing): "Porch light's on · 9:42 pm for me" while it's 7 am–11 pm in his
-   time zone, "off" otherwise. Plain text without script.
-4. **Three links**, one row each, the whole row tappable (≥ 56pt tall): YouTube, TikTok, Instagram, each with
-   its mark, name, handle and what's there. They open the platform (new tab on desktop).
-5. **Share**: a button that opens the system share sheet (Web Share API), else copies the link and says
+1. **The Polaroid**: his portrait in the portfolio's frame, with an empty bottom strip. "About me" and its arrow, in the portfolio's
+   hand lettering, sit in that strip on a phone and beside the Polaroid from 700 px; decoration, not a link, until the portfolio has an address.
+2. **Name and one line**: "Stanley Zheng" and a short bio.
+3. **Three links**, one row each, the whole row tappable (≥ 56pt tall): YouTube, TikTok, Instagram, each with
+   its mark, name and handle. They open the platform (new tab on desktop).
+4. **Share**: a button that opens the system share sheet (Web Share API), else copies the link and says
    "Link copied".
 
 Acceptance:
-- Content from one config file (`links`, `name`, `bio`, `portrait`, `timeZone`); adding a link is one entry.
+- Content from the database, seeded once from `src/config/porch.ts` (`links`, `name`, `bio`, `portrait`, `timeZone`); adding a link is one row.
 - Follows the system's light or dark mode.
 - 390, 768 and 1440 px wide with no overflow; the links above the fold on a 390×844 phone.
 - Real links and buttons, visible focus, alt text, every row labelled for VoiceOver; Lighthouse ≥ 95 in all four.
 - Title, description and an Open Graph / Twitter card image so the link previews well when pasted.
-- Motion: one entrance (Polaroid, then the dots, then the rows staggered); nothing under `prefers-reduced-motion`.
+- Motion: one entrance (Polaroid, then the rows staggered, then "About me", its arrow drawing itself in); nothing under `prefers-reduced-motion`.
 
-Stubbed for now: TikTok and Instagram handles (`@stanley_zheng` placeholders), the public URL.
+Stubbed for now: the public URL.
 
 ## Backlog (after day one, in order)
 
@@ -85,7 +84,7 @@ projects (phone, tablet, desktop × light, dark).
 
 Order 1 · Size M · #17. Drizzle, the first migration, `src/db/`, and CI on a real Postgres; hits move off SQLite.
 
-1. `drizzle/` holds the migrations Drizzle generated, and the first creates `profiles` (handle, name, bio, portrait, portrait alt, signature, time zone, theme), `links` (profile, platform, label, handle, line, url, position, visible) and `hits` (profile, ts, kind, link, source, device). Every table but `profiles` has a non-null `profile_id` that references `profiles`; `profiles.handle` is unique, compared lowercase. *(unit: a test reads the migrated database's columns and constraints)*
+1. `drizzle/` holds the migrations Drizzle generated, and the first creates `profiles` (handle, name, bio, portrait, portrait alt, signature, time zone, theme), `links` (profile, platform, label, handle, line, url, position, visible) and `hits` (profile, ts, kind, link, source, device). Every table but `profiles` has a non-null `profile_id` that references `profiles`; `profiles.handle` is unique, compared lowercase. (`signature` and `line` are dropped by migration 0002, #38.) *(unit: a test reads the migrated database's columns and constraints)*
 2. `npm run db:migrate` applied to an empty database creates every table and exits 0; run a second time it changes nothing and exits 0. *(CI: a step against the fresh service container, before the gates)*
 3. The schema and the migrations agree: `drizzle-kit generate` after a clean checkout produces no new migration. *(CI step that fails on a new file)*
 4. `npm run db:seed` makes the first profile and its three links from today's `src/config/porch.ts` values (handle `stanley` (chosen)), and running it again leaves exactly one profile and three links. *(unit)*
@@ -100,7 +99,7 @@ Order 1 · Size M · #17. Drizzle, the first migration, `src/db/`, and CI on a r
 
 Order 2 · Size M · #18. The config becomes the first profile's rows; the page, the share card and stats read them.
 
-1. `/` shows the first profile (handle `stanley`) from the database: name, bio, portrait and its alt, signature, porch light in the profile's time zone, and its visible links in `position` order, each with its mark, label, line and VoiceOver label `<label>, <handle>, <line>`. *(Playwright)*
+1. `/` shows the first profile (handle `stanley`) from the database: name, bio, portrait and its alt, and its visible links in `position` order, each with its mark, label, handle and VoiceOver label `<label>, <handle>`. *(Playwright)*
 2. Changing a row changes the page on the next load with no rebuild: a test renames a link's label and moves it to the top through `src/db/`, reloads, sees both, then restores them. *(Playwright, one project)*
 3. A link with `visible = false` isn't on the page, and the beacon's click for it is refused with 400. *(Playwright, one project)*
 4. The title, description and the Open Graph and Twitter card images use the profile's name and bio from the database. *(Playwright: reads the meta tags and fetches `/opengraph-image` as a PNG)*
@@ -108,10 +107,10 @@ Order 2 · Size M · #18. The config becomes the first profile's rows; the page,
 6. `/api/hit` accepts a click only for a visible link of the page's profile, named by its link id; a link id of another profile is refused with 400 and nothing is stored. *(unit for the parser; Playwright for the 400)*
 7. `/stats` lists the profile's links from the database, hidden ones included (chosen: their clicks stay counted), in `position` order. *(Playwright)*
 8. `next build` needs no database: the page renders per request (chosen). *(CI: the build step has no `DATABASE_URL`)*
-9. Empty: a profile with no visible links shows the Polaroid, name, bio and porch light, and no list and no empty box. *(Playwright, against a second server on its own database; screenshot `e2e/shots/empty-phone-light.png`, `empty-phone-dark.png`)*
+9. Empty: a profile with no visible links shows the Polaroid, name and bio, and no list and no empty box. *(Playwright, against a second server on its own database; screenshot `e2e/shots/empty-phone-light.png`, `empty-phone-dark.png`)*
 10. Missing profile: with the database migrated but not seeded, `/` answers 404 with the page's not-found screen, not a crash (chosen). *(Playwright on the second server's empty database)*
 11. Error: with Postgres unreachable, `/` answers 500 with a short "Something went wrong. Try again in a minute." screen in the portfolio's look, no stack trace or database text in the HTML. *(Playwright on the closed-port server; screenshots `e2e/shots/error-phone-light.png`, `error-phone-dark.png`)*
-12. Long text: a 60-character bio and a 40-character link line wrap inside the column at 390 px with no overflow. *(Playwright, phone projects, on the second server's seeded long-text profile; screenshot `e2e/shots/long-phone-light.png`)*
+12. Long text: a 60-character bio and a 40-character handle wrap inside the column at 390 px with no overflow. *(Playwright, phone projects, on the second server's seeded long-text profile; screenshot `e2e/shots/long-phone-light.png`)*
 13. Lighthouse stays ≥ 95 in every category on `/`, mobile and desktop, now that it reads Postgres. *(CI: `npm run lighthouse`)*
 14. The existing screenshots `e2e/shots/<project>.png` look the same as before this story (same rows, order, words). *(screenshot)*
 
@@ -178,12 +177,11 @@ Order 7 · Size M · #23 · **blocked on the owner.** The first real deploy on a
 The owner provides: a Vercel account with `stanleyzhengs0/porch` imported (Hobby); the Neon project `gentle-math-75007294` (already linked) connected to Vercel, so Production gets its `production` branch's
 `DATABASE_URL` and each preview its own Neon branch; two GitHub OAuth apps (production: callback `https://<vercel production URL>/api/auth/callback/github`;
 development: `http://localhost:3000/api/auth/callback/github`) with their IDs and secrets pasted into Vercel and `.env.local`;
-`AUTH_SECRET` (`npx auth secret`) in Vercel; the real TikTok and Instagram handles and a yes or rewrite on the bio and the three
-link lines (plan §6.7); a Vercel Protection Bypass for Automation secret (or preview protection off) so the acceptance agent can
+`AUTH_SECRET` (`npx auth secret`) in Vercel; a Vercel Protection Bypass for Automation secret (or preview protection off) so the acceptance agent can
 open previews.
 
 1. A pull request gets a Vercel preview link whose `/api/health` answers 200 with that pull request's commit, on a Neon preview branch, not production's database. *(CI: the Vercel check on the pull request; the agent fetches `/api/health`)*
-2. The production deploy runs the migrations and the seed once; `/` shows the real handles and the approved bio and lines. *(owner check; screenshot `e2e/shots/live/page-phone.png`)*
+2. The production deploy runs the migrations and the seed once; `/` shows the settled bio and handles (#38). *(owner check; screenshot `e2e/shots/live/page-phone.png`)*
 3. The owner signs in on production with their GitHub account and lands on `/admin/stats`; a second GitHub account is refused with the wrong-account message. *(owner check; screenshots `e2e/shots/live/login-denied.png`, `live/admin-stats.png`)*
 4. The owner can sign in on a preview too, through production's callback (Auth.js's redirect proxy, `AUTH_REDIRECT_PROXY_URL` (chosen)), so the acceptance agent's owner walk works on the preview. *(owner check)*
 5. A missing env var in a Vercel environment fails that deploy's start with the variable named in Vercel's logs. *(owner check, once, on a preview with `OWNER_GITHUB_ID` removed and then restored)*
@@ -205,3 +203,16 @@ records Vercel asks for; the production OAuth app's homepage and callback change
 4. The bio link, put in their Instagram, TikTok and YouTube bios, opens the page on their iPhone inside each app's browser, the links open their platform, and Share works. *(owner check; screenshots `e2e/shots/live/instagram.png`, `live/tiktok.png`, `live/youtube.png`)*
 5. Those three visits show in `/admin/stats` with Instagram, TikTok and YouTube as where they came from (or Direct where the app sends no referrer, which is said on the issue). *(owner check; screenshot `e2e/shots/live/admin-stats-sources.png`)*
 6. Lighthouse ≥ 95 on `https://<domain>/`, mobile and desktop, SEO included. *(the agent runs `tools/lighthouse.mjs` against the URL and posts the lines)*
+
+### 9. The settled look
+
+#38. The owner settled the page's look on 2026-12-21, in a preview built on the real page. It replaces the first look everywhere.
+
+1. `/` matches the approved preview at phone, tablet and desktop, light and dark, with no sideways overflow at 320 px, a name or bio with nowhere to break included. *(Playwright for the overflow and where "About me" sits; screenshots `e2e/shots/<project>.png`)*
+2. Every word, handle, link and the portrait on the page comes from the database. *(Playwright: the long-text state differs from the config in each)*
+3. "About me" and its arrow have at least 3:1 contrast on the frame and on the paper, light and dark, and are hidden from screen readers; a link reads as "YouTube, @stanley_zheng", or just its name when it has no handle. *(Playwright)*
+4. The words are drawn, with no font of their own to load, so they and the arrow come together on a slow connection. The whole entrance plays on every first load, fast or slow, the arrow drawing itself in; with Reduce Motion everything is simply there, and without JavaScript nothing stays hidden. *(Playwright: what the browser started on the load itself, fast and on slow 4G)*
+5. Nothing of the first look's own parts is left in the page, the 404, error and sign-in screens, the share card, styles, fonts, fields or tests, and the migration that drops their two columns keeps every other value of a database with rows. *(unit)*
+6. "Link copied" is fully visible, over the Polaroid on a phone. *(Playwright)*
+7. No photo in `public/` carries camera, location or any other metadata. *(unit)*
+8. `/` mobile Performance is no lower than before. *(CI)*
