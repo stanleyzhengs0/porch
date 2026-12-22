@@ -68,6 +68,19 @@ test("kept out of search, and the marked address's canonical is the plain page",
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^http:\/\/localhost:3100\/?$/);
 });
 
+test("the Home Screen tags are /qr's alone, and its icon is a PNG", async ({ page }) => {
+  const homeScreen = 'link[rel="apple-touch-icon"], meta[name^="apple-mobile-web-app"], meta[name="mobile-web-app-capable"]';
+  await page.goto("/");
+  await expect(page.locator(homeScreen)).toHaveCount(0);
+  await page.goto("/qr");
+  await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "QR code");
+  const icon = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+  const res = await page.request.get(icon!);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/png");
+});
+
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
 test("a visit from a scan shows in stats as \"QR code\"", async ({ page, browser }, info) => {
@@ -89,6 +102,7 @@ test("a visit from a scan shows in stats as \"QR code\"", async ({ page, browser
   const stored = visitor.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204);
   await visitor.goto(url!); // a camera app opens the link with no referrer
   await stored;
+  await visitor.waitForLoadState("networkidle"); // after hydration too, so React can't put the marker back unseen
   expect(new URL(visitor.url()).search).toBe(""); // the marker leaves the address bar, so a share onward isn't counted as a scan
   await phone.close();
   await expect.poll(qrViews).toBe(before + 1);

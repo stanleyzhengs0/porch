@@ -38,7 +38,8 @@ const audit = (path, form) => {
 };
 // One unscored warm-up audit first (#47): on a cold CI runner the run's first audit alone showed TBT 260-400 ms (/ mobile 90-92)
 // in 4 of 55 attempts, while no later mobile audit passed 130 ms. A real slowdown still shows in every scored audit below.
-audit(pages[0].path, "mobile");
+const warm = audit(pages[0].path, "mobile");
+console.log(`     warm-up ${pages[0].path} mobile (not scored): total-blocking-time ${warm.audits["total-blocking-time"]?.displayValue}`);
 
 let failed = 0;
 for (const page of pages) {

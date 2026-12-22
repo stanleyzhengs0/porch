@@ -1,6 +1,9 @@
 # Porch
 
-Stanley's own link-in-bio page, modelled on Linktree for one owner. Next.js 16, React 19, TypeScript, plain CSS.
+Stanley's own link-in-bio page, modelled on Linktree: one owner in R1, built SaaS-shaped for R2's sign-up (then `/` is the
+product's home and his page `/<handle>`, so his bios must point there). Next.js 16, React 19, TypeScript, plain CSS.
+R1's built stories are merged (the page and stats, share's copy fallback, ready to deploy, `/qr`, a steady Lighthouse gate);
+going live (#23, #24) waits on the owner.
 
 **The plan is [`docs/plan.md`](docs/plan.md)** (releases, architecture, the loop). **The product requirements are [`SPEC.md`](SPEC.md)**: the page, the backlog (P-n) with each item's done-when, and the gates.
 Don't ask the owner for requirements the spec answers; where it is silent, do what Linktree does, and say so in the PR.
@@ -16,7 +19,7 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/app/layout.tsx` | the font, `metadataBase` |
 | `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line) |
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
-| `src/components/` | `Share` (client), `AboutMe` (the words as outlines, and the arrow), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |
+| `src/components/` | `Share` (client), `AboutMe` (the words as outlines, and the arrow), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined (tested in `beacon-script.test.ts`) |
 | `src/app/qr/`, `src/lib/qr.ts` | the QR code to show in person (#13): drawn on the server from `uqr`, `PORCH_URL` with `?qr` (stats' "QR code", `qrSource`), noindex; `apple-icon.tsx` its Home Screen icon; tested by decoding the drawn path (`qr.test.ts`) and the screenshots (`e2e/qr.spec.ts`) |
 | `src/lib/stats.ts` | P-2's rules (tested); `reserved.ts`: the names no handle can take (tested, with a walk of `src/app`'s top level) |
 | `src/lib/signin.ts`, `src/auth.ts`, `src/app/login/`, `src/app/api/auth/` | owner sign-in (#21): Auth.js with GitHub and database sessions; `signin.ts` is the config and its rules, `isOwner` (GitHub's numeric id equals `OWNER_GITHUB_ID`) and `landing` (`next` under `/admin`), tested in `signin.test.ts`, the whole round trip in `src/db/auth.test.ts` (GitHub's tokens never kept); `session-cookie.ts`'s `hasSession`, the proxy's cookie look (it imports nothing, so the proxy never bundles the database code); the session's `owner` flag, from `accounts` on every read; `auth.ts` hands it to NextAuth and holds `owner()`, every `/admin` page's first check; `/login` and its errors |
