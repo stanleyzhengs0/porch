@@ -133,13 +133,19 @@ test.describe(() => {
   test("screenshots of stats for QA, 7 and 30 days, a long referrer kept inside its row", async ({ page }, info) => {
     const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
     await page.request.post("/api/hit", { data: { kind: "view", ref: "https://t.co/x" }, headers: { "user-agent": iphone } });
-    await page.goto("/", { referer: "https://l.instagram.com/" });
-    await page.goto("/", { referer: "https://a-very-long-referring-site-name-for-the-overflow-check.example.org/post" });
+    // #44: this project's own long host, and each view's beacon stored (its 204) before stats is read; a project that read
+    // stats before its beacon landed passed only when another project's view of a shared host was already in the database.
+    const long = `a-very-long-referring-site-name-for-the-overflow-check.${info.project.name}.example.org`;
+    for (const referer of ["https://l.instagram.com/", `https://${long}/post`]) {
+      const stored = page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204);
+      await page.goto("/", { referer });
+      await stored;
+    }
     for (const days of [7, 30]) {
       await page.goto(`/admin/stats?days=${days}`);
       await expect(page.getByRole("link", { name: `${days} days` })).toHaveAttribute("aria-current", "page");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: "a-very-long" });
+      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: long });
       const [name, count] = [await row.locator(".src").boundingBox(), await row.locator(".num").boundingBox()];
       expect(name!.x + name!.width).toBeLessThanOrEqual(count!.x);
       await page.screenshot({ path: `e2e/shots/admin-stats-${info.project.name}${days === 30 ? "-30" : ""}.png`, fullPage: true });
