@@ -10,7 +10,6 @@ export function Share({ title }: { title: string }) {
   const pending = useRef(false);
   const refused = () => setSaid("refused");
   const close = () => setSaid((s) => (s === "refused" ? "" : s));
-  useEffect(() => { const t = performance.now(); while (performance.now() - t < 300); }, []); // BREAK #47: must fail the gate
   // iOS may not focus the field after the failure (it's outside the tap), so blur alone might never close it
   useEffect(() => {
     if (said !== "refused") return;
