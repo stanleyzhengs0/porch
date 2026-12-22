@@ -121,7 +121,7 @@ S22, S23, drafted for the lawyer, and the public page's footer that leads to the
 Needs: R2.25. Covers: PAGE-7, LAW-1, LAW-2
 
 ### R2.27 Home, and the switch that opens Porch · M
-S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step. His bios already point at `/stanleyzheng`, his page's address since R1.
+S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step. The owner's bios already point at `/stanleyzheng`, the page's canonical address since R1.
 Needs: R2.26. Covers: HOME-1, HOME-2, HOME-3
 
 ## R3 Worth paying for

@@ -8,7 +8,7 @@ the rules. For R2 onward, `docs/app/` wins over `SPEC.md`'s decisions table and 
 
 ## 1. The goal
 
-**Now:** one link for every bio that opens the owner's page in his portfolio's style, with private stats on who visits and
+**Now:** one link for every bio that opens the owner's page in the style of the owner's portfolio, with private stats on who visits and
 what they tap. **Next:** Porch as a product, **the link you own**. Anyone claims `porch.link/<handle>`, builds a page on a
 phone and reads its stats. It answers what people complain about in other tools:
 
@@ -33,7 +33,7 @@ New, beyond answering complaints: a separate link per post or video that shows w
 
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
-| **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; the owner's page at `/stanleyzheng`, where his bios point; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
+| **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; the owner's page at `/` and `/stanleyzheng`, where the owner's bios point; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
 | **Gate: would anyone switch?** | No code and no money. The owner shows the mock, price included, to 15 to 20 creators and asks for early access sign-ups | 5 creators say they would put a Porch link in their bio and leave an email for early access: R2 starts. Nobody does: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
 | **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, each account's page and free stats, a link per post, the QR code, full download, account deletion; reports, holds, warnings, suspension and appeals; terms, privacy, the product's home | On a phone, a new account goes from sign-up to a live page; no account can reach another's data (isolation tests); a suspended account can still download everything; the acceptance run passes with sign-up closed in production | The mock approved; Vercel Pro and a Neon paid plan before sign-up opens; Resend with the domain verified; a Web Risk key; terms, rules and privacy text read by a lawyer |
 | **Payment check** | On hold (the owner, 2026-12-21). Before R3 is built, ask the early creators to prepay $29 | 5 have paid: R3 starts. Fewer: the owner decides | A Stripe account and one Payment Link; the promise to refund if R3 doesn't ship |
@@ -57,7 +57,7 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 | Tenancy | Every table has `profile_id`. Every read and write goes through `src/db/` functions that take a profile; no query elsewhere | Going from one profile to many is adding rows, not migrating |
 | Isolation test | A test makes two profiles and proves neither can read, count or edit the other's data, through every `src/db/` function | The SaaS bug that costs the most, caught before user two |
 | Data model (R1) | `profiles` (handle, name, bio, portrait, time zone, theme), `links` (profile, platform, label, line, url, position, visible), `hits` (profile, ts, kind, link, source, device), `users` and `sessions` from the auth library | The config file becomes the first profile's rows |
-| URLs | The owner's page is at `/stanleyzheng` from R1, and his bios point there; `/` stays his until sign-up opens (`PORCH_OPEN`), then becomes the product's home; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
+| URLs | In R1 the owner's page is served at both `/` and `/stanleyzheng` (no redirect), with the canonical URL at `/stanleyzheng`, until R2's sign-up makes `/` the product home (`PORCH_OPEN`); the owner's bios point at `/stanleyzheng`; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
 | Login | Auth.js with GitHub; R1 lets exactly one GitHub account in (the owner); R2 adds email links and opens sign-up | Sign-up becomes a setting, not a rewrite |
 | Config and secrets | Env vars only (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID/SECRET`, `OWNER_GITHUB_ID`), validated at startup; R2 onward adds one key per outside service (`docs/app/local-proof.md`); Vercel holds production's; `.env.local` for development, never committed | One switch per environment |
 | Privacy | No cookies for visitors, no IP stored, no third parties (P-2's rules, kept) | It's the product's promise, and simpler law |

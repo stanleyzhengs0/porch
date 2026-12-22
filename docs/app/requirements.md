@@ -54,11 +54,11 @@ In order:
    On a phone (390×844) the heading, the claim field and the top of this card with its first post share the first screen.
 3. **"It looks like your work"**, a line, and three made-up pages in their looks: Noor Vale (Paper), Sam Okoro (Night), Northpier Coffee (Sage).
    Made-up creators only: no real person, no quotes, no counts of users.
-4. **"Free, and yours to take with you."**, the download line, **"Moving from another page?"** **"Paste it in."** (→ S32);
+4. **"Free, and yours to take with you."**, the download line, from R4 **"Moving from another page?"** **"Paste it in."** (→ S32);
    **"Pick the name people will type to find you."** and the claim field again.
 5. Footer: **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**
 
-States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7).
+States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7); before R4 (HOME-3): no import line, since S32 doesn't exist yet.
 
 #### S2. A public page, `/{handle}`, `/{handle}/{post}` and, on R3, an own domain
 Who: everyone. Purpose: get a visitor to the right link.
@@ -387,7 +387,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
-| HOME-1 | Until `PORCH_OPEN` is on, `/` is the first account's page exactly as R1 left it; after, it's S1. That page is at `/stanleyzheng` from R1, where the owner's bios point | Both settings checked; `/stanleyzheng` works in both | e2e |
+| HOME-1 | Until `PORCH_OPEN` is on, the owner's page is served at both `/` and `/stanleyzheng` (no redirect), with the canonical URL at `/stanleyzheng`, exactly as R1 left it; after, `/` is S1 and the page stays at `/stanleyzheng`, where the owner's bios point | Both settings checked: `/` answers 200 with the page and a canonical link to `/stanleyzheng` while closed, S1 once open; `/stanleyzheng` works in both | e2e |
 | HOME-2 | S1's claim field carries the handle through sign-up to S7 | Typed on S1, still there after the email link | e2e |
 | HOME-3 | S1 promises only what is live | Everything S1 names (post links, stats, the QR code, the download) is live when `PORCH_OPEN` turns on; a line for a later release (the import, R4) is absent until it ships | e2e, shot |
 | LAW-1 | Terms (S22) hold the rules, how pages are held, warned and paused, refunds, copyright notices, the 90-day closing promise and the data-processing terms; privacy (S23) names each outside company, what it gets, and how long everything is kept | Every rule S18 and S21 can cite has an anchor; every retention time matches the code's constants; every service in local-proof.md is named | unit, owner |

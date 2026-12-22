@@ -1053,7 +1053,7 @@ SCREENS.S1 = () => {
     <div class="hb-facts">
       <h2 data-rise>Free, and yours to take with you.</h2>
       <p data-rise style="--d:1">The page, its stats and a QR code cost nothing. Download everything on any day: your page as a file that opens anywhere, every link and every visit.</p>
-      <p data-rise style="--d:2">Moving from another page? <a class="hb-txt" href="#S32">Paste it in.</a></p>
+      ${ui.r2 ? "" : h`<p data-rise style="--d:2">Moving from another page? <a class="hb-txt" href="#S32">Paste it in.</a></p>`}
     </div>
     <div class="hb-ask">
       <p data-rise style="--d:3">Pick the name people will type to find you.</p>
@@ -1913,7 +1913,7 @@ const COMMON = {
 };
 const ALL = Object.keys(COMMON), SHOW = ["error", "offline", "long", "signed-out", "suspended"];
 const LIST = [
-  ["S1", "Home", "new", [["default", "Signed out"], ["free", "The name is free", f({ handle: "maya" })], ["taken", "The name is taken", f({ handle: "stanley" })], ["signed-in", "Signed in", (d) => { d.me = d.other; d.signedIn = true; }], ["closed", "Sign-up closed: the owner’s page", (d) => { d.open = false; }], ["no-script", "No script", (d, u) => { u.noscript = true; }], ["deleted", "After deleting", (d, u) => { u.deleted = true; }]]],
+  ["S1", "Home", "new", [["default", "Signed out"], ["free", "The name is free", f({ handle: "maya" })], ["taken", "The name is taken", f({ handle: "stanley" })], ["signed-in", "Signed in", (d) => { d.me = d.other; d.signedIn = true; }], ["r2", "Before release 4: no import line", (d, u) => { u.r2 = true; }], ["closed", "Sign-up closed: the owner’s page", (d) => { d.open = false; }], ["no-script", "No script", (d, u) => { u.noscript = true; }], ["deleted", "After deleting", (d, u) => { u.deleted = true; }]]],
   ["S2", "A public page", "out", [["default", "Noor’s page"], ["owner", "The owner’s page", (d, u, r) => { r.q.h = "stanley"; }], ["empty", "New, no links", (d) => { d.me.links = []; d.me.photo = ""; }], ["no-photo", "No photo", (d) => { d.me.photo = ""; }], ["no-bio", "No bio", (d) => { d.me.bio = ""; }], ["long", "Long text", (d, u, r) => { setLong(d); r.q.h = LONG.handle; }],
     ["held-link", "A link held", (d) => held(d)], ["held-photo", "The photo held", (d) => held(d, "photo", "us")], ["held-words", "The name and bio held", (d) => held(d, "words", "us")], ["paused", "Paused", pausedNow], ["unknown", "Unknown handle", (d, u, r) => { r.q.h = "willow"; }], ["old", "An old handle", (d, u, r) => { d.me.old = ["noor.makes"]; r.q.h = "noor.makes"; }], ["error", "Database down", (d, u) => { u.crash = true; }],
     ["paid", "Paid: no Porch logo", (d) => { d.me.plan = paid(); }], ["post", "From a post link", (d, u, r) => { d.me.plan = paid(); r.q.p = "kiln-opening"; }], ["cream", "In Cream", theme("cream")], ["sage", "In Sage", theme("sage")], ["sky", "In Sky", theme("sky")], ["night", "In Night", theme("night")],

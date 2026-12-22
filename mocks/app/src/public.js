@@ -135,7 +135,7 @@ SCREENS.S1 = () => {
     <div class="hb-facts">
       <h2 data-rise>Free, and yours to take with you.</h2>
       <p data-rise style="--d:1">The page, its stats and a QR code cost nothing. Download everything on any day: your page as a file that opens anywhere, every link and every visit.</p>
-      <p data-rise style="--d:2">Moving from another page? <a class="hb-txt" href="#S32">Paste it in.</a></p>
+      ${ui.r2 ? "" : h`<p data-rise style="--d:2">Moving from another page? <a class="hb-txt" href="#S32">Paste it in.</a></p>`}
     </div>
     <div class="hb-ask">
       <p data-rise style="--d:3">Pick the name people will type to find you.</p>
