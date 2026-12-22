@@ -27,3 +27,6 @@ export function exitOnBadEnv() {
   console.error(`Missing or invalid env: ${bad.join(", ")} (see .env.example and docs/deploy.md)`);
   process.exit(1);
 }
+
+// The public page's address: PORCH_URL, or the local server (metadata, the share card, /qr's code).
+export const porchUrl = () => process.env.PORCH_URL || "http://localhost:3000";

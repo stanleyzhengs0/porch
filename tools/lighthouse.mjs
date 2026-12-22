@@ -9,6 +9,7 @@ const pages = [
   { path: "/", public: true },
   { path: "/login", public: false },
   { path: "/admin/stats", public: false }, // signed in: the seeded session's cookie
+  { path: "/qr", public: false }, // noindex on purpose: the code is for showing in person (#13)
   // add each new page here: { path: "/edit", public: false }
 ];
 const dir = mkdtempSync(join(tmpdir(), "porch-lh-"));

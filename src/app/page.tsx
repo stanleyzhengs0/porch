@@ -25,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: me.name,
     description,
+    alternates: { canonical: "/" }, // /?qr (#13) is the same page
     openGraph: { title: me.name, description, url: "/", type: "profile" },
     twitter: { card: "summary_large_image", title: me.name, description },
   };

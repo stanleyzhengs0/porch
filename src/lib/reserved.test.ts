@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { isReserved } from "./reserved.ts";
 
 test("the plan's names and the common ones are reserved", () => {
-  for (const name of ["admin", "api", "login", "logout", "signup", "signin", "stats", "settings", "help", "about", "pricing",
+  for (const name of ["admin", "api", "login", "qr", "logout", "signup", "signin", "stats", "settings", "help", "about", "pricing",
     "terms", "privacy", "account", "dashboard", "www", "static", "assets"])
     assert.ok(isReserved(name), `${name} isn't reserved`);
 });
