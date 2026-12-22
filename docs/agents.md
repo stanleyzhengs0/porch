@@ -42,7 +42,7 @@ what was run and what was only read. After the fixes, the same agent re-checks i
 ## `acceptance: R<n>` (once per release, on its Vercel preview)
 
 You are the owner's stand-in, testing the finished app cold. Run `npm run gates`. Then walk it as a visitor (phone, desktop,
-light, dark, keyboard only) and as the owner (edit a link, reorder, hide, schedule, change the theme, read stats, export
-emails, download the QR), through the driver in `e2e/`, saving a screenshot at each step to `e2e/shots/acceptance/`. Grade
+light, dark, keyboard only) and as the owner (whatever the release's stories let him do: in R1, sign in, read stats and
+show `/qr`; later, edit, reorder, hide and schedule links, change the theme, export emails), through the driver in `e2e/`, saving a screenshot at each step to `e2e/shots/acceptance/`. Grade
 every story's acceptance list again. Report: what works, what fails (each sent back as a new card), and the list of stand-ins
 and stub copy the owner must swap before going live.

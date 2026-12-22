@@ -8,11 +8,11 @@ product requirement the AI team builds against: the decisions, the shipped stori
 
 | Decision | Choice |
 |---|---|
-| Who | One owner (Stanley). No sign-up, no other users. Keep the data model clean, build nothing for many. |
+| Who | One owner (Stanley) in R1: no sign-up yet, but the data model is SaaS-shaped ([`docs/plan.md`](docs/plan.md) §3). When R2 opens sign-up, `/` becomes the product's home and the owner's page is `/<handle>`: his bios must point to `/<handle>` before then. |
 | Look | The web portfolio's (`~/Desktop/web_portfolio`): paper ground, Geist, the Polaroid, and "About me" with its hand-drawn arrow. Settled by the owner on 2026-12-21 (#38). The mock in `mocks/` shows it and is the reference QA checks against. |
 | Stack | Next.js 16, React 19, TypeScript, plain CSS, as the portfolio. |
-| Runs | Locally first. Vercel URL, custom domain and database are stubbed until their items. |
-| Later storage | Neon Postgres via the Vercel Marketplace; owner login with GitHub, his account only. Not installed until an item needs it. |
+| Runs | R1's built stories are merged (2026-12-21): the owner's page and stats from Postgres, sign-in with GitHub, share with its copy fallback, ready to deploy (#22), `/qr` (#13), a steady Lighthouse gate (#47). Vercel, Neon in production and the domain wait on the owner (#23, #24). |
+| Storage and login | Postgres (local and CI; Neon in production, linked in `neon.ts`); owner login with GitHub, his account only (#21). |
 | Not planned | Commerce, tips, payments, affiliate shop, multiple admins, billing. |
 | Releases (2026-12-19) | [`docs/plan.md`](docs/plan.md) holds the releases and the architecture; it replaces the local-only build. R1 goes live with real services: Neon, Auth.js with GitHub (one owner), Vercel, the product domain. |
 | Where the spec is silent | Do what Linktree does, and say so in the commit. Don't ask the owner. |
