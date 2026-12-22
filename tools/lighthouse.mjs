@@ -30,13 +30,20 @@ for (let i = 0; ; i++) {
   try { await fetch(`http://localhost:${port}/`); break; } catch { if (i > 60) throw new Error("server didn't start"); await new Promise((r) => setTimeout(r, 500)); }
 }
 
+const audit = (path, form) => {
+  const out = join(dir, "r.json");
+  execFileSync("npx", ["-y", "lighthouse@12", `http://localhost:${port}${path}`, ...(form === "desktop" ? ["--preset=desktop"] : []), "--quiet",
+    `--extra-headers=${JSON.stringify({ Cookie: `authjs.session-token=${session}` })}`, "--chrome-flags=--headless=new", "--output=json", `--output-path=${out}`], { stdio: "ignore" });
+  return JSON.parse(readFileSync(out, "utf8"));
+};
+// One unscored warm-up audit first (#47): on a cold CI runner the run's first audit alone showed TBT 260-400 ms (/ mobile 90-92)
+// in 4 of 55 attempts, while no later mobile audit passed 130 ms. A real slowdown still shows in every scored audit below.
+audit(pages[0].path, "mobile");
+
 let failed = 0;
 for (const page of pages) {
   for (const form of ["mobile", "desktop"]) {
-    const out = join(dir, "r.json");
-    execFileSync("npx", ["-y", "lighthouse@12", `http://localhost:${port}${page.path}`, ...(form === "desktop" ? ["--preset=desktop"] : []), "--quiet",
-      `--extra-headers=${JSON.stringify({ Cookie: `authjs.session-token=${session}` })}`, "--chrome-flags=--headless=new", "--output=json", `--output-path=${out}`], { stdio: "ignore" });
-    const report = JSON.parse(readFileSync(out, "utf8"));
+    const report = audit(page.path, form);
     // a redirect would audit another page under this one's name (a stale session cookie: /login instead of /admin/stats)
     const landed = new URL(report.finalDisplayedUrl).pathname;
     if (landed !== page.path) { failed++; console.log(`FAIL ${page.path} ${form}: ended up at ${landed}`); continue; }
