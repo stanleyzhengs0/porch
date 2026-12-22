@@ -67,7 +67,7 @@ SCREENS.S2 = () => {
   return h`<div class="site ${p.theme === "paper" ? "" : `t-${p.theme}`}"><button class="share" type="button" aria-label="Share this page" data-do="sharePage">${I.share}</button>${pageBody(p)}</div>`;
 };
 
-/* S1: home B from mocks/home (its CSS is built in from there, every class hb-), flipping between three made-up pages */
+/* S1: home A from mocks/home (its CSS is built in from there, every class hb-): Noor’s stats to tap, then three made-up pages */
 const HB_ICON = {
   yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6.5v11l9-5.5z"/></svg>',
   ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/></svg>',
@@ -97,66 +97,57 @@ const hbClaim = (name, id, row) => db.signedIn ? h`<p class="hb-claim">${to("S8"
     <button class="hb-btn" type="submit">Claim it</button>${answer(name) || h`<p class="hb-say"></p>`}</form>`;
 SCREENS.S1 = () => {
   if (!db.open) return SCREENS.S2closed();
-  const c = CREATORS.find((x) => x.id === (ui.show ?? "noor")), month = noor().posts.map((p) => [p.name, p.views[1], p.clicks[1]]), top = month[0][1], r3 = !ui.r2;
-  const cls = (k, more = "") => raw(`class="hb-chapter hb-${k} ${more} ${hbSeen.has(k) ? "hb-seen" : ""}" data-watch="${k}"`);
+  const n = noor(), r3 = !ui.r2, views = HIST.views[1], clicks = n.links.reduce((a, l) => a + l.clicks[1], 0);
+  // R3 shows Noor's posts; before it, only what is live: which links people tap
+  const rows = r3 ? n.posts.map((p) => [p.name, p.views[1], p.clicks[1]]) : n.links.map((l) => [l.name, l.clicks[1]]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const at = Math.min(+(ui.post ?? 0), rows.length - 1), [name, count, tapped] = rows[at], top = rows[0][1];
+  const cls = (k, more = "") => raw(`class="${more} ${hbSeen.has(k) ? "hb-seen" : ""}" data-watch="${k}"`);
   return h`<div class="homeb"><div class="${ui.noscript || still() ? "" : "hb-js"}"><main>
-  <section ${cls("hero", c.theme === "paper" ? "" : `hb-t-${c.theme}`)} aria-labelledby="hb-h">
-    <div class="hb-panel">
-      <div class="hb-view">
-        <header class="hb-topline"><a class="hb-word" href="#S1" aria-label="Porch, home">Porch</a>${db.signedIn ? "" : h`<a class="hb-txt" href="#S4">Sign in</a>`}</header>
-        <div class="hb-body">
-          ${ui.deleted ? h`<p class="ok" role="status" style="margin-top:24px">Your page is deleted.</p>` : ""}
-          <h1 id="hb-h" class="hb-lines" tabindex="-1"><span class="hb-line"><span data-line style="--i:0">Looks made,</span></span> <span class="hb-line"><span data-line style="--i:1">not filled in</span></span></h1>
-          <p class="hb-lead" data-rise style="--d:6">A free page for the link in your bio, with your photo, your words and the colours of what you make.</p>
-          <div data-rise style="--d:8">${hbClaim("handle", "hb-name1", true)}</div>
-        </div>
-      </div>
-      <div class="hb-low">
-        <div class="hb-swatches" role="group" aria-label="See a page">
-          <p>Three made-up pages</p>
-          ${CREATORS.map((x) => h`<button class="hb-sw hb-t-${x.theme}" type="button" data-do="show:${x.id}" aria-pressed="${x === c ? "true" : "false"}"><img src="${x.photo}" alt="" width="56" height="56"><b>${x.name}</b><span>${x.what} · ${x.look}</span><em>On view</em></button>`)}
-        </div>
-        <div class="hb-stage">
-          <div class="hb-phone" data-ui><div class="hb-mini" aria-live="polite">${hbMini(c)}</div></div>
-          <p class="hb-addr-line">${DOMAIN}/<b>${c.id}</b></p>
-        </div>
+  <section class="hb-hero" aria-labelledby="hb-h">
+    <div ${cls("say", "hb-say-half")}>
+      <header class="hb-topline"><a class="hb-word" href="#S1" aria-label="Porch, home">Porch</a>${db.signedIn ? "" : h`<a class="hb-txt" href="#S4">Sign in</a>`}</header>
+      <div class="hb-body">
+        ${ui.deleted ? h`<p class="ok" role="status" style="margin-top:24px">Your page is deleted.</p>` : ""}
+        <h1 id="hb-h" class="hb-lines" tabindex="-1">${r3 ? h`<span class="hb-line"><span data-line style="--i:0">See which post</span></span> <span class="hb-line"><span data-line style="--i:1">sent them</span></span>` : h`<span class="hb-line"><span data-line style="--i:0">See which links</span></span> <span class="hb-line"><span data-line style="--i:1">people tap</span></span>`}</h1>
+        <p class="hb-lead" data-rise style="--d:6">${r3 ? "A free page for the link in your bio. Give each post its own link, and Porch shows you which one brought people in." : "A free page for the link in your bio. Porch counts every visit and every tap, with no cookies."}</p>
+        <div data-rise style="--d:8">${hbClaim("handle", "hb-name1", true)}</div>
       </div>
     </div>
-  </section>
-  ${r3 ? h`<section ${cls("stats")} aria-labelledby="hb-stats-h">
-    <h2 id="hb-stats-h" data-rise>And see which post sent them</h2>
-    <p data-rise style="--d:1">Give each post its own link. Porch counts who came from which, with no cookies and no addresses kept.</p>
-    <ul class="hb-poster" data-ui aria-label="Noor’s posts, last 30 days">
-      ${month.map(([name, n], i) => h`<li><span class="hb-n">${num(n)}</span><b>${name}</b><span class="hb-bar" aria-hidden="true"><i style="width:${((n / top) * 100).toFixed(1)}%;--d:${i}"></i></span></li>`)}
-      <li class="hb-said">${month[0][0]} sent ${num(top)} people to Noor’s page this month. ${num(month[0][2])} of them tapped a link.</li>
-    </ul>
-  </section>` : ""}
-  <section ${cls("stair")} aria-label="Free, and yours">
-    <ul><li style="--d:0">Free to make.</li><li style="--d:1">Yours to take with you.</li><li style="--d:2">Moving? <a href="#S32">Paste it in.</a></li></ul>
-    <p data-rise style="--d:3">Your page, its stats and a QR code cost nothing. Download everything on any day: the page as a file that opens anywhere, every link and every visit.</p>
-    <div class="hb-files" data-ui data-rise style="--d:4">
-      <p><b>noor-porch.zip</b><span>Downloaded today</span></p>
-      <ul><li><b>index.html</b><span>Her page. Opens without Porch</span></li><li><b>links.csv</b><span>6 links</span></li><li><b>visits.csv</b><span>11,930 visits, a year of them</span></li><li><b>photo.jpg</b><span>The Polaroid</span></li><li><b>profile.json</b><span>Name, bio, theme</span></li></ul>
+    <div class="hb-read-half">
+      <div ${cls("card", "hb-card")} data-ui>
+        <header><b>Noor Vale’s stats</b><span>Last 30 days</span></header>
+        <dl class="hb-totals"><div><dt>Views</dt><dd>${num(views)}</dd></div><div><dt>Clicks</dt><dd>${num(clicks)}</dd></div><div><dt>Click rate</dt><dd>${pct(clicks, views)}</dd></div></dl>
+        <h2 id="hb-posts-h">${r3 ? "Posts" : "Links"}</h2>
+        <p class="hb-best" aria-live="polite"><b>${name}</b> ${r3 ? h`sent <span class="hb-n">${num(count)} people.</span>` : h`was tapped <span class="hb-n">${say(count, "time")}.</span>`}</p>
+        <ul class="hb-posts" aria-labelledby="hb-posts-h">${rows.map(([t, c, k], i) => h`<li><button type="button" aria-pressed="${i === at ? "true" : "false"}" data-do="post:${i}"><b>${t}</b><span class="hb-num">${num(c)}${r3 ? h` <span>· ${say(k, "click")}</span>` : ""}</span><span class="hb-bar" aria-hidden="true"><i style="width:${((c / top) * 100).toFixed(1)}%"></i></span></button></li>`)}</ul>
+        ${r3 ? h`<p class="hb-tapped">${num(tapped)} of them tapped a link on her page.</p>` : ""}
+      </div>
+      <p class="hb-note">Tap a ${r3 ? "post" : "link"}. Noor is made up, and so are her numbers.</p>
     </div>
   </section>
-  <section ${cls("close")} aria-labelledby="hb-close-h">
+  <section ${cls("looks", "hb-looks")} aria-labelledby="hb-looks-h">
     <div class="hb-say-it">
-      <h2 id="hb-close-h" class="hb-lines"><span class="hb-line"><span data-rise>Pick your</span></span> <span class="hb-line"><span data-rise style="--d:1">name</span></span></h2>
-      <p class="hb-under" data-rise style="--d:2">Your page goes live as soon as you sign up, empty and ready for your photo. You can change the name later.</p>
+      <h2 class="hb-big" id="hb-looks-h" data-rise>It looks like your work</h2>
+      <p data-rise style="--d:1">Your photo in a Polaroid, your links as plain pills, in the colours that suit what you make. Three made-up pages: a potter, a filmmaker and a coffee roaster.</p>
     </div>
-    <div class="hb-dialog" data-ui data-rise style="--d:3">
-      <h3>Your name on Porch</h3>
-      ${hbClaim("claim2", "hb-name2")}
-      <p class="hb-fine">Free. No card asked for.</p>
+    ${CREATORS.map((c, i) => h`${i === 2 ? raw('<div class="hb-gap" aria-hidden="true"></div>') : ""}<figure class="hb-shot hb-s${i + 1}"><div class="hb-frame ${c.theme === "paper" ? "" : `hb-t-${c.theme}`}" data-ui data-rise><div class="hb-mini ${c.theme === "paper" ? "" : `hb-t-${c.theme}`}">${hbMini(c)}</div></div><figcaption data-rise style="--d:1"><b>${DOMAIN}/${c.id}</b> · ${c.look}</figcaption></figure>`)}
+  </section>
+  <section ${cls("close", "hb-close")} aria-label="Free, and yours">
+    <div class="hb-facts">
+      <h2 data-rise>Free, and yours to take with you.</h2>
+      <p data-rise style="--d:1">The page, its stats and a QR code cost nothing. Download everything on any day: your page as a file that opens anywhere, every link and every visit.</p>
+      <p data-rise style="--d:2">Moving from another page? <a class="hb-txt" href="#S32">Paste it in.</a></p>
+    </div>
+    <div class="hb-ask">
+      <p data-rise style="--d:3">Pick the name people will type to find you.</p>
+      <div data-rise style="--d:4">${hbClaim("claim2", "hb-name2")}</div>
     </div>
   </section>
   </main>
-  <footer ${cls("foot")}>
-    <div class="hb-mark" aria-hidden="true">${[..."Porch"].map((l, i) => h`<span style="--d:${i}">${l}</span>`)}</div>
-    <div class="hb-row">
-      <nav aria-label="Porch"><a href="#S4">Sign in</a><a href="#S22">Terms</a><a href="#S23">Privacy</a><a href="#S19">Report a page</a></nav>
-      <p class="hb-last"><span>Porch, a page for your bio link.</span><span>Every page shown here is made up.</span></p>
-    </div>
+  <footer class="hb-foot">
+    <span>Porch, a page for your bio link</span>
+    <nav aria-label="Porch"><a href="#S4">Sign in</a><a href="#S22">Terms</a><a href="#S23">Privacy</a><a href="#S19">Report a page</a></nav>
+    <span>Every page shown here is made up.</span>
   </footer></div></div>`;
 };
 SCREENS.S2closed = () => h`<div class="site"><button class="share" type="button" aria-label="Share this page" data-do="sharePage">${I.share}</button>${pageBody(STANLEY)}</div>`;

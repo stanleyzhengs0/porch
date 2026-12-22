@@ -443,8 +443,7 @@ select.in { appearance: none; padding-right: 44px; background: var(--raised) url
 body:has(.said.on:not(.top)) .peek { visibility: hidden; }
 .prof .wrap p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
-/* S1, home B (its own rules are built in from mocks/home under .homeb): the name check's answer, and Reduce Motion from the reviewer's switch too */
-.homeb .hb-claim > :is(.ok, .err) { font-size: 15px; }
+/* S1, home A (its own rules are built in from mocks/home under .homeb): the name check's answer, and Reduce Motion from the reviewer's switch too */
+.homeb .hb-claim > :is(.ok, .err) { grid-column: 1 / -1; font-size: 15px; }
 [data-still] .homeb :is(*, *::before, *::after) { transition-duration: 0s !important; }
 .homeb h1:focus { outline: none; }
-.homeb .hb-dialog .hb-say:empty { display: none; }

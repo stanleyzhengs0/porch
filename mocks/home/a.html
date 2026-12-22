@@ -136,7 +136,7 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
 /* Free, yours, moving in; then the claim again */
 .close { padding: 120px var(--m) 0; display: grid; gap: 80px; }
 .facts { display: grid; gap: 18px; max-width: 34ch; }
-.facts p:first-child { font-weight: 600; font-size: 21px; letter-spacing: -.015em; }
+.facts h2 { font-weight: 600; font-size: 21px; letter-spacing: -.015em; }
 .ask { display: grid; gap: 22px; }
 .ask p { font-size: 21px; letter-spacing: -.015em; max-width: 30ch; text-wrap: balance; }
 .foot { margin-top: 16svh; padding: 0 var(--m) max(24px, env(safe-area-inset-bottom)); display: grid; gap: 4px; font-size: 15px; color: var(--soft); }
@@ -144,6 +144,15 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
 .foot a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
 .foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+/* Phone: the headline, the claim and the top of Noor's stats with its first post share the first screen (390x844) */
+@media (max-width: 767px) {
+  .hero h1 { margin-top: 36px; }
+  .lead { margin-top: 14px; font-size: 18px; }
+  .hero .claim { margin-top: 20px; gap: 8px; } .hero .say:empty { display: none; }
+  .say-half { padding-bottom: 24px; }
+  .read-half { padding-top: 16px; }
+  .card { padding-top: 20px; } .card h2 { margin-top: 18px; } .totals dd { font-size: 30px; } .best { font-size: 21px; min-height: 0; }
+}
 @media (min-width: 768px) {
   :root { --m: 40px; }
   .hero h1 { font-size: 76px; margin-top: 12svh; }
@@ -157,7 +166,8 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
   .frame .mini { font-size: 13px; }
   .close { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-top: 200px; }
   .facts { grid-column: 1 / 7; } .ask { grid-column: 7 / 13; align-self: end; }
-  .foot { margin-top: 22svh; }
+  .facts h2 { font-size: 40px; letter-spacing: -.035em; line-height: 1.05; }
+  .foot { margin-top: 120px; }
 }
 @media (min-width: 1100px) {
   .hero { grid-template-columns: 1fr 1fr; min-height: max(100svh, 760px); }
@@ -167,13 +177,15 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
   .lead { font-size: 21px; }
   .read-half { padding: 28px var(--m) 40px; }
   .read-half .signin { justify-self: end; align-self: start; }
-  .looks { padding-top: 160px; padding-bottom: 200px; }
+  .looks { padding-top: 160px; padding-bottom: 120px; }
   .looks .say-it { grid-column: 1 / 6; }
   .shot { grid-row: 2; }
   .s1 { grid-column: 1 / 5; } .s2 { grid-column: 5 / 9; margin-top: 120px; } .s3 { grid-column: 9 / 13; margin-top: 240px; }
   .s3 .frame { aspect-ratio: 3 / 4; }
   .frame .mini { font-size: 16px; }
-  .facts { grid-column: 2 / 6; } .ask { grid-column: 7 / 12; }
+  .close { padding-top: 140px; }
+  .facts { grid-column: 2 / 7; } .ask { grid-column: 7 / 12; }
+  .facts h2 { font-size: clamp(40px, 3.4vw, 52px); }
   .foot { grid-template-columns: 1fr auto 1fr; align-items: center; } .foot nav { gap: 0 24px; } .foot > :last-child { justify-self: end; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -187,13 +199,13 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
 <main>
   <section class="hero" aria-labelledby="h">
     <div class="say-half" data-watch>
-      <div class="topline"><a class="word" href="#top" aria-label="Porch, home">Porch</a><a class="txt signin-sm" href="../app/index.html#S4">Sign in</a></div>
+      <header class="topline"><a class="word" href="#top" aria-label="Porch, home">Porch</a><a class="txt signin-sm" href="../app/index.html#S4">Sign in</a></header>
       <div class="body">
         <h1 id="h" class="lines"><span class="line"><span data-line style="--i:0">See which post</span></span><span class="line"><span data-line style="--i:1">sent them</span></span></h1>
         <p class="lead" data-rise style="--d:6">A free page for the link in your bio. Give each post its own link, and Porch shows you which one brought people in.</p>
         <form class="claim row" action="../app/index.html#S3" data-rise style="--d:8" novalidate>
           <label class="addr" for="name1"><span>porch.example/</span><input id="name1" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say1"></label>
-          <button class="btn" type="submit">Claim your name</button>
+          <button class="btn" type="submit">Claim it</button>
           <p class="say" id="say1" aria-live="polite"></p>
         </form>
       </div>
@@ -229,7 +241,7 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
 
   <section class="close" aria-label="Free, and yours" data-watch>
     <div class="facts">
-      <p data-rise>Free, and yours to take with you.</p>
+      <h2 data-rise>Free, and yours to take with you.</h2>
       <p data-rise style="--d:1">The page, its stats and a QR code cost nothing. Download everything on any day: your page as a file that opens anywhere, every link and every visit.</p>
       <p data-rise style="--d:2">Moving from another page? <a class="txt" href="../app/index.html#S32">Paste it in.</a></p>
     </div>
@@ -237,7 +249,7 @@ h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: 
       <p data-rise style="--d:3">Pick the name people will type to find you.</p>
       <form class="claim" action="../app/index.html#S3" data-rise style="--d:4" novalidate>
         <label class="addr" for="name2"><span>porch.example/</span><input id="name2" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say2"></label>
-        <button class="btn" type="submit">Claim your name</button>
+        <button class="btn" type="submit">Claim it</button>
         <p class="say" id="say2" aria-live="polite"></p>
       </form>
     </div>

@@ -4,9 +4,9 @@ const read = (f, as) => readFileSync(new URL(`src/${f}`, import.meta.url), as);
 const uri = (f, type) => `data:${type};base64,${read(`assets/${f}`, "base64")}`;
 const home = (f) => readFileSync(new URL(`../home/src/${f}`, import.meta.url), "utf8");
 const svgUri = (t) => `data:image/svg+xml;base64,${Buffer.from(t.replace(/\n\s*/g, "")).toString("base64")}`;
-// S1 is home B: its CSS comes from mocks/home/src, every class given an hb- prefix and nested under .homeb, so neither page's rules reach the other
+// S1 is home A: its CSS comes from mocks/home/src, every class given an hb- prefix and nested under .homeb, so neither page's rules reach the other
 const homeCss = () => {
-  const css = home("shared.css") + home("b.html").match(/<style>\n(\/\* Home B[\s\S]*?)<\/style>/)[1], keys = [];
+  const css = home("shared.css") + home("a.html").match(/<style>\n(\/\* Home A[\s\S]*?)<\/style>/)[1], keys = [];
   const body = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes [\w-]+ \{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, (k) => (keys.push(k), "")).replace(/:root|^body(?= \{)/gm, "&").replace(/\.([a-z][\w-]*)/gi, ".hb-$1").replace(/^html \{.*\}$/m, "").replace(/\bline-up\b/g, "hb-line-up");
   return `${keys.join("\n").replace(/\bline-up\b/g, "hb-line-up")}\n.homeb {\n${body}\n}\n`;
 };

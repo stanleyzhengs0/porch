@@ -40,24 +40,26 @@ Straight quotes here; the app uses curly ones.
 ### Release 2
 
 #### S1. Home, `/`
-Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle. The design is home B in
-`mocks/home/` ("Looks made, not filled in", chosen 2026-12-21; the owner can still pick A). **No price anywhere on S1**: the
-owner found "$29" beside a page of links looked like a scam. The price is shown on S26, before anyone pays.
+Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle. The design is home A in
+`mocks/home/` ("See which post sent them", the owner's pick on 2026-12-22 over B, which stays there for comparison). **No price
+anywhere on S1**: the owner found "$29" beside a page of links looked like a scam. The price is shown on S26, before anyone pays.
+Which post sent people is on the free plan (owner to confirm, see S13).
 
-In order, in colour bands:
-1. The first screen takes the colours of the page on view. Heading **"Looks made, not filled in"**; line **"A free page for the
-   link in your bio, with your photo, your words and the colours of what you make."**
-2. The claim field: `porch.link/` then the field (label **"Your name on Porch"**), button **"Claim it"** (→ S3 with the name). Under it, live: **"{handle} is free"**, or HAN's messages (S7).
-3. **"Three made-up pages"**: Noor Vale (potter, Paper), Sam Okoro (filmmaker, Night) and Northpier Coffee (coffee roaster, Sage).
-   Pressing one shows its page in a phone and turns the first screen its colours. On a phone (390×844) the heading, the
-   claim field and the top of the first page share the first screen. Made-up creators only: no real person, no quotes, no counts of users.
-4. On the blue (R3): **"And see which post sent them"**, **"Give each post its own link. Porch counts who came from which, with
-   no cookies and no addresses kept."**, Noor's posts for the month drawn as bars.
-5. On the black: **"Free to make."** · **"Yours to take with you."** · **"Moving? Paste it in."** (→ S32), the download's files.
-6. On the orange: **"Pick your name"**, the claim field again, **"Free. No card asked for."**
-7. Footer: the name in blocks, **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**
+In order:
+1. Beside each other from 1100px: heading **"See which post sent them"**; line **"A free page for the link in your bio. Give each
+   post its own link, and Porch shows you which one brought people in."**; the claim field: `porch.link/` then the field (label
+   **"Your name on Porch"**), button **"Claim it"** (→ S3 with the name). Under it, live: **"{handle} is free"**, or HAN's messages (S7).
+2. Noor's stats, the one thing to press: **"Noor Vale's stats"**, **"Last 30 days"**, Views, Clicks, Click rate, **"Posts"**, her four posts as bars.
+   Pressing one says **"{Post} sent {486} people."** and **"{231} of them tapped a link on her page."** Under it **"Tap a post. Noor is made up, and so are her numbers."**
+   On a phone (390×844) the heading, the claim field and the top of this card with its first post share the first screen.
+3. **"It looks like your work"**, a line, and three made-up pages in their looks: Noor Vale (Paper), Sam Okoro (Night), Northpier Coffee (Sage).
+   Made-up creators only: no real person, no quotes, no counts of users.
+4. **"Free, and yours to take with you."**, the download line, **"Moving from another page?"** **"Paste it in."** (→ S32);
+   **"Pick the name people will type to find you."** and the claim field again.
+5. Footer: **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**
 
-States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7); before R3, band 4 is left out.
+States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7);
+before R3 (post links don't exist yet, HOME-3): heading **"See which links people tap"**, line **"A free page for the link in your bio. Porch counts every visit and every tap, with no cookies."**, and the card shows **"Links"** instead of Posts: **"{Link} was tapped {268} times."**
 
 #### S2. A public page, `/{handle}` and, on R3, `/{handle}/{post}` and an own domain
 Who: everyone. Purpose: get a visitor to the right link.

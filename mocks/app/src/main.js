@@ -119,7 +119,7 @@ const act = {
   // Home, signing in and up
   claim: () => { db.claim = val("handle", db.claim).trim().toLowerCase(); go("S3"); },
   claim2: () => { db.claim = val("claim2").trim().toLowerCase(); go("S3"); },
-  show: (id) => { ui.show = id; render(); },
+  post: (i) => { ui.post = i; render(); },
   claimThis: (h_) => { db.claim = h_; go(db.signedIn ? "S7" : "S3"); },
   emailLink: () => { const e = val("email").trim(), from = view(); if (!isEmail(e)) return fail("email", EMAIL_BAD); run("submit", () => { db.sentTo = e; db.sentFrom = from; db.linkUsed = false; send("E1", { to: e }); go("S5"); ui.again = 60; }); },
   again: () => { ui.sentAgain = true; ui.again = 60; send("E1", { to: db.sentTo }); render(); },
