@@ -161,6 +161,7 @@ test("the first look's parts are gone: no code or style names them (#38)", () =>
 // the tests below fail if R2 gives one of them a profile, so the exemption is looked at again then.
 const noProfile: Record<string, string> = {
   firstProfileId: "R1's one owner: finds the page's profile, it reads no profile's rows",
+  ping: "/api/health's select 1: reads no table",
   authAdapter: "Auth.js's users, accounts and sessions: logins, not profiles (no profile_id; isolation.test.ts proves it touches no profile's rows)",
 };
 const authTables = { users, accounts, sessions };

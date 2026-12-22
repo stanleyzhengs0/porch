@@ -22,6 +22,9 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `src/db/` (`states.ts`: the long state's profile and links, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first except `firstProfileId` and `authAdapter`, Auth.js's tables, which have no profile; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
 | `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
 | `src/app/api/hit/route.ts`, `src/app/admin/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page (`admin/layout.tsx`: every `/admin` page `noindex`), the proxy sending every `/admin` path without a session cookie to `/login` |
+| `src/lib/env.ts`, `src/instrumentation.ts`, `.env.example` | the env check (#22): `envNames` and `envProblems`, pure (tested in `env.test.ts`, with `.env.example`'s list), run at server start by `instrumentation.ts`, never during `next build`; a bad env exits with `Missing or invalid env: <names>`, never a value (`tools/start-check.mjs`, a CI step) |
+| `src/app/api/health/route.ts`, `src/lib/health.ts` | `/api/health` (#22): public, `select 1` within 2 s (`ping` in `src/db/index.ts`), the commit from `VERCEL_GIT_COMMIT_SHA` or `dev`, `no-store`; tested in `health.test.ts` and `e2e/health.spec.ts` |
+| `vercel.json`, `docs/deploy.md` | Vercel's build command (`npm run db:migrate && next build`); the owner's runbook, whose names `src/lib/deploy.test.ts` checks against the code |
 | `e2e/*.spec.ts` | Playwright (`e2e/owner.ts`: the owner's session written to the database, as GitHub's round trip would) at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
@@ -42,6 +45,7 @@ recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `post
 (the owner's numeric id, `gh api users/<login> -q .id`; unset lets nobody in). `next start` off Vercel also needs `AUTH_TRUST_HOST=1`
 (the tests set it; Vercel and `next dev` don't need it). Tests never reach GitHub: `playwright.config.ts` and `tools/lighthouse.mjs` set stand-ins.
 
+- Deploying: [`docs/deploy.md`](docs/deploy.md), the runbook. `node tools/start-check.mjs` (after a build) proves a missing env stops the server.
 - `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once. `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
 - A schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <what>` and commit the new migration; CI fails if the schema and `drizzle/` disagree.
 - `npm run gates` — everything a story must pass: `npm run check` (unit tests, types, build, Playwright with axe), then `npm run lighthouse`. CI runs it on every pull request.
