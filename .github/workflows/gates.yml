@@ -28,16 +28,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Migrations apply to an empty database, and a second run changes nothing
+      # Criterion 7 (#22): vercel.json's build command, as Vercel runs it (node_modules/.bin on PATH).
+      - name: Vercel's build command stops at a migration that fails, so that deploy is never built or served
+        run: |
+          rm -rf .next
+          if PATH="$PWD/node_modules/.bin:$PATH" DATABASE_URL=postgres://localhost:1/porch sh -c "$(node -p 'require("./vercel.json").buildCommand')"; then exit 1; fi
+          test ! -d .next
+      - name: Vercel's build command migrates the empty service container, then builds
+        run: PATH="$PWD/node_modules/.bin:$PATH" sh -c "$(node -p 'require("./vercel.json").buildCommand')"
+      - name: Migrations applied, a second and third run change nothing
         run: npm run db:migrate && npm run db:migrate
       - name: The schema and drizzle/ agree (generate makes no new migration)
         run: |
           npx drizzle-kit generate
           test -z "$(git status --porcelain drizzle)" || { git status --porcelain drizzle; exit 1; }
-      - name: next build needs no database (the page reads it per request)
-        run: npm run build
-        env:
-          DATABASE_URL: ""
+      # Criterion 4 (#22): the env check runs at server start, not during the build.
+      - name: next build needs no env at all (the page reads the database per request; the env is checked at start)
+        run: env -i PATH="$PATH" HOME="$HOME" npm run build
+      # Criterion 3 (#22), on the build just made.
+      - name: next start without AUTH_SECRET exits within 10 s, naming it and printing no value
+        run: node tools/start-check.mjs
       - run: npm run gates
       - if: always()
         uses: actions/upload-artifact@v4

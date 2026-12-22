@@ -17,6 +17,7 @@ const sql = postgres(url, { onnotice: () => {} });
 const exempt: Record<string, string> = {
   firstProfileId: "R1's one owner: finds the page's profile, it doesn't read a profile's rows (R2 looks profiles up by handle)",
   close: "ends the connection; reads and writes nothing",
+  ping: "/api/health's select 1; reads no table",
 };
 
 type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet"; hits: number };
