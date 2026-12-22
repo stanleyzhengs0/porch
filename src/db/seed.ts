@@ -5,10 +5,8 @@ import { close, db } from "./client.ts";
 import { links, profiles } from "./schema.ts";
 import { isReserved } from "../lib/reserved.ts";
 
-export const firstHandle = "stanley";
-
 // The one place a profile is made (R1); a reserved handle is refused before anything is written.
-export async function seed(handle = firstHandle) {
+export async function seed(handle: string = porch.handle) {
   if (isReserved(handle)) throw new Error(`The handle "${handle}" is a reserved name (src/lib/reserved.ts)`);
   await db().transaction(async (tx) => {
     const [p] = await tx.insert(profiles).values({

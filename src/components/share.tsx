@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 // The system share sheet where there is one, else copy the link and say so; a browser that refuses the clipboard, or has
 // none, or never answers, or refuses the share sheet (#41), gets the address in a field, focused and selected, to copy by hand.
-export function Share({ title }: { title: string }) {
+// `path` is the owner's page (#52), so a share from / gives /<handle>; the query and hash are kept.
+export function Share({ title, path }: { title: string; path: string }) {
   const [said, setSaid] = useState<"" | "copied" | "refused">("");
   const button = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -24,7 +25,7 @@ export function Share({ title }: { title: string }) {
   async function share() {
     if (pending.current) return; // a sheet or a copy is still open
     pending.current = true;
-    const url = location.href;
+    const url = here(path);
     try {
       if (navigator.share) {
         try { await navigator.share({ title, url }); } catch (e) { if ((e as DOMException).name !== "AbortError") refused(); } // AbortError: dismissed
@@ -49,7 +50,7 @@ export function Share({ title }: { title: string }) {
       <p className={`said${said ? " on" : ""}`} role="status" aria-live="polite">{said === "copied" ? "Link copied" : said ? "Copy this link" : ""}</p>
       {said === "refused" && (
         <input
-          ref={field} className="address" readOnly value={location.href} size={location.href.length} aria-label="This page's address" autoFocus
+          ref={field} className="address" readOnly value={here(path)} size={here(path).length} aria-label="This page's address" autoFocus
           onFocus={(e) => { e.target.setSelectionRange(0, e.target.value.length); e.target.scrollLeft = 0; }} // iOS ignores select(); a long address shows its start
           onBlur={close}
           onKeyDown={(e) => { if (e.key === "Escape") button.current?.focus(); }}
@@ -59,3 +60,5 @@ export function Share({ title }: { title: string }) {
     </>
   );
 }
+
+const here = (path: string) => Object.assign(new URL(location.href), { pathname: path }).href;

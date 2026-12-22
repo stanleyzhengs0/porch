@@ -1,8 +1,9 @@
 // The QR code at /qr (#13), drawn on the server from uqr's matrix. Tested in qr.test.ts by decoding the drawn path.
 import { encode } from "uqr";
 
-// The public page with the marker the beacon reads (beacon-script.ts): a scan counts as "QR code" in stats.
-export const qrUrl = (base: string) => new URL("/?qr", base).href;
+// The owner's page (#52: /<handle>, so a printed code outlives R2's home page at /) with the marker the beacon reads
+// (beacon-script.ts): a scan counts as "QR code" in stats.
+export const qrUrl = (base: string, handle: string) => new URL(`/${handle}?qr`, base).href;
 
 // The dark modules as one SVG path, each row's runs one rectangle, inside a quiet zone of four modules (the standard's minimum).
 export function qrCode(text: string) {

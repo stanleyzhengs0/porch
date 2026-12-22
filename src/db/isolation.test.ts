@@ -57,7 +57,7 @@ async function leavesAlone(them: Side, write: () => Promise<unknown>) {
 const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
   // Each read deep-equals the profile's own rows as stored, every column it returns, read with plain SQL by profile_id.
   async readProfile(me) {
-    const [row] = await sql`SELECT name, bio, portrait, portrait_alt AS "portraitAlt", time_zone AS "timeZone" FROM profiles WHERE id = ${me.id}`;
+    const [row] = await sql`SELECT handle, name, bio, portrait, portrait_alt AS "portraitAlt", time_zone AS "timeZone" FROM profiles WHERE id = ${me.id}`;
     assert.deepEqual(await readProfile(me.id), { ...row });
   },
   async readLinks(me) {

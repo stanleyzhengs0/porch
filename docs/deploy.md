@@ -126,7 +126,7 @@ On the deploy's URL (before promoting), then on production's after:
    commit you're deploying (`git rev-parse origin/master`). 503 `"db":"down"`: the database is unreachable (step 2's
    `DATABASE_URL`). A 500 or no answer: read the runtime logs for `Missing or invalid env`.
 2. Sign in: `/login` → Continue with GitHub, as stanleyzhengs0 → you land on `/admin/stats`.
-3. Open `/` on your phone (signed out), then reload `/admin/stats`: the view is there within a minute.
+3. Open your bio link, `https://<your domain>/stanleyzheng` (#52), on your phone (signed out), then reload `/admin/stats`: the view is there within a minute.
 
 ## 9. Rollback
 

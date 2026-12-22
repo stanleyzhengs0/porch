@@ -1,11 +1,13 @@
 // #13: the QR code the owner shows in person, at /qr.
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { signedIn } from "./owner.ts";
+import { porch } from "../src/config/porch";
 import { close, firstProfileId, readProfile } from "../src/db/index.ts";
 
 test.afterAll(close);
 
-const target = "http://localhost:3100/?qr"; // PORCH_URL on the test server (playwright.config.ts), and the marker
+const target = `http://localhost:3100/${porch.handle}?qr`; // PORCH_URL on the test server (playwright.config.ts), the owner's page (#52), and the marker
+const shown = `localhost:3100/${porch.handle}`;
 
 // What a phone's camera does with the screen: jsQR reads the screenshot, dark modules on light only (no inverted reading).
 async function decode(browser: Browser, png: Buffer) {
@@ -38,10 +40,10 @@ test("a decoder reads the code from the screen, light and dark: dark modules on 
 test("the name and the address under the code, and the code's text alternative names the address", async ({ page }) => {
   const me = (await readProfile((await firstProfileId())!))!;
   await page.goto("/qr");
-  const code = page.getByRole("img", { name: "QR code for localhost:3100" });
+  const code = page.getByRole("img", { name: `QR code for ${shown}` });
   await expect(code).toBeVisible();
   const name = page.getByRole("heading", { level: 1, name: me.name });
-  const address = page.getByText("localhost:3100", { exact: true });
+  const address = page.getByText(shown, { exact: true });
   await expect(name).toBeVisible();
   await expect(address).toBeVisible();
   const [c, n, a] = [await code.boundingBox(), await name.boundingBox(), await address.boundingBox()];
@@ -56,7 +58,7 @@ for (const colorScheme of ["light", "dark"] as const)
       test.skip(!info.project.name.startsWith("phone"), "its own viewport; once per scheme");
       await page.goto("/qr");
       expect(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight])).toEqual([true, true]);
-      await expect(page.getByText("localhost:3100", { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByText(shown, { exact: true })).toBeInViewport({ ratio: 1 });
       expect(await decode(browser, await shot(page, `e2e/shots/qr-320-${colorScheme}.png`))).toBe(target);
     });
   });
@@ -64,8 +66,8 @@ for (const colorScheme of ["light", "dark"] as const)
 test("kept out of search, and the marked address's canonical is the plain page", async ({ page }) => {
   await page.goto("/qr");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await page.goto("/?qr");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^http:\/\/localhost:3100\/?$/);
+  await page.goto(`/${porch.handle}?qr`);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `http://localhost:3100/${porch.handle}`);
 });
 
 test("the Home Screen tags are /qr's alone, and its icon is a PNG", async ({ page }) => {

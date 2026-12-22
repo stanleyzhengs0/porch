@@ -12,6 +12,7 @@ const url = withDatabase(process.env.DATABASE_URL!, `porch_test_${process.pid}`)
 process.env.DATABASE_URL = url; // the client reads it on first use
 const { addHit, readHits, firstProfileId, readProfile, readLinks, updateLink } = await import("./index.ts");
 const { seed } = await import("./seed.ts");
+const { isReserved } = await import("../lib/reserved.ts");
 const { close } = await import("./client.ts");
 const sql = postgres(url, { onnotice: () => {} });
 
@@ -86,6 +87,13 @@ test("the seed refuses a reserved handle, naming it, and writes nothing (#20)", 
   assert.equal(await count(), was);
 });
 
+// #52: the owner's page is /<handle>, so it is lowercase and never one of the app's own names.
+test("the owner's handle is lowercase and no reserved name", async () => {
+  const { porch } = await import("../config/porch.ts");
+  assert.equal(porch.handle, porch.handle.toLowerCase());
+  assert.equal(isReserved(porch.handle), false, porch.handle);
+});
+
 test("the seed makes the first profile and its three links from the config, once", async () => {
   const { porch } = await import("../config/porch.ts");
   await seed();
@@ -94,7 +102,7 @@ test("the seed makes the first profile and its three links from the config, once
   assert.equal(profiles.length, 1);
   const { handle, name, bio, portrait, portrait_alt, time_zone } = profiles[0];
   assert.deepEqual({ handle, name, bio, portrait, portrait_alt, time_zone },
-    { handle: "stanley", name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portrait_alt: porch.portrait.alt, time_zone: porch.timeZone });
+    { handle: "stanleyzheng", name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portrait_alt: porch.portrait.alt, time_zone: porch.timeZone });
   const links = await sql`SELECT platform, label, handle, url, position, visible FROM links ORDER BY position`;
   assert.deepEqual(links.map((l) => ({ ...l })), porch.links.map((l, i) => ({ platform: l.platform, label: l.label, handle: l.handle, url: l.href, position: i, visible: true })));
   assert.equal(await firstProfileId(), profiles[0].id);
@@ -118,7 +126,7 @@ test("a hit is stored under its profile, and only that profile reads it back", a
 test("the page's profile and its links, visible ones in position order, read fresh after a change (#18)", async () => {
   const { porch } = await import("../config/porch.ts");
   const mine = await firstProfileId();
-  assert.deepEqual(await readProfile(mine), { name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt, timeZone: porch.timeZone });
+  assert.deepEqual(await readProfile(mine), { handle: porch.handle, name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt, timeZone: porch.timeZone });
   const [yt, tt, ig] = await readLinks(mine, true);
   assert.deepEqual([yt, tt, ig].map((l) => [l.label, l.handle, l.url, l.visible]), porch.links.map((l) => [l.label, l.handle, l.href, true]));
   await updateLink(mine, ig.id, { position: -1, label: "Insta" });
