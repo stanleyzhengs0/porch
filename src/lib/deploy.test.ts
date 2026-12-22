@@ -11,10 +11,10 @@ const doc = read("docs/deploy.md");
 const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 const example = read(".env.example");
 
-// Every file's text under a folder, for "is this name read anywhere".
+// Every non-test file's text under a folder, for "is this name read anywhere": a name only a test mentions isn't in the code.
 const texts = (dir: string): string => readdirSync(join(root, dir)).map((f) => {
   const p = join(dir, f);
-  return statSync(join(root, p)).isDirectory() ? texts(p) : /\.(ts|tsx|js|mjs)$/.test(f) ? read(p) : "";
+  return statSync(join(root, p)).isDirectory() ? texts(p) : /\.(ts|tsx|js|mjs)$/.test(f) && !f.includes(".test.") ? read(p) : "";
 }).join("\n");
 
 // A route exists when src/app has its folders down to a page or route file, or a catch-all ([...x]) on the way.
@@ -40,7 +40,7 @@ test("every env name in the runbook is in .env.example, or read by the code or A
   for (const name of ["DATABASE_URL", "AUTH_SECRET", "AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET", "OWNER_GITHUB_ID", "PORCH_URL", "AUTH_TRUST_HOST"])
     assert.ok(used.has(name), `the runbook doesn't give ${name}`);
   const code = texts("src") + texts("node_modules/@auth/core/lib");
-  for (const name of used) assert.ok(new RegExp(`^${name}=`, "m").test(example) || code.includes(name), `${name} is in neither .env.example nor the code`);
+  for (const name of used) assert.ok(new RegExp(`^${name}=`, "m").test(example) || new RegExp(`\\b${name}\\b`).test(code), `${name} is in neither .env.example nor the code`);
 });
 
 test("every route in the runbook exists", () => {

@@ -14,14 +14,27 @@ Hobby plan is enough. The first live deploy is story #23; the domain is story #2
 
 ## 2. Connect Neon
 
-Production's database is the Neon project `gentle-math-75007294` (already made). Either:
+Production's database is the Neon project `gentle-math-75007294` (already made). Link that project; don't create a new
+one. Vercel's Storage → Connect Database → Neon creates a new Neon project, so don't use it here. Either:
 
-- **Vercel's Neon integration** (preferred): the project → Storage → Connect Database → Neon → pick the existing project
-  `gentle-math-75007294`. Turn on a database branch per preview. It sets `DATABASE_URL` in each environment: Production on
-  Neon's `production` branch, each preview on a Neon branch of its own (a copy of production's, so a preview never writes
-  to production's rows). It sets some other names too; the app reads only `DATABASE_URL`.
-- **By hand**: the project → Settings → Environment Variables → `DATABASE_URL`, one value per environment, from
-  `neon connection-string` for the branch you want. Previews then share one database instead of a branch each.
+- **The Neon-Managed integration** (preferred, [Neon's guide](https://neon.com/docs/guides/neon-managed-vercel-integration)):
+  Neon Console → Integrations → Vercel → Add → Install from Vercel Marketplace, then in Vercel's Install Neon dialog choose
+  **Link Existing Neon Account**. In Integrate Neon, pick the Vercel project `porch`, the Neon project
+  `gentle-math-75007294`, its production branch (check its name first, step 6), the database and role → Connect.
+  It sets `DATABASE_URL` for Production on that branch. For each preview deployment it makes a Neon branch
+  `preview/<git branch>` (a copy of production's) and points that preview's `DATABASE_URL` at it, so a preview never reads
+  or writes production's rows. It sets a few other names too. The app reads only `DATABASE_URL`.
+  By default it also sets `DATABASE_URL` in Vercel's **Development** environment. Leave that one unused rather than
+  removing it: Development here is your Mac's `.env.local` on local Postgres (step 4), nothing reads Vercel's
+  Development values unless you `vercel env pull`, and Neon offers no switch for Development alone (its Disconnect stops
+  the whole integration). Don't turn on its "Create a branch for your development environment" option either.
+- **By hand**: the project → Settings → Environment Variables → `DATABASE_URL`, type **Secret**, one value per
+  environment. Production gets the production branch's URL (step 6 shows how to get it without printing it). Preview gets
+  a different database, never production's: a Neon branch made for previews (Neon Console → Branches → New branch), or a
+  separate database. Previews then share that one database instead of a branch each.
+
+Every build migrates the database its deploy uses (`vercel.json`), previews included. That's why a preview must never point
+at production's: an unmerged branch's migration would land on production's schema.
 
 Never put a Neon URL in a checkout's `.env.local` (Next loads it for every test server), and don't `vercel env pull` into one.
 
@@ -46,19 +59,24 @@ names, with no values); Vercel's own Development environment isn't used.
 
 | Variable | Development (`.env.local`) | Preview (Vercel) | Production (Vercel) |
 |---|---|---|---|
-| `DATABASE_URL` | `postgres://localhost:5432/porch_dev` (CLAUDE.md → Commands) | Neon's integration, the preview's own branch (step 2) | Neon's integration, the `production` branch (step 2) |
+| `DATABASE_URL` | `postgres://localhost:5432/porch_dev` (CLAUDE.md → Commands) | the integration's `preview/<git branch>` Neon branch, or your preview database; never production's (step 2) | the integration, on Neon's production branch (step 2) |
 | `AUTH_SECRET` | `npx auth secret`, your own | a fresh `npx auth secret` | another fresh `npx auth secret` |
 | `AUTH_GITHUB_ID` | the development app's Client ID (step 3) | the production app's Client ID | the production app's Client ID |
 | `AUTH_GITHUB_SECRET` | the development app's client secret | the production app's client secret | the production app's client secret |
 | `OWNER_GITHUB_ID` | `98123906` (step 5) | `98123906` | `98123906` |
 | `PORCH_URL` | unset (falls back to `http://localhost:3000`) | unset | `https://<your domain>` (the domain is set in #24; until then the production `*.vercel.app` address) |
 
-Mark `AUTH_SECRET` and `AUTH_GITHUB_SECRET` Sensitive in Vercel. Nothing else needs setting:
+Add `AUTH_SECRET`, `AUTH_GITHUB_SECRET` and a hand-set `DATABASE_URL` as type **Secret** (Vercel's former "Sensitive": write-only once
+saved; [Vercel's docs](https://vercel.com/docs/environment-variables/sensitive-environment-variables)); the rest can be
+**Config**. Nothing else needs setting:
 
 - `AUTH_TRUST_HOST`: Vercel sets what Auth.js needs itself (Auth.js trusts the host when it runs on Vercel), and `next dev`
   doesn't need it. Only `next start` off Vercel (your own server, or the tests) needs `AUTH_TRUST_HOST=1`.
-- `VERCEL_GIT_COMMIT_SHA`: Vercel sets it on every deploy (Settings → Environment Variables → "Automatically expose System
-  Environment Variables", on by default); `/api/health` shows it as `commit`, and `dev` where it's unset.
+- `VERCEL_GIT_COMMIT_SHA` and `VERCEL_ENV`: Vercel sets them on every deploy once system variables are on. **Turn that on**,
+  it isn't on by default: the project → Environment Variables → tick **Enable access to System Environment Variables**
+  ([Vercel's docs](https://vercel.com/docs/environment-variables/system-environment-variables)). `/api/health` shows
+  `VERCEL_GIT_COMMIT_SHA` as `commit` (`dev` where it's unset), the env check requires an `https://` `PORCH_URL` only where
+  `VERCEL_ENV` is `production`, and Auth.js trusts the host only when it sees it's on Vercel.
 
 The server checks these at start (`src/lib/env.ts`, from `src/instrumentation.ts`): a missing or malformed one stops it with
 `Missing or invalid env: <names>` in Vercel's runtime logs (the names only, never a value). The build doesn't check them, so
@@ -72,8 +90,10 @@ wrong, nobody gets in (and the server won't start: it must be digits).
 ## 6. The first deploy and the first seed
 
 1. Deploy: push to master, or the project → Deployments → Redeploy. The build migrates production's database.
-2. Seed it once, from a checkout on your Mac, with production's URL for that one command only (never in a file):
-   `DATABASE_URL="$(neon connection-string production)" npm run db:seed`. It writes the first profile and its links from
+2. Seed it once, from a checkout on your Mac, with production's URL for that one command only (never in a file, never
+   echoed). First find the branch's name, since the root branch may be `main` rather than `production`:
+   `neon branches list --project-id gentle-math-75007294` (it lists names, no connection strings). Then, with that name:
+   `DATABASE_URL="$(neon connection-string <branch> --project-id gentle-math-75007294)" npm run db:seed`. It writes the first profile and its links from
    `src/config/porch.ts`; run again, it does nothing, so it never overwrites what you've changed since.
 3. Before the seed, `/` shows the not-seeded state; after it, the page. Previews branched before the seed are empty too:
    redeploy them, or open a new one.
@@ -82,7 +102,8 @@ wrong, nobody gets in (and the server won't start: it must be digits).
 
 A merge to master builds a production deploy, but it goes live only when you promote it:
 
-1. Once: the project → Settings → Environments → Production → turn off **Auto-assign Custom Production Domains**. Production
+1. Once: the project → Settings → Environments → Production → Branch Tracking → turn off **Auto-assign Custom Production
+   Domains** ([Vercel's docs](https://vercel.com/docs/deployments/promoting-a-deployment#staging-and-promoting-a-production-deployment)). Production
    deploys then build (and migrate) but don't take the production domains.
 2. Each release: the project → Deployments → the new production deploy (its commit is master's) → open its own URL and run
    step 8's checks on it → ⋯ → **Promote**. Production's `/api/health` shows the old commit until you do.
@@ -104,9 +125,21 @@ On the deploy's URL (before promoting), then on production's after:
 
 ## 9. Rollback
 
-- **The app**: Vercel's Instant Rollback: the project → Deployments → the last good production deploy → ⋯ → Instant
-  Rollback. It's live in seconds, without a rebuild. On Hobby it goes back to the previous production deploy only. After a
-  rollback Vercel stops auto-assigning production; the next release is promoted as in step 7.
+- **The app**: Vercel's Instant Rollback ([Vercel's docs](https://vercel.com/docs/instant-rollback)): the project's
+  Production Deployment tile → Instant Rollback (or Deployments → ⋮ → Instant Rollback) → the deploy → Continue → Confirm
+  Rollback. It's live in seconds, without a rebuild. On Hobby it goes back to the immediately previous production deploy
+  only. Undoing a rollback (the tile's Manage → promote a deploy) turns **Auto-assign Custom Production Domains back on**:
+  after any undo, go back to step 7.1 and turn it off again, or the next merge goes live without your approval.
 - **The database is never rolled back.** A bad migration is fixed forward: a new migration (`src/db/schema.ts`, then
   `npx drizzle-kit generate --name <what>`, CLAUDE.md → Commands) in a new pull request (`npm run gates` green, as every change), deployed and promoted as usual.
   Step 7's rule is what keeps the rolled-back version working on the newer schema.
+
+## Notes for #23
+
+- **Migrations over the direct URL.** `DATABASE_URL` from the integration is Neon's pooled URL (PgBouncer, transaction
+  mode). The app is fine on it, but migrations are better run over the direct one, which the integration also sets as
+  DATABASE_URL_UNPOOLED. `drizzle.config.ts` reads `DATABASE_URL` for now (a `shortcut:` note there says when to switch).
+  If a build's migration fails on the pooled URL, that's the fix.
+- **Keep Neon awake.** Neon's free compute suspends when idle, so the first visit after a quiet spell waits for it to
+  wake, and `/api/health` can answer 503 while it does (its limit is 2 s). An uptime monitor that fetches
+  `/api/health` every few minutes keeps it awake and tells you when the site is down.
