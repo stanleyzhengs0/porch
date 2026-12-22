@@ -134,33 +134,31 @@ SCREENS.S11 = SCREENS.S29 = () => {
   return adm("two", h`<div>${banner()}<h1 tabindex="-1">Share</h1>
     <p class="big" style="margin-top:22px"><span>${DOMAIN}/</span>${me.handle}</p><div class="acts">${btn("Copy", "copyPage", { cls: "btn", attrs: 'style="margin-top:14px"' })}</div>
     <section class="qrs" aria-label="QR code"><div class="code">${raw(qrSvg(a, `QR code for ${at(me.handle)}`))}</div><div class="stack" style="gap:8px;justify-items:start">${to("S12", "Show full screen", "pill")}<div class="acts">${btn("Download PNG", "png", { cls: "txt" })}${btn("Download SVG", "svg", { cls: "txt" })}</div><p class="help">Works even if you change your name on Porch.</p></div></section></div>
-    ${ui.r2 ? "" : postsPart(me, stop)}`);
+    ${postsPart(me, stop)}`);
 };
 function postsPart(me, stop) {
-  const on = isPaid(me), ended = !on && me.plan.endedOn && me.posts.length, s = stats(30).posts, n = (p) => s.find((x) => x.p === p)?.v ?? 0;
+  const s = stats(30).posts, n = (p) => s.find((x) => x.p === p)?.v ?? 0;
   return h`<section id="posts" class="stack" aria-labelledby="posts-h"><div><h2 id="posts-h" tabindex="-1">A link for each post</h2><p class="soft">Put a different one in each video or post and see which sent people.</p></div>
-    ${ended ? h`<p>These still open your page. Counts come back with the $29 plan.</p>${to("S26", "See the plan", "pill")}` : ""}
-    ${!on && !ended ? h`<a class="sell" href="#S26"><b>Part of the $29 plan</b><span>See the plan</span></a>` : ""}
-    ${on ? (me.posts.length >= 500 ? h`<p>That’s 500 post links, the most a page can have. Delete one to add another.</p>` : h`<form class="stack" style="gap:12px" data-do="makePost" novalidate>${field("post", "What’s it for?", { off: stop, attrs: 'maxlength="60"' })}${btn("Make link", "", { type: "submit", cls: "pill", off: stop, busy: "Making it" })}${err("form")}</form>`) : ""}
-    ${on && !me.posts.length ? h`<p>No post links yet. Make one for your next video.</p>` : ""}
-    ${on || ended ? h`<ul class="stack" style="gap:10px" aria-label="Post links">${me.posts.slice(0, 40).map((p) => h`<li class="post on-raised row-like ${ui.added?.includes(p.slug) ? "row new" : ""} ${ui.leaving === p.slug ? "gone" : ""}" data-key="${p.slug}" data-flip><b>${p.name}</b>${ended ? h`<span class="num"></span>` : h`<span class="num">${say(n(p), "visit")}</span>`}<span class="ad">${at(me.handle)}/${p.slug}</span><span class="acts">${btn("Copy", `copyPost:${p.slug}`, { cls: "txt" })}${btn("Delete", `deletePost:${p.slug}`, { cls: "txt", off: stop })}</span></li>`)}</ul>` : ""}</section>`;
+    ${me.posts.length >= 500 ? h`<p>That’s 500 post links, the most a page can have. Delete one to add another.</p>` : h`<form class="stack" style="gap:12px" data-do="makePost" novalidate>${field("post", "What’s it for?", { off: stop, attrs: 'maxlength="60"' })}${btn("Make link", "", { type: "submit", cls: "pill", off: stop, busy: "Making it" })}${err("form")}</form>`}
+    ${!me.posts.length ? h`<p>No post links yet. Make one for your next video.</p>` : ""}
+    ${me.posts.length ? h`<ul class="stack" style="gap:10px" aria-label="Post links">${me.posts.slice(0, 40).map((p) => h`<li class="post on-raised row-like ${ui.added?.includes(p.slug) ? "row new" : ""} ${ui.leaving === p.slug ? "gone" : ""}" data-key="${p.slug}" data-flip><b>${p.name}</b><span class="num">${say(n(p), "visit")}</span><span class="ad">${at(me.handle)}/${p.slug}</span><span class="acts">${btn("Copy", `copyPost:${p.slug}`, { cls: "txt" })}${btn("Delete", `deletePost:${p.slug}`, { cls: "txt", off: stop })}</span></li>`)}</ul>` : ""}</section>`;
 }
 
 /* S13. The answer first: which post, then what to do */
 SCREENS.S13 = () => {
   const me = db.me, full = isPaid(me), range = Math.min(ui.range ?? 30, full ? 365 : 30), s = stats(range), top = s.posts[0];
   const bars = (rows, cls = "") => { const most = Math.max(1, ...rows.map((r) => r[1])); return h`<ul class="bars">${rows.map(([name, n, extra, lead]) => h`<li><b>${name}</b><span class="num">${extra ?? num(n)}</span><span class="bar ${lead ? "lead" : ""}" aria-hidden="true"><i style="width:${(n / most) * 100}%"></i></span></li>`)}</ul>`; };
-  const posts = full ? h`<section aria-labelledby="posts-h"><h2 id="posts-h">Posts</h2>${top && top.v ? h`<p class="best"><b>${top.p.name}</b> sent the most people: <span style="white-space:nowrap">${num(top.v)} of ${num(s.views)}.</span></p>
+  const posts = h`<section aria-labelledby="posts-h"><h2 id="posts-h">Posts</h2>${top && top.v ? h`<p class="best"><b>${top.p.name}</b> sent the most people: <span style="white-space:nowrap">${num(top.v)} of ${num(s.views)}.</span></p>
       ${bars(s.posts.slice(0, 5).map((x, i) => [x.p.name, x.v, h`${say(x.v, "view")} <span>· ${say(x.c, "click")}</span>`, i === 0]))}${to("S29", "Make a link for your next one", "btn")}`
-      : h`<p>No post links yet. Make one for your next video.</p>${to("S29", "Make link", "btn")}`}</section>` : "";
+      : h`<p>No post links yet. Make one for your next video.</p>${to("S29", "Make link", "btn")}`}</section>`;
   const daily = h`<section aria-labelledby="daily"><h2 id="daily">${range === 365 ? "Views by month" : "Views by day"}</h2>${chart(s.days)}</section>`;
   const links = h`<section aria-labelledby="links"><h2 id="links">Links</h2><ul class="bars marked">${s.links.map(({ l, n }) => h`<li>${mark(l.url)}<b>${l.name}</b><span class="num">${say(n, "click")}</span><span class="bar" aria-hidden="true"><i style="width:${(n / Math.max(1, s.links[0].n)) * 100}%"></i></span></li>`)}${s.gone ? h`<li><span class="mark plain" aria-hidden="true"></span><b>Deleted links</b><span class="num">${say(s.gone, "click")}</span><span class="bar" aria-hidden="true"><i style="width:${Math.min(1, s.gone / Math.max(1, s.links[0]?.n ?? 1)) * 100}%"></i></span></li>` : ""}</ul></section>`;
   const from = full ? h`<section aria-labelledby="src"><h2 id="src">Where they came from</h2>${bars(s.src.map(([k, n]) => [k, n, h`${num(n)} <span>· ${pct(n, s.views)}</span>`]))}</section>` : "";
   const dev = h`<section aria-labelledby="dev"><h2 id="dev">Devices</h2>${bars(s.dev.map(([k, n]) => [k, n, h`${num(n)} <span>· ${pct(n, s.views)}</span>`]))}</section>`;
-  const sell = full || ui.r2 ? "" : h`<section><a class="sell" href="#S26"><b>See which app and post sent people</b><span>Part of the $29 plan</span></a></section>`;
+  const sell = full || ui.r2 ? "" : h`<section><a class="sell" href="#S26"><b>See which app sent people</b><span>Part of the $29 plan</span></a></section>`;
   return adm("stats", h`${banner()}<header class="stathead"><h1 tabindex="-1">Stats</h1><div class="range" role="group" aria-label="Range">${[[7, "7 days"], [30, "30 days"], ...(full ? [[365, "12 months"]] : [])].map(([d, t]) => h`<button type="button" data-do="range:${d}" aria-pressed="${range === d ? "true" : "false"}">${t}</button>`)}</div></header>
     <dl class="totals"><div><dt>Views</dt><dd>${num(s.views)}</dd></div><div><dt>Clicks</dt><dd>${num(s.clicks)}</dd></div><div><dt>Click rate</dt><dd>${pct(s.clicks, s.views)}</dd></div></dl>
-    ${s.views ? h`<div>${posts}${full ? "" : daily}${full ? links : sell}</div><div>${full ? daily : links}${from}${dev}</div>` : h`<p class="none best" style="margin-top:36px">No visits yet. Put ${at(me.handle)} in a bio and they’ll show here.</p>`}`);
+    ${s.views ? h`<div>${posts}${links}${sell}</div><div>${daily}${from}${dev}</div>` : h`<p class="none best" style="margin-top:36px">No visits yet. Put ${at(me.handle)} in a bio and they’ll show here.</p>`}`);
 };
 function chart(days) {
   const most = Math.max(1, ...days.map((d) => d.n)), peak = days.reduce((a, d, i) => (d.n > days[a].n ? i : a), 0), on = Math.min(ui.bar ?? peak, days.length - 1), d = days[on];
@@ -228,7 +226,7 @@ SCREENS.S26 = () => {
     given: () => [`You have the paid plan until ${dYear(p.until)}.`, h`<p>It won’t renew and you won’t be charged.</p>`],
   }[p.state];
   const [title, body] = view?.() ?? [h`<span class="price">$29</span> a year`, h`${note}${p.endedOn ? h`<p>Your plan ended on ${dLong(p.endedOn)}. Your page, links and stats are all still here.</p>` : ""}
-    <ul class="plainlist"><li>Your own domain</li><li>No Porch logo</li><li>Which app and post sent people, for the last 12 months</li></ul><p>Everything you have now stays free.</p>
+    <ul class="plainlist"><li>Your own domain</li><li>No Porch logo</li><li>Which app sent people, for the last 12 months</li></ul><p>Everything you have now stays free.</p>
     ${stop ? "" : h`<p>$29 today, then $29 on ${dLong(NOW)} each year until you cancel. We’ll email you 30 days and 7 days before. Cancel any time in one tap. Changed your mind? Your money back within 14 days.</p>${btn("Pay $29", "pay", { busy: "Opening Stripe" })}`}`];
   return under(title, h`${view ? note : ""}${body}${err("form")}`);
 };

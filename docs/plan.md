@@ -17,14 +17,15 @@ phone and reads its stats. It answers what people complain about in other tools:
 | The product shut down and took my page with it | Download the whole page and its data at any time; your own domain | R2, R3 |
 | A renewal surprised me | A reminder 30 and 7 days before, one-tap cancel, money back for 14 days | R3 |
 | My page was suspended without warning | A warning with 7 days to fix it, an appeal a person answers, and the download stays open | R2 |
-| Basic features cost money | The free plan has the page, themes, scheduling, stats, QR code, video and email sign-ups | R2 to R5 |
+| Basic features cost money | The free plan has the page, themes, scheduling, stats, a link per post, QR code, video and email sign-ups | R2 to R5 |
 | Switching is hard | Import from Linktree | R4 |
 
-New, beyond answering complaints: a separate link per post or video that shows which one sent people (R3), and broken-link alerts (R4).
+New, beyond answering complaints: a separate link per post or video that shows which one sent people (R2, free), and broken-link alerts (R4).
 
 **Out:** selling products, courses, AI tools, any cut of sales.
 
-**Money:** a free plan, and one paid plan at $29 a year: own domain, no Porch logo, and which app sent people. Which post sent people, with a link per post, is on the free plan (owner to confirm, 2026-12-21). No price on the home page.
+**Money:** a free plan, and one paid plan at $29 a year. Which post sent people, with a link per post, is free and ships in R2 (the owner, 2026-12-22). The $29 plan holds what is left: own domain, no Porch logo, and full stats (which app sent people, where they came from, 12 months instead of 30 days). No price on the home page.
+**Open question for the creator conversations:** with post links free, the plan's strongest reason to pay is gone. Ask whether an own domain, no logo and fuller stats are worth $29 a year to them; the answer decides whether the payment check and R3 go ahead as they are. No new paid features are added until then.
 
 **The look:** the settled public page's paper style (#38) for the whole app. The owner approves a mock of every screen before any R2 story is built.
 
@@ -32,11 +33,11 @@ New, beyond answering complaints: a separate link per post or video that shows w
 
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
-| **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
+| **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; the owner's page at `/stanleyzheng`, where his bios point; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
 | **Gate: would anyone switch?** | No code and no money. The owner shows the mock, price included, to 15 to 20 creators and asks for early access sign-ups | 5 creators say they would put a Porch link in their bio and leave an email for early access: R2 starts. Nobody does: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
-| **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, each account's page and free stats, the QR code, full download, account deletion; reports, holds, warnings, suspension and appeals; terms, privacy, the product's home | On a phone, a new account goes from sign-up to a live page; no account can reach another's data (isolation tests); a suspended account can still download everything; the acceptance run passes with sign-up closed in production | The mock approved; Vercel Pro and a Neon paid plan before sign-up opens; Resend with the domain verified; a Web Risk key; terms, rules and privacy text read by a lawyer |
+| **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, each account's page and free stats, a link per post, the QR code, full download, account deletion; reports, holds, warnings, suspension and appeals; terms, privacy, the product's home | On a phone, a new account goes from sign-up to a live page; no account can reach another's data (isolation tests); a suspended account can still download everything; the acceptance run passes with sign-up closed in production | The mock approved; Vercel Pro and a Neon paid plan before sign-up opens; Resend with the domain verified; a Web Risk key; terms, rules and privacy text read by a lawyer |
 | **Payment check** | On hold (the owner, 2026-12-21). Before R3 is built, ask the early creators to prepay $29 | 5 have paid: R3 starts. Fewer: the owner decides | A Stripe account and one Payment Link; the promise to refund if R3 doesn't ship |
-| **R3 Worth paying for** | The $29 plan (checkout, reminders, cancel, refund, failed and disputed payments), own domain, no Porch logo, full stats, a link per post | A creator pays, connects a domain, sees which post sent people, cancels in one tap, and the page never goes dark at any step | Stripe live keys and settings; a Vercel API token; tax and consumer-law answers (a lawyer and an accountant) |
+| **R3 Worth paying for** | The $29 plan (checkout, reminders, cancel, refund, failed and disputed payments), own domain, no Porch logo, full stats | A creator pays, connects a domain, sees which app sent people, cancels in one tap, and the page never goes dark at any step | Stripe live keys and settings; a Vercel API token; tax and consumer-law answers (a lawyer and an accountant) |
 | **R4 Easy to switch, easy to keep** | Five themes, scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within two weeks | — (see the import note in `docs/app/requirements.md` §5) |
 | **R5 Grow** | A YouTube video on the page; email sign-ups with export | Sign-ups are confirmed by email, stored, exported as CSV, and people can leave | The data-processing terms read by a lawyer |
 
@@ -56,7 +57,7 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 | Tenancy | Every table has `profile_id`. Every read and write goes through `src/db/` functions that take a profile; no query elsewhere | Going from one profile to many is adding rows, not migrating |
 | Isolation test | A test makes two profiles and proves neither can read, count or edit the other's data, through every `src/db/` function | The SaaS bug that costs the most, caught before user two |
 | Data model (R1) | `profiles` (handle, name, bio, portrait, time zone, theme), `links` (profile, platform, label, line, url, position, visible), `hits` (profile, ts, kind, link, source, device), `users` and `sessions` from the auth library | The config file becomes the first profile's rows |
-| URLs | `/` is the owner's page until sign-up opens (`PORCH_OPEN`), then the product's home, with the owner's page at `/<handle>`; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
+| URLs | The owner's page is at `/stanleyzheng` from R1, and his bios point there; `/` stays his until sign-up opens (`PORCH_OPEN`), then becomes the product's home; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
 | Login | Auth.js with GitHub; R1 lets exactly one GitHub account in (the owner); R2 adds email links and opens sign-up | Sign-up becomes a setting, not a rewrite |
 | Config and secrets | Env vars only (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID/SECRET`, `OWNER_GITHUB_ID`), validated at startup; R2 onward adds one key per outside service (`docs/app/local-proof.md`); Vercel holds production's; `.env.local` for development, never committed | One switch per environment |
 | Privacy | No cookies for visitors, no IP stored, no third parties (P-2's rules, kept) | It's the product's promise, and simpler law |
@@ -131,7 +132,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
    list), and a second app for `localhost:3000` into `.env.local`.
 6. **The domain:** check `porch.link` (or your pick) at a registrar, buy it, and add it in Vercel's Domains. Not needed until
    R1's last story.
-7. **Your real TikTok and Instagram handles,** and a yes or rewrite on the bio and the three link lines.
+7. **Your real TikTok and Instagram handles,** and a yes or rewrite on the bio and the three link lines. Once R1 is live, point those bios at `porch.link/stanleyzheng`.
 8. **Permissions for the loop:**
    - I widen `.claude/settings.json` to allow `git push` to branches, `gh issue`, `gh pr`, `gh project` and `gh run`.
    - I deny pushing to `master`, `vercel --prod`, and changing repo settings.
@@ -147,7 +148,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 | Before | The owner sets up |
 |---|---|
 | The payment check, before R3 | A Stripe account and a $29 Payment Link |
-| R2 opens to the public | Vercel Pro; a Neon paid plan (free keeps 6 hours of history); Resend with the domain's DNS records; a Google Cloud project with a Web Risk key; a support address people can write to; the DMCA agent registration; terms and privacy read by a lawyer; his own bios changed from `/` to `/<handle>` |
+| R2 opens to the public | Vercel Pro; a Neon paid plan (free keeps 6 hours of history); Resend with the domain's DNS records; a Google Cloud project with a Web Risk key; a support address people can write to; the DMCA agent registration; terms and privacy read by a lawyer |
 | R3 opens | Stripe live keys, webhook and settings (3-week retries, receipts on); a Vercel API token for domains; the tax answer |
 | R5 opens | The data-processing terms |
 

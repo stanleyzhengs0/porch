@@ -13,7 +13,7 @@ session (`profileOfUser`) or the address (`profileByHandle`, `profileByDomain`),
 |---|---|---|---|
 | `profiles` | `user_id` (unique, references `users`; null only for the first page until the owner's next sign-in ties it), `show_about` (default true), `created_at`, `suspended_at`, `deleting_at`; `handle` references `handles.name`; `portrait` becomes `image_id` (null: no photo). R4: `theme` limited to the five names. R5: `video_id`, `video_kind`, `video_title`, `video_visible`, `signup_on`, `signup_title` | By `id` | R2, R4, R5 |
 | `links` | `deleted_at` (kept for undo and for "Deleted links"), `safe_checked_at`; index on `profile_id` (#32). R4: `starts_at`, `ends_at` (instants, not local times), `checked_at`, `check_state` (ok, broken, unknown), `check_reason`, `first_failed_at`, `fine_url` (the address "It's fine" was said about) | `profile_id` and `id` together | R2, R4 |
-| `hits` | `link` (text) becomes `link_id` (integer, references `links`); R3: `post_id` (references `posts`), `app` (Instagram, TikTok…, or null). `source` stays the referring host, or "QR code". Still no IP, no user agent | `profile_id`; the link and post must belong to it, in the same statement | R2, R3 |
+| `hits` | `link` (text) becomes `link_id` (integer, references `links`); R2: `post_id` (references `posts`); R3: `app` (Instagram, TikTok…, or null). `source` stays the referring host, or "QR code". Still no IP, no user agent | `profile_id`; the link and post must belong to it, in the same statement | R2, R3 |
 | `users` | `email_bounced_at` | Exempt: a login, reached only by its own session | R2 |
 
 ## New tables
@@ -30,7 +30,7 @@ session (`profileOfUser`) or the address (`profileByHandle`, `profileByDomain`),
 | `rate_limits` | `key` (what, and a hash of the address or network with that day's random salt), `day`, `count` | Exempt: no page. The day's salt and rows go the next day | R2 |
 | `subscriptions` | `profile_id` (primary key), `stripe_customer_id`, `stripe_subscription_id` (both unique), `status`, `period_end`, `renews`, `last_paid_at`, `grace_until`, `disputed_at`, `given_until`. Terms agreed to and when live on the Stripe subscription, so they outlast the account | `profile_id`. `profileByStripeId` is exempt: used only after a signed message | R3 |
 | `stripe_events` | `id` (primary key), `received_at` | Exempt: only "have we seen this" | R3 |
-| `posts` | `id`, `profile_id`, `tag`, `name`, `created_at`, `deleted_at`; unique on (`profile_id`, `tag`). `qr` isn't a row; it's a reserved tag on every page | `profile_id`; a tag means nothing without its page | R3 |
+| `posts` | `id`, `profile_id`, `tag`, `name`, `created_at`, `deleted_at`; unique on (`profile_id`, `tag`). `qr` isn't a row; it's a reserved tag on every page | `profile_id`; a tag means nothing without its page | R2 |
 | `domains` | `profile_id` (primary key: one each), `name`, `token` (random, for the TXT record), `state`, `verified_at`, `missing_since`, `checked_at`, `removing_at`. `name` is unique **only among verified rows**, so an unproved claim blocks nobody | `profile_id`. `profileByDomain(host)` is exempt: verified rows only, returns the page's id | R3 |
 | `signups` | `id`, `profile_id`, `email` (null once they leave), `email_hash`, `agreed` (the words shown), `created_at`, `confirmed_at`, `left_at`, `token` (hashed); unique on (`profile_id`, `email_hash`) | `profile_id`. Confirming and leaving look up by the token's hash: exempt, touches that one row | R5 |
 

@@ -97,9 +97,8 @@ const hbClaim = (name, id, row) => db.signedIn ? h`<p class="hb-claim">${to("S8"
     <button class="hb-btn" type="submit">Claim it</button>${answer(name) || h`<p class="hb-say"></p>`}</form>`;
 SCREENS.S1 = () => {
   if (!db.open) return SCREENS.S2closed();
-  const n = noor(), r3 = !ui.r2, views = HIST.views[1], clicks = n.links.reduce((a, l) => a + l.clicks[1], 0);
-  // R3 shows Noor's posts; before it, only what is live: which links people tap
-  const rows = r3 ? n.posts.map((p) => [p.name, p.views[1], p.clicks[1]]) : n.links.map((l) => [l.name, l.clicks[1]]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const n = noor(), views = HIST.views[1], clicks = n.links.reduce((a, l) => a + l.clicks[1], 0);
+  const rows = n.posts.map((p) => [p.name, p.views[1], p.clicks[1]]);
   const at = Math.min(+(ui.post ?? 0), rows.length - 1), [name, count, tapped] = rows[at], top = rows[0][1];
   const cls = (k, more = "") => raw(`class="${more} ${hbSeen.has(k) ? "hb-seen" : ""}" data-watch="${k}"`);
   return h`<div class="homeb"><div class="${ui.noscript || still() ? "" : "hb-js"}"><main>
@@ -108,8 +107,8 @@ SCREENS.S1 = () => {
       <header class="hb-topline"><a class="hb-word" href="#S1" aria-label="Porch, home">Porch</a>${db.signedIn ? "" : h`<a class="hb-txt" href="#S4">Sign in</a>`}</header>
       <div class="hb-body">
         ${ui.deleted ? h`<p class="ok" role="status" style="margin-top:24px">Your page is deleted.</p>` : ""}
-        <h1 id="hb-h" class="hb-lines" tabindex="-1">${r3 ? h`<span class="hb-line"><span data-line style="--i:0">See which post</span></span> <span class="hb-line"><span data-line style="--i:1">sent them</span></span>` : h`<span class="hb-line"><span data-line style="--i:0">See which links</span></span> <span class="hb-line"><span data-line style="--i:1">people tap</span></span>`}</h1>
-        <p class="hb-lead" data-rise style="--d:6">${r3 ? "A free page for the link in your bio. Give each post its own link, and Porch shows you which one brought people in." : "A free page for the link in your bio. Porch counts every visit and every tap, with no cookies."}</p>
+        <h1 id="hb-h" class="hb-lines" tabindex="-1"><span class="hb-line"><span data-line style="--i:0">See which post</span></span> <span class="hb-line"><span data-line style="--i:1">sent them</span></span></h1>
+        <p class="hb-lead" data-rise style="--d:6">A free page for the link in your bio. Give each post its own link, and Porch shows you which one brought people in.</p>
         <div data-rise style="--d:8">${hbClaim("handle", "hb-name1", true)}</div>
       </div>
     </div>
@@ -117,12 +116,12 @@ SCREENS.S1 = () => {
       <div ${cls("card", "hb-card")} data-ui>
         <header><b>Noor Vale’s stats</b><span>Last 30 days</span></header>
         <dl class="hb-totals"><div><dt>Views</dt><dd>${num(views)}</dd></div><div><dt>Clicks</dt><dd>${num(clicks)}</dd></div><div><dt>Click rate</dt><dd>${pct(clicks, views)}</dd></div></dl>
-        <h2 id="hb-posts-h">${r3 ? "Posts" : "Links"}</h2>
-        <p class="hb-best" aria-live="polite"><b>${name}</b> ${r3 ? h`sent <span class="hb-n">${num(count)} people.</span>` : h`was tapped <span class="hb-n">${say(count, "time")}.</span>`}</p>
-        <ul class="hb-posts" aria-labelledby="hb-posts-h">${rows.map(([t, c, k], i) => h`<li><button type="button" aria-pressed="${i === at ? "true" : "false"}" data-do="post:${i}"><b>${t}</b><span class="hb-num">${num(c)}${r3 ? h` <span>· ${say(k, "click")}</span>` : ""}</span><span class="hb-bar" aria-hidden="true"><i style="width:${((c / top) * 100).toFixed(1)}%"></i></span></button></li>`)}</ul>
-        ${r3 ? h`<p class="hb-tapped">${num(tapped)} of them tapped a link on her page.</p>` : ""}
+        <h2 id="hb-posts-h">Posts</h2>
+        <p class="hb-best" aria-live="polite"><b>${name}</b> sent <span class="hb-n">${num(count)} people.</span></p>
+        <ul class="hb-posts" aria-labelledby="hb-posts-h">${rows.map(([t, c, k], i) => h`<li><button type="button" aria-pressed="${i === at ? "true" : "false"}" data-do="post:${i}"><b>${t}</b><span class="hb-num">${num(c)} <span>· ${say(k, "click")}</span></span><span class="hb-bar" aria-hidden="true"><i style="width:${((c / top) * 100).toFixed(1)}%"></i></span></button></li>`)}</ul>
+        <p class="hb-tapped">${num(tapped)} of them tapped a link on her page.</p>
       </div>
-      <p class="hb-note">Tap a ${r3 ? "post" : "link"}. Noor is made up, and so are her numbers.</p>
+      <p class="hb-note">Tap a post. Noor is made up, and so are her numbers.</p>
     </div>
   </section>
   <section ${cls("looks", "hb-looks")} aria-labelledby="hb-looks-h">

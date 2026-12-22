@@ -81,50 +81,54 @@ Needs: R2.14. Covers: EDIT-5
 S13's free state.
 Needs: R2.11. Covers: STAT-2, STAT-5
 
-### R2.17 Change your handle · M
+### R2.17 A link for each post · L
+S29, "Posts" on S13. Free on every plan.
+Needs: R2.16. Covers: POST-1, POST-2, POST-3
+
+### R2.18 Change your handle · M
 S14, S15, old addresses.
 Needs: R2.12. Covers: HAN-5, HAN-6, SHARE-2
 
-### R2.18 Change your email · M
+### R2.19 Change your email · M
 S16, E2, E3.
-Needs: R2.17. Covers: ACC-9
+Needs: R2.18. Covers: ACC-9
 
-### R2.19 Download everything · L
+### R2.20 Download everything · L
 Needs: R2.14, R2.16. Covers: DATA-1, DATA-3
 
-### R2.20 Delete an account · M
+### R2.21 Delete an account · M
 S17, E17, names never reused.
-Needs: R2.17, R2.19. Covers: DATA-4, HAN-7
+Needs: R2.18, R2.20. Covers: DATA-4, HAN-7
 
-### R2.21 The daily job · M
+### R2.22 The daily job · M
 One route, `CRON_SECRET`, each task on its own; what gets thrown away and when.
-Needs: R2.20. Covers: SYS-7, SYS-8
+Needs: R2.21. Covers: SYS-7, SYS-8
 
-### R2.22 Dangerous addresses · L
+### R2.23 Dangerous addresses · L
 Web Risk on saving and weekly; `notices`; holds; E4.
-Needs: R2.21. Covers: SAFE-1, SAFE-2, SAFE-3
+Needs: R2.22. Covers: SAFE-1, SAFE-2, SAFE-3
 
-### R2.23 Report a page, and the desk · L
+### R2.24 Report a page, and the desk · L
 S19, S20, S21 (hold, lift, give a held name), E18, E19. The last form that needs a limit.
-Needs: R2.22. Covers: SAFE-9, OPS-1, OPS-3, SYS-6
+Needs: R2.23. Covers: SAFE-9, OPS-1, OPS-3, SYS-6
 
-### R2.24 Warning, pause, appeal · L
+### R2.25 Warning, pause, appeal · L
 S18, S2's paused screen, S21's other actions, E5 to E7.
-Needs: R2.23. Covers: OPS-2, SAFE-4, SAFE-5, SAFE-6, SAFE-7, SAFE-8, DATA-2
+Needs: R2.24. Covers: OPS-2, SAFE-4, SAFE-5, SAFE-6, SAFE-7, SAFE-8, DATA-2
 
-### R2.25 Terms, rules and privacy · M
+### R2.26 Terms, rules and privacy · M
 S22, S23, drafted for the lawyer, and the public page's footer that leads to them.
-Needs: R2.24. Covers: PAGE-7, LAW-1, LAW-2
+Needs: R2.25. Covers: PAGE-7, LAW-1, LAW-2
 
-### R2.26 Home, and the switch that opens Porch · M
-S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step, once his bios point at `/{handle}`.
-Needs: R2.25. Covers: HOME-1, HOME-2, HOME-3
+### R2.27 Home, and the switch that opens Porch · M
+S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step. His bios already point at `/stanleyzheng`, his page's address since R1.
+Needs: R2.26. Covers: HOME-1, HOME-2, HOME-3
 
 ## R3 Worth paying for
 
 ### R3.1 Who is paid · M
 `subscriptions` and the one rule. The operator's own page gets a given plan.
-Needs: R2.26. Covers: PLAN-1
+Needs: R2.27. Covers: PLAN-1
 
 ### R3.2 Pay · L
 S26, S27, E9, Stripe's messages.
@@ -146,39 +150,35 @@ Needs: R3.3. Covers: PLAN-8, PLAN-9
 Source app, where they came from, 12 months, the row that sells the plan.
 Needs: R3.1. Covers: STAT-3, STAT-4
 
-### R3.7 A link for each post · L
-S29, "Posts" on S13.
-Needs: R3.6. Covers: POST-1, POST-2, POST-3
-
-### R3.8 Connect a domain · L
+### R3.7 Connect a domain · L
 S30 up to "Working", E15.
 Needs: R3.1. Covers: DOM-1, DOM-2, DOM-3, DOM-7
 
-### R3.9 Serve a domain · M
-Needs: R3.8. Covers: DOM-5, DOM-6
+### R3.8 Serve a domain · M
+Needs: R3.7. Covers: DOM-5, DOM-6
 
-### R3.10 Watch and disconnect a domain · M
-Needs: R3.9. Covers: DOM-4, DOM-8
+### R3.9 Watch and disconnect a domain · M
+Needs: R3.8. Covers: DOM-4, DOM-8
 
-### R3.11 When a plan ends, a page is paused, or an account goes · M
+### R3.10 When a plan ends, a page is paused, or an account goes · M
 E12, plans given by the operator, the logo, a domain that sends people on, Stripe and Vercel clean-up.
-Needs: R3.5, R3.7, R3.10. Covers: OPS-4, PLAN-10, PLAN-11, PLAN-12, DATA-5
+Needs: R3.5, R3.9. Covers: OPS-4, PLAN-10, PLAN-11, PLAN-12, DATA-5
 
-### R3.12 Ready to take money · S
-The lawyer's and accountant's answers put in the words; the sandbox pass in local-proof.md; S1's posts card in place of its links card (S1 shows no price).
-Needs: R3.4, R3.11. Covers: LAW-3
+### R3.11 Ready to take money · S
+The lawyer's and accountant's answers put in the words; the sandbox pass in local-proof.md.
+Needs: R3.4, R3.10. Covers: LAW-3
 
 ## R4 Easy to switch, easy to keep
 
 ### R4.1 Five themes · M
 S31, M12.
-Needs: R3.12. Covers: LOOK-1, LOOK-2
+Needs: R3.11. Covers: LOOK-1, LOOK-2
 
 ### R4.2 Scheduled links · M
-Needs: R3.12. Covers: TIME-1, TIME-2
+Needs: R3.11. Covers: TIME-1, TIME-2
 
 ### R4.3 The guarded fetcher · M
-Needs: R3.12. Covers: CHK-1, CHK-2
+Needs: R3.11. Covers: CHK-1, CHK-2
 
 ### R4.4 Broken-link alerts · M
 E14.
@@ -186,7 +186,7 @@ Needs: R4.3. Covers: CHK-3, CHK-4
 
 ### R4.5 Bring your links from Linktree · L
 S32.
-Needs: R3.12. Covers: IMP-1, IMP-2, IMP-3, IMP-4
+Needs: R3.11. Covers: IMP-1, IMP-2, IMP-3, IMP-4
 
 ## R5 Grow
 

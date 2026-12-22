@@ -43,7 +43,7 @@ Straight quotes here; the app uses curly ones.
 Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle. The design is home A in
 `mocks/home/` ("See which post sent them", the owner's pick on 2026-12-22 over B, which stays there for comparison). **No price
 anywhere on S1**: the owner found "$29" beside a page of links looked like a scam. The price is shown on S26, before anyone pays.
-Which post sent people is on the free plan (owner to confirm, see S13).
+Post links (S29) ship in R2 with S1 and are free, so S1's promise is live the day sign-up opens (HOME-3).
 
 In order:
 1. Beside each other from 1100px: heading **"See which post sent them"**; line **"A free page for the link in your bio. Give each
@@ -58,10 +58,9 @@ In order:
    **"Pick the name people will type to find you."** and the claim field again.
 5. Footer: **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**
 
-States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7);
-before R3 (post links don't exist yet, HOME-3): heading **"See which links people tap"**, line **"A free page for the link in your bio. Porch counts every visit and every tap, with no cookies."**, and the card shows **"Links"** instead of Posts: **"{Link} was tapped {268} times."**
+States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7).
 
-#### S2. A public page, `/{handle}` and, on R3, `/{handle}/{post}` and an own domain
+#### S2. A public page, `/{handle}`, `/{handle}/{post}` and, on R3, an own domain
 Who: everyone. Purpose: get a visitor to the right link.
 
 In order: Share (top right, as today) · the Polaroid with the photo, "About me" and its arrow · name · bio · the video (R5) · the links · the
@@ -150,7 +149,7 @@ Heading **"Your photo, name and bio"** · photo in the Polaroid with **"Change p
 States: uploading (the photo at 60% until saved) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"** · removed: toast **"Photo removed"**, **"Undo"**.
 
 #### S11. Share, `/admin/share`
-In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · from R3, **"A link for each post"** (S29).
+In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · **"A link for each post"** (S29).
 States: copied **"Copied"** · suspended: the code stays, the banner explains.
 
 #### S12. QR code, full screen, `/admin/share/qr` (`/qr` goes here)
@@ -158,18 +157,26 @@ For showing a phone in person (#13). The code large on white, the name, the addr
 
 #### S13. Stats, `/admin/stats`
 Today's screen, for each account. In order: range toggle **"7 days" "30 days"** (paid adds **"12 months"**) · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"** (paid).
-From R3 a paid page opens with **"Posts"**, right under the totals, since it is what they pay for: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29).
-
-**Owner to confirm (2026-12-21): which post sent people moves to the free plan.** From R3 every page then opens with Posts, post links (S29) are free, the free row below names only the app, and S26's list drops the post. Until it is confirmed the mock keeps the paid words below.
+Every page opens with **"Posts"**, right under the totals, since it answers the question S1 asks: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29).
 
 | State | What it shows |
 |---|---|
 | No views yet | Zeros, and **"No visits yet. Put porch.link/{handle} in a bio and they'll show here."** |
 | 12 months | Twelve bars, headed **"Views by month"**; 365 don't fit a phone |
-| Paid, no post links | S29's empty words and **"Make link"** (→ S29) |
-| Free plan (from R3) | In place of the two paid lists, one row: **"See which app and post sent people"**, **"Part of the $29 plan"** (→ S26). No blurred numbers, no teasing counts |
+| No post links | S29's empty words and **"Make link"** (→ S29) |
+| Free plan (from R3) | In place of "Where they came from", one row: **"See which app sent people"**, **"Part of the $29 plan"** (→ S26). No blurred numbers, no teasing counts |
 | Deleted links with clicks | One row, **"Deleted links"** |
 | Suspended | Past numbers stay |
+
+#### S29. Links for posts, on S11
+**"A link for each post"** / **"Put a different one in each video or post and see which sent people."** · **"What's it for?"** (name, 60) · **"Make link"** · rows: name, `porch.link/{handle}/{post}`, visits, **"Copy"**, **"Delete"**.
+
+| State | Words |
+|---|---|
+| Empty | **"No post links yet. Make one for your next video."** |
+| Limit (500) | **"That's 500 post links, the most a page can have. Delete one to add another."** |
+| No name typed | **"Give it a name, like the video's title."** |
+| Deleted | Toast **"Deleted. The link still opens your page."**, **"Undo"** |
 
 #### S14. Settings, `/admin/settings`
 Rows, each opening its screen: **"Name on Porch"** porch.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R3) · **"Own domain"** (R3) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Sign out"** · **"Delete my page"** (→ S17).
@@ -222,7 +229,7 @@ Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check t
 ### Release 3
 
 #### S26. Plan, `/admin/plan`
-On the free plan: heading **"$29 a year"** · **"Your own domain"**, **"No Porch logo"**, **"Which app and post sent people, for the last 12 months"** · **"Everything you have now stays free."** · the terms, right above the button: **"$29 today, then $29 on {21 December} each year until you cancel. We'll email you 30 days and 7 days before. Cancel any time in one tap. Changed your mind? Your money back within 14 days."** · button **"Pay $29"** (→ Stripe's page).
+On the free plan: heading **"$29 a year"** · **"Your own domain"**, **"No Porch logo"**, **"Which app sent people, for the last 12 months"** · **"Everything you have now stays free."** · the terms, right above the button: **"$29 today, then $29 on {21 December} each year until you cancel. We'll email you 30 days and 7 days before. Cancel any time in one tap. Changed your mind? Your money back within 14 days."** · button **"Pay $29"** (→ Stripe's page).
 
 | State | Words |
 |---|---|
@@ -242,18 +249,6 @@ States: after 30 s **"This is taking longer than usual. You've paid once; don't 
 #### S28. Withdraw, `/admin/plan/withdraw`
 Heading **"Get your $29 back"** · name, email, plan, the date paid · **"Your plan ends now and $29 goes back to the card you used. Your page stays up on the free plan."** · **"Confirm withdrawal"** · **"Keep my plan"**.
 States: done **"Done. Your $29 is on its way; banks take 5 to 10 days."** · more than 14 days: **"It's been more than 14 days. You can still cancel, and your plan runs until {date}."** · refund failed **"The refund didn't go through. Nothing has changed; we've been told and will email you."**
-
-#### S29. Links for posts, on S11
-**"A link for each post"** / **"Put a different one in each video or post and see which sent people."** · **"What's it for?"** (name, 60) · **"Make link"** · rows: name, `porch.link/{handle}/{post}`, visits, **"Copy"**, **"Delete"**.
-
-| State | Words |
-|---|---|
-| Free | **"Part of the $29 plan"** and **"See the plan"** (goes if post links move to the free plan; owner to confirm, see S13) |
-| Empty | **"No post links yet. Make one for your next video."** |
-| Limit (500) | **"That's 500 post links, the most a page can have. Delete one to add another."** |
-| No name typed | **"Give it a name, like the video's title."** |
-| Deleted | Toast **"Deleted. The link still opens your page."**, **"Undo"** |
-| Plan ended | The rows stay without numbers: **"These still open your page. Counts come back with the $29 plan."** |
 
 #### S30. Own domain, `/admin/domain`
 
@@ -392,9 +387,9 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
-| HOME-1 | Until `PORCH_OPEN` is on, `/` is the first account's page exactly as R1 left it; after, it's S1, and that page is at `/{handle}` | Both settings checked; `/{handle}` works in both | e2e |
+| HOME-1 | Until `PORCH_OPEN` is on, `/` is the first account's page exactly as R1 left it; after, it's S1. That page is at `/stanleyzheng` from R1, where the owner's bios point | Both settings checked; `/stanleyzheng` works in both | e2e |
 | HOME-2 | S1's claim field carries the handle through sign-up to S7 | Typed on S1, still there after the email link | e2e |
-| HOME-3 | S1 promises only what is live | Lines marked R3 are absent until the plan is on | e2e, shot |
+| HOME-3 | S1 promises only what is live | Everything S1 names (post links, stats, the QR code, the download) is live when `PORCH_OPEN` turns on; a line for a later release (the import, R4) is absent until it ships | e2e, shot |
 | LAW-1 | Terms (S22) hold the rules, how pages are held, warned and paused, refunds, copyright notices, the 90-day closing promise and the data-processing terms; privacy (S23) names each outside company, what it gets, and how long everything is kept | Every rule S18 and S21 can cite has an anchor; every retention time matches the code's constants; every service in local-proof.md is named | unit, owner |
 | LAW-2 | A lawyer has read S18, S19, S22, S23 and E4 to E7 before sign-up opens, and the operator has the steps for child-abuse material in writing | The owner says so on the release's issue | owner |
 | LAW-3 | A lawyer has read S26, S28 and E8 to E13, and an accountant has answered on sales tax and VAT, before payment opens | The owner says so on the release's issue | owner |
@@ -419,17 +414,17 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
 | STAT-1 | Each visit and tap counts for the page it happened on | Two pages and a QR code's address: each hit lands on the right one; a tap naming another page's link stores nothing | e2e, unit |
-| STAT-2 | The free plan shows views, clicks, click rate, views by day, clicks per link and devices, for 7 and 30 days | S13's words and empty state. "Where they came from" shows only on the operator's own page until R3, so no account is given a list that is later taken away; the row that sells the plan arrives with R3 | e2e, shot |
-| STAT-3 | The paid plan adds where people came from, posts and 12 months | A free account asking for `?days=365` gets 30; after paying, visits from before paying are there | unit, e2e |
+| STAT-2 | The free plan shows views, clicks, click rate, views by day, clicks per link, posts and devices, for 7 and 30 days | S13's words and empty state. "Where they came from" shows only on the operator's own page until R3, so no account is given a list that is later taken away; the row that sells the plan arrives with R3 | e2e, shot |
+| STAT-3 | The paid plan adds which app sent people, where they came from, and 12 months | A free account asking for `?days=365` gets 30; after paying, visits from before paying are there | unit, e2e |
 | STAT-4 | The source app is named from the browser's own label or the referring site, and only the name is stored | A table of real in-app user agents (Instagram, TikTok, YouTube, Facebook, X, LinkedIn, Snapchat, Pinterest); an unknown one is "Direct"; no user agent, IP or full referrer in any row | unit |
 | STAT-5 | A flood of false visits can't take the page or another account's stats down | The hit endpoint refuses bodies over 2 KB and bots, as today; the per-network limit is set in Vercel's firewall | unit, owner |
 | SHARE-1 | S11 copies the address and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Porch's address | unit, e2e |
 | SHARE-2 | A QR code keeps working after a handle change | The old file's address still reaches the page, and counts | e2e, one project |
 | SHARE-3 | S12 shows the code full screen, readable by a phone in light and dark | A decoder reads the screenshots; the owner scans it once | e2e, owner |
 | SHARE-4 | A scan counts as "QR code" | S13 lists it under "Where they came from" (the operator's page in R2, paid pages from R3) | e2e, one project |
-| POST-1 | A paying person makes, copies and deletes a link per post | S29's words; `posts.csv` joins the download; the address part is made from the name, unique on the page, never a reserved name, and can't be edited after | e2e, unit |
+| POST-1 | Anyone makes, copies and deletes a link per post | S29's words; `posts.csv` joins the download; the address part is made from the name, unique on the page, never a reserved name, and can't be edited after | e2e, unit |
 | POST-2 | A post link shows the page itself and counts the visit and its taps to that post, with no cookie | S13's "Posts" lists views and clicks per post; the page's canonical address is the plain one | e2e |
-| POST-3 | A post link never breaks | Deleted, mistyped, or after the plan ends: it still opens the page | e2e, one project |
+| POST-3 | A post link never breaks | Deleted or mistyped: it still opens the page | e2e, one project |
 
 ### SAFE and OPS: keeping bad pages out without hurting good ones
 
