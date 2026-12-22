@@ -114,7 +114,7 @@ const nextOf = () => { const n = db.next; db.next = null; return n?.slice(1) || 
 
 const act = {
   back: () => (here > 0 && uis[here - 1] ? history.back() : go("S1")), retry: () => { ui.crash = false; if (route.id === "S24") go("S8"); else { db.offline = false; route = parse(); render(); } }, hush: () => { db.buzz = null; render(); },
-  undo: () => { $("#said").classList.remove("on"); toast.undo?.(); }, sharePage: () => { const p = pageOf(route.q.h ?? (db.open ? "noor" : "stanley")); copy(`https://${at(p.handle)}`); $("#said").firstChild.textContent = "Link copied"; },
+  undo: () => { $("#said").classList.remove("on"); toast.undo?.(); }, sharePage: () => { const p = pageOf(route.q.h ?? (db.open ? "noor" : "stanleyzheng")); copy(`https://${at(p.handle)}`); $("#said").firstChild.textContent = "Link copied"; },
   play: () => { ui.playing = true; render(); },
   // Home, signing in and up
   claim: () => { db.claim = val("handle", db.claim).trim().toLowerCase(); go("S3"); },

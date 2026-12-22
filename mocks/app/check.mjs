@@ -107,6 +107,7 @@ async function walk(size, touch) {
   const mock = (f, a) => q.evaluate(f, a);
   const same = (what, got, exp) => { if (JSON.stringify(got) !== JSON.stringify(exp)) no(`${at} ${size.width}`, `${what}: ${JSON.stringify(got)}, not ${JSON.stringify(exp)}`); };
   const J = {
+    J0: async () => { await press(/porch\.link\/stanleyzheng/); await press(/YouTube/); },
     J1: async () => { await press(/porch\.link\/noor/); await press(/Shop the December kiln/); await q.goBack(); await mock(() => go("S13")); same("the tap is counted", await mock(() => db.live.clicks.shop), 1); await q.goBack(); await q.goForward(); },
     J2: async () => {
       await type("Your name on Porch", "maya"); await q.getByText("maya is free").waitFor(); await press("Claim it"); await type("Your email", "maya@example.com"); await press("Email me a link"); await mail("E1"); await inMail(); await press("Sign in");

@@ -55,7 +55,7 @@ const handleIn = (url) => shown(url).match(/@[\w.-]+/)?.[0] ?? (platformOf(url) 
 // HAN-1 to HAN-4: what the name field answers.
 const RESERVED = ["admin", "api", "login", "signup", "stats", "settings", "help", "terms", "privacy", "report", "ops", "welcome", "qr", "signups"];
 const HELD = ["youtube", "instagram", "tiktok", "google", "apple", "nike", "spotify", "porch", "support", "official"];
-const TAKEN = ["stanley", "noor", "juniper", "sam", "northpier"];
+const TAKEN = ["stanleyzheng", "noor", "juniper", "sam", "northpier"];
 const plainName = (s) => s.toLowerCase().replace(/[._-]/g, "").replace(/0/g, "o").replace(/[1i]/g, "l").replace(/3/g, "e").replace(/5/g, "s");
 function checkHandle(typed, mine = []) {
   const s = typed.trim().toLowerCase();
@@ -71,7 +71,7 @@ const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s.trim());
 
 const img = (src) => raw(`<img src="${src}" alt="">`);
 const STANLEY = {
-  handle: "stanley", name: "Stanley Zheng", bio: "Software Engineer addicted to coffee and filming my life", photo: "%ME%", alt: "Stanley drinking an espresso by a sunny window", about: true, theme: "paper", paid: true,
+  handle: "stanleyzheng", name: "Stanley Zheng", bio: "Software Engineer addicted to coffee and filming my life", photo: "%ME%", alt: "Stanley drinking an espresso by a sunny window", about: true, theme: "paper", paid: true,
   links: [["YouTube", "@stanley_zheng", "https://www.youtube.com/@stanley_zheng"], ["TikTok", "@stanley_zheng", "https://www.tiktok.com/@stanley_zheng"], ["Instagram", "@stanleyzhengss", "https://www.instagram.com/stanleyzhengss/"]].map(([name, line, url], i) => ({ id: `s${i}`, name, line, url, on: true })),
 };
 const link = (id, name, line, url, clicks, more) => ({ id, name, line, url, on: true, from: null, to: null, held: null, broken: null, clicks, ...more });

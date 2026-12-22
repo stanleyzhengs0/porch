@@ -3,6 +3,7 @@ const outside = (text, label, does) => ({ text, label, does });
 const seen = (id, more = () => true) => () => route.id === id && more();
 const later = (days) => { NOW = plus(days); };
 const JOURNEYS = [
+  ["J0", "Your page today: a fan taps your bio link (release 1)", "instagram/default?h=stanleyzheng", [["Tap the address in the bio", seen("S2")], ["Tap YouTube", seen("out")]]],
   ["J1", "A visitor taps a link", "instagram", [["Tap the address in the bio", seen("S2")], ["Tap a link", seen("out")]]],
   ["J2", "First visit to a live page", "S1", [["Type maya and press Claim it", seen("S3")], ["Type an email and press Email me a link", seen("S5")], ["Open the email that arrives", seen("E1")], ["Open its link", seen("S6")], ["Press Sign in", seen("S7")], ["Type a name and press Make my page", seen("S8")], ["Add a link", () => db.me?.links.length && route.id === "S8"], ["Press Edit and change the photo or bio, then Done", () => (db.me?.bio || db.me?.photo) && route.id === "S8"], ["Look at the preview (on a phone or tablet, press Preview; on a wide screen it’s beside the list)", () => ui.peek || wide(1100)], ["Go to Share and press Copy", () => $("#said").textContent.includes("Copied")], ["Go to Page and press Open", seen("S2")]]],
   ["J3", "The same with GitHub, email hidden", "S3", [["Press Continue with GitHub", seen("github")], ["Press Allow, but my email is hidden", seen("S7")], ["Type an email, a name for the address, and press Make my page", seen("S5")], ["Open the email that arrives", seen("E2")], ["Open its link", seen("S8")]]],

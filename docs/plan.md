@@ -41,7 +41,7 @@ New, beyond answering complaints: a separate link per post or video that shows w
 | **R4 Easy to switch, easy to keep** | Five themes, scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within two weeks | — (see the import note in `docs/app/requirements.md` §5) |
 | **R5 Grow** | A YouTube video on the page; email sign-ups with export | Sign-ups are confirmed by email, stored, exported as CSV, and people can leave | The data-processing terms read by a lawyer |
 
-**R2 waits for the gate** (the owner, 2026-12-21): he runs it as soon as the mock is approved, so a "no" saves R2's build too.
+**R2 waits for the gate** (the owner, 2026-12-21): the owner runs it as soon as the mock is approved, so a "no" saves R2's build too.
 R1 doesn't wait for it.
 
 Each release: its stories from `docs/app/stories.md` become issues, then the loop, then the acceptance run, then the owner's

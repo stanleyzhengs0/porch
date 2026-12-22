@@ -59,7 +59,7 @@ const signupForm = (p, d) => h`<form class="signup m1" ${d} data-do="join" noval
   ${btn("Sign up", "", { type: "submit", busy: "Sending" })}
   <p>${p.name.split(" ")[0]} will get your address and can email you. You can leave any time. <a href="#S23">Privacy</a></p>`}
 </form>`;
-const pageOf = (h) => (h === "stanley" ? STANLEY : [db.me, db.other].find((m) => m && m.handle && (m.handle === h || m.old.includes(h))));
+const pageOf = (h) => (h === "stanleyzheng" ? STANLEY : [db.me, db.other].find((m) => m && m.handle && (m.handle === h || m.old.includes(h))));
 SCREENS.S2 = () => {
   const p = pageOf(route.q.h ?? "noor");
   if (!p || (p === db.me && db.gone)) return SCREENS.S25();
