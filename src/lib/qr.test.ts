@@ -14,17 +14,17 @@ function raster({ size, d }: { size: number; d: string }, scale = 6) {
   return { px, w, dark };
 }
 
-test("the code encodes PORCH_URL with the QR marker, and a decoder reads it back", () => {
+test("the code encodes PORCH_URL/<handle> with the QR marker, and a decoder reads it back", () => {
   for (const base of ["https://porch.link", "https://porch.link/", "http://localhost:3000"]) {
-    const url = qrUrl(base);
-    assert.equal(url, `${new URL(base).origin}/?qr`);
+    const url = qrUrl(base, "stanleyzheng");
+    assert.equal(url, `${new URL(base).origin}/stanleyzheng?qr`); // #52: the owner's page, not /, so a printed code outlives R2
     const { px, w } = raster(qrCode(url));
     assert.equal(jsQR(px, w, w)?.data, url, base);
   }
 });
 
 test("the full quiet zone: four light modules on every side", () => {
-  const code = qrCode(qrUrl("https://porch.link"));
+  const code = qrCode(qrUrl("https://porch.link", "stanleyzheng"));
   const { dark } = raster(code, 1);
   for (const key of dark) {
     const [x, y] = key.split(",").map(Number);

@@ -23,7 +23,7 @@ export async function ping() {
 }
 
 export async function readProfile(profileId: number) {
-  const [p] = await db().select({ name: profiles.name, bio: profiles.bio, portrait: profiles.portrait, portraitAlt: profiles.portraitAlt, timeZone: profiles.timeZone })
+  const [p] = await db().select({ handle: profiles.handle, name: profiles.name, bio: profiles.bio, portrait: profiles.portrait, portraitAlt: profiles.portraitAlt, timeZone: profiles.timeZone })
     .from(profiles).where(eq(profiles.id, profileId));
   return p;
 }

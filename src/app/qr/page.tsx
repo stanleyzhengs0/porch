@@ -13,8 +13,8 @@ export default async function Qr() {
   const id = await firstProfileId();
   const me = id && (await readProfile(id));
   if (!me) notFound();
-  const address = new URL(porchUrl()).host;
-  const { size, d } = qrCode(qrUrl(porchUrl()));
+  const address = `${new URL(porchUrl()).host}/${me.handle}`;
+  const { size, d } = qrCode(qrUrl(porchUrl(), me.handle));
   return (
     <main className="qr">
       <svg className="code" role="img" aria-label={`QR code for ${address}`} viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges">

@@ -4,9 +4,11 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { withDatabase } from "../src/db/fresh.ts";
+import { porch } from "../src/config/porch.ts";
 
 const pages = [
   { path: "/", public: true },
+  { path: `/${porch.handle}`, public: true }, // the owner's page, where his bios point (#52)
   { path: "/login", public: false },
   { path: "/admin/stats", public: false }, // signed in: the seeded session's cookie
   { path: "/qr", public: false }, // noindex on purpose: the code is for showing in person (#13)

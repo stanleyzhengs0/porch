@@ -8,7 +8,7 @@ product requirement the AI team builds against: the decisions, the shipped stori
 
 | Decision | Choice |
 |---|---|
-| Who | One owner (Stanley) in R1: no sign-up yet, but the data model is SaaS-shaped ([`docs/plan.md`](docs/plan.md) §3). When R2 opens sign-up, `/` becomes the product's home and the owner's page is `/<handle>`: his bios must point to `/<handle>` before then. |
+| Who | One owner (Stanley) in R1: no sign-up yet, but the data model is SaaS-shaped ([`docs/plan.md`](docs/plan.md) §3). When R2 opens sign-up, `/` becomes the product's home and the owner's page is `/<handle>`: his bios must point to `/<handle>` before then. His handle is `stanleyzheng` (the owner's, 2026-12-22), served from R1 (#52). |
 | Look | The web portfolio's (`~/Desktop/web_portfolio`): paper ground, Geist, the Polaroid, and "About me" with its hand-drawn arrow. Settled by the owner on 2026-12-21 (#38). The mock in `mocks/` shows it and is the reference QA checks against. |
 | Stack | Next.js 16, React 19, TypeScript, plain CSS, as the portfolio. |
 | Runs | R1's built stories are merged (2026-12-21): the owner's page and stats from Postgres, sign-in with GitHub, share with its copy fallback, ready to deploy (#22), `/qr` (#13), a steady Lighthouse gate (#47). Vercel, Neon in production and the domain wait on the owner (#23, #24). |
@@ -68,7 +68,7 @@ Stubbed for now: the public URL.
 ## R1 acceptance
 
 R1 "Go live" (epic #1, [`docs/plan.md`](docs/plan.md) §2–§3). The page (#7) and analytics (#8) shipped locally; these stories
-make them SaaS-shaped and put them on the internet. Stories 1–6 are built and tested on the Mac and in CI; 7 and 8 need the
+make them SaaS-shaped and put them on the internet. Stories 1–6, 9 and 10 are built and tested on the Mac and in CI; 7 and 8 need the
 owner's accounts and are labelled `blocked-on-owner`.
 
 **How each criterion is proved:** *unit* (`npm test`), *Playwright* (`npm run e2e`, all six projects unless it says one),
@@ -89,7 +89,7 @@ Order 1 · Size M · #17. Drizzle, the first migration, `src/db/`, and CI on a r
 1. `drizzle/` holds the migrations Drizzle generated, and the first creates `profiles` (handle, name, bio, portrait, portrait alt, signature, time zone, theme), `links` (profile, platform, label, handle, line, url, position, visible) and `hits` (profile, ts, kind, link, source, device). Every table but `profiles` has a non-null `profile_id` that references `profiles`; `profiles.handle` is unique, compared lowercase. (`signature` and `line` are dropped by migration 0002, #38.) *(unit: a test reads the migrated database's columns and constraints)*
 2. `npm run db:migrate` applied to an empty database creates every table and exits 0; run a second time it changes nothing and exits 0. *(CI: a step against the fresh service container, before the gates)*
 3. The schema and the migrations agree: `drizzle-kit generate` after a clean checkout produces no new migration. *(CI step that fails on a new file)*
-4. `npm run db:seed` makes the first profile and its three links from today's `src/config/porch.ts` values (handle `stanley` (chosen)), and running it again leaves exactly one profile and three links. *(unit)*
+4. `npm run db:seed` makes the first profile and its three links from today's `src/config/porch.ts` values (handle `stanleyzheng`, the owner's since #52; `stanley` was chosen before), and running it again leaves exactly one profile and three links. *(unit)*
 5. A view or click from the beacon is stored in Postgres under the first profile; `/stats` still shows it (the existing `stats.spec.ts` tests pass unchanged). *(Playwright)*
 6. `src/lib/store.ts`, `node:sqlite`, `PORCH_DB` and the `data/` database are gone; the local hits are not imported, since nothing but tests ever wrote them (chosen). *(unit: a test that greps `src/` and `e2e/` for `node:sqlite` and `PORCH_DB`)*
 7. Every read and write goes through a function in `src/db/` whose first argument is the profile (its id); no file outside `src/db/` imports `drizzle-orm`, the driver or the client. *(unit: a test that scans `src/` imports)*
@@ -101,7 +101,7 @@ Order 1 · Size M · #17. Drizzle, the first migration, `src/db/`, and CI on a r
 
 Order 2 · Size M · #18. The config becomes the first profile's rows; the page, the share card and stats read them.
 
-1. `/` shows the first profile (handle `stanley`) from the database: name, bio, portrait and its alt, and its visible links in `position` order, each with its mark, label, handle and VoiceOver label `<label>, <handle>`. *(Playwright)*
+1. `/` shows the first profile (handle `stanleyzheng`, #52) from the database: name, bio, portrait and its alt, and its visible links in `position` order, each with its mark, label, handle and VoiceOver label `<label>, <handle>`. *(Playwright)*
 2. Changing a row changes the page on the next load with no rebuild: a test renames a link's label and moves it to the top through `src/db/`, reloads, sees both, then restores them. *(Playwright, one project)*
 3. A link with `visible = false` isn't on the page, and the beacon's click for it is refused with 400. *(Playwright, one project)*
 4. The title, description and the Open Graph and Twitter card images use the profile's name and bio from the database. *(Playwright: reads the meta tags and fetches `/opengraph-image` as a PNG)*
@@ -199,12 +199,12 @@ The owner provides: the domain (`porch.link` or the owner's pick), bought at a r
 records Vercel asks for; the production OAuth app's homepage and callback changed to `https://<domain>/…`; `PORCH_URL` set to
 `https://<domain>` in Vercel's Production env.
 
-1. `https://<domain>/` serves the page over a valid certificate; `http://` and `www.` redirect to `https://<domain>/` with 308 (chosen: the bare domain is the one link). *(the agent's `curl -I` output on the issue)*
-2. The canonical URL, the Open Graph `og:url` and the share card name the domain. *(the agent reads the meta tags on production)*
+1. `https://<domain>/stanleyzheng` serves the page over a valid certificate; `http://` and `www.` redirect to `https://<domain>/…` with 308, the path kept (the bio link is `https://<domain>/stanleyzheng`, not the bare domain, so it outlives R2's home page: #52). *(the agent's `curl -I` output on the issue)*
+2. The canonical URL and the Open Graph `og:url` are `https://<domain>/stanleyzheng`, and the share card is served. *(the agent reads the meta tags on production)*
 3. Sign-in works on the domain and lands on `/admin/stats`. *(owner check)*
-4. The bio link, put in their Instagram, TikTok and YouTube bios, opens the page on their iPhone inside each app's browser, the links open their platform, and Share works. *(owner check; screenshots `e2e/shots/live/instagram.png`, `live/tiktok.png`, `live/youtube.png`)*
+4. The bio link `https://<domain>/stanleyzheng`, put in their Instagram, TikTok and YouTube bios, opens the page on their iPhone inside each app's browser, the links open their platform, and Share works. *(owner check; screenshots `e2e/shots/live/instagram.png`, `live/tiktok.png`, `live/youtube.png`)*
 5. Those three visits show in `/admin/stats` with Instagram, TikTok and YouTube as where they came from (or Direct where the app sends no referrer, which is said on the issue). *(owner check; screenshot `e2e/shots/live/admin-stats-sources.png`)*
-6. Lighthouse ≥ 95 on `https://<domain>/`, mobile and desktop, SEO included. *(the agent runs `tools/lighthouse.mjs` against the URL and posts the lines)*
+6. Lighthouse ≥ 95 on `https://<domain>/stanleyzheng`, mobile and desktop, SEO included. *(the agent runs `tools/lighthouse.mjs` against the URL and posts the lines)*
 
 ### 9. The settled look
 
@@ -218,3 +218,17 @@ records Vercel asks for; the production OAuth app's homepage and callback change
 6. "Link copied" is fully visible, over the Polaroid on a phone. *(Playwright)*
 7. No photo in `public/` carries camera, location or any other metadata. *(unit)*
 8. `/` mobile Performance is no lower than before. *(CI)*
+
+### 10. The owner's page at /stanleyzheng
+
+Order 10 · Size S · #52. The owner decided (2026-12-22) that his page answers at `/stanleyzheng` from R1, so he sets his
+Instagram, TikTok and YouTube bios once and they keep working when R2 makes `/` the product's home. The handle is the first
+profile's, `ownerHandle` in `src/lib/handle.ts`, which `src/config/porch.ts` hands the seed; the page, `/qr` and the share read it from the profile.
+
+1. `/stanleyzheng` serves the owner's page exactly as `/` does: the same content, look, Open Graph image, share button, entrance and stats beacon. `/` keeps serving it unchanged in R1, with no redirect (R2 replaces `/`). *(Playwright; screenshot `e2e/shots/handle-<project>.png`)*
+2. The handle is one place in the code (`ownerHandle` in `src/lib/handle.ts`, which the seed writes to the first profile), lowercase. Any other handle is the 404 before the database is read, so it stays a 404 with the database down. The seed does nothing once any profile exists, so a database seeded before #52 (handle `stanley`) is renamed, not re-seeded (`docs/deploy.md` §6). `/StanleyZheng` and `/stanleyzheng/` redirect (308) to `/stanleyzheng`. Any other unknown path still answers 404 with the not-found screen. The handle is not a reserved name. *(unit: the seed writes `stanleyzheng`, `isReserved(porch.handle)` is false; Playwright: the redirects and the 404)*
+3. The canonical URL of both `/` and `/stanleyzheng` is `PORCH_URL/stanleyzheng`, and so is `og:url`. *(Playwright)*
+4. Share, the copied link and the copy fallback's field give the `/stanleyzheng` address, from `/` too (the query and hash kept, as before). *(Playwright: the share tests, one from `/?utm_source=x#links`)*
+5. `/qr` encodes `PORCH_URL/stanleyzheng?qr`, so printed codes outlive R2, and the address under it and the code's text alternative read `<host>/stanleyzheng`. A scan still counts once as "QR code", and the address bar drops only the `qr` marker. *(unit: `qr.test.ts`; Playwright: `qr.spec.ts`)*
+6. A visit on either address counts in `/admin/stats` as now, once each; a redirected visit (`/StanleyZheng`) counts once. *(Playwright)*
+7. Lighthouse lists `/stanleyzheng` (public, SEO included), mobile and desktop. *(CI)*

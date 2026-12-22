@@ -4,6 +4,9 @@ import { close, firstProfileId, readLinks, readProfile } from "../src/db/index.t
 
 test.afterAll(close);
 
+// #52: share gives the owner's page at /<handle>, from / too, its query and hash kept.
+const handleUrl = (at: string) => Object.assign(new URL(at), { pathname: `/${porch.handle}` }).href;
+
 test("shows the first profile and its links from the database, each opening its platform", async ({ page }) => {
   const id = (await firstProfileId())!;
   const [me, rows] = [(await readProfile(id))!, await readLinks(id)];
@@ -187,7 +190,22 @@ test("share copies the link where there is no share sheet", async ({ page, conte
     return [.15, .3, .5, .7, .85].flatMap((x) => [.1, .5, .9].map((y) => document.elementFromPoint(left + width * x, top + height * y)!))
       .filter((e) => e !== m).map((e) => e.outerHTML.slice(0, 60));
   })).toEqual([]);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(handleUrl(page.url()));
+});
+
+// SPEC 10.4: the share swaps only the path for the handle's; the query (utm_*) and the hash stay.
+test("share keeps the query and the hash, from / and from the handle's address", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  for (const [at, want] of [
+    ["/?utm_source=x#links", `http://localhost:3100/${porch.handle}?utm_source=x#links`],
+    [`/${porch.handle}?utm_source=y&ref=z`, `http://localhost:3100/${porch.handle}?utm_source=y&ref=z`],
+  ]) {
+    await page.goto(at);
+    await page.getByRole("button", { name: "Share this page" }).click();
+    await expect(page.getByRole("status")).toHaveText("Link copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText()), at).toBe(want);
+  }
 });
 
 // #41: a browser that refuses the clipboard (permission denied, an in-app browser), has none, never answers, or refuses the
@@ -213,10 +231,10 @@ for (const [how, stub] of [
     await share.press("Enter"); // the keyboard
     await expect(page.getByRole("status")).toHaveText("Copy this link", { timeout: 2500 });
     const field = page.getByRole("textbox", { name: "This page's address" });
-    await expect(field).toHaveValue(page.url());
+    await expect(field).toHaveValue(handleUrl(page.url()));
     await expect(field).toHaveAttribute("readonly", "");
     await expect(field).toBeFocused();
-    expect(await field.evaluate((f: HTMLInputElement) => [f.selectionStart, f.selectionEnd])).toEqual([0, page.url().length]);
+    expect(await field.evaluate((f: HTMLInputElement) => [f.selectionStart, f.selectionEnd])).toEqual([0, handleUrl(page.url()).length]);
     await expect(field).toBeInViewport({ ratio: 1 });
     if (how === "refuses the") {
       await page.waitForTimeout(300); // the message's fade

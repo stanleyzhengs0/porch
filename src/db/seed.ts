@@ -1,16 +1,15 @@
-// `npm run db:seed`: the first profile and its links from src/config/porch.ts. Does nothing once the profile is there,
-// so a second run never overwrites what the owner has changed since.
+// `npm run db:seed`: the first profile and its links from src/config/porch.ts. Does nothing once any profile is there,
+// so a second run never overwrites what the owner has changed since, nor adds a second profile beside one with an older handle (#52).
 import { porch } from "../config/porch.ts";
 import { close, db } from "./client.ts";
 import { links, profiles } from "./schema.ts";
 import { isReserved } from "../lib/reserved.ts";
 
-export const firstHandle = "stanley";
-
 // The one place a profile is made (R1); a reserved handle is refused before anything is written.
-export async function seed(handle = firstHandle) {
+export async function seed(handle: string = porch.handle) {
   if (isReserved(handle)) throw new Error(`The handle "${handle}" is a reserved name (src/lib/reserved.ts)`);
   await db().transaction(async (tx) => {
+    if ((await tx.select({ id: profiles.id }).from(profiles).limit(1)).length) return; // seeded already, under any handle
     const [p] = await tx.insert(profiles).values({
       handle, name: porch.name, bio: porch.bio, portrait: porch.portrait.src, portraitAlt: porch.portrait.alt,
       timeZone: porch.timeZone,
