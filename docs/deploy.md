@@ -22,10 +22,14 @@ one. Vercel's Storage → Connect Database → Neon creates a new Neon project, 
   **Link Existing Neon Account**. In Integrate Neon, pick the Vercel project `porch`, the Neon project
   `gentle-math-75007294`, its production branch (check its name first, step 6), the database and role → Connect.
   It sets `DATABASE_URL` for Production on that branch. For each preview deployment it makes a Neon branch
-  `preview/<git branch>` (a copy of production's) and points that preview's `DATABASE_URL` at it, so a preview never reads
-  or writes production's rows. It sets a few other names too. The app reads only `DATABASE_URL`.
-  By default it also sets `DATABASE_URL` in Vercel's **Development** environment. Leave that one unused rather than
-  removing it: Development here is your Mac's `.env.local` on local Postgres (step 4), nothing reads Vercel's
+  `preview/<git branch>` and points that preview's `DATABASE_URL` at it, so a preview never reads or writes production's
+  rows. Each preview branch is a copy of the project's **default** branch, which isn't always the production branch picked
+  above: "Preview branches are always parented from your project's default branch, even when Production uses a different
+  branch" ([Neon's guide](https://neon.com/docs/guides/neon-managed-vercel-integration)). If the two differ, previews show
+  the default branch's data. Make production's branch the default (Neon Console → Branches) if you want previews to
+  start from production's rows. It sets a few other names too. The app reads only `DATABASE_URL`.
+  By default it also sets `DATABASE_URL` and DATABASE_URL_UNPOOLED in Vercel's **Development** environment. Leave both
+  unused rather than removing them: Development here is your Mac's `.env.local` on local Postgres (step 4), nothing reads Vercel's
   Development values unless you `vercel env pull`, and Neon offers no switch for Development alone (its Disconnect stops
   the whole integration). Don't turn on its "Create a branch for your development environment" option either.
 - **By hand**: the project → Settings → Environment Variables → `DATABASE_URL`, type **Secret**, one value per
@@ -95,7 +99,8 @@ wrong, nobody gets in (and the server won't start: it must be digits).
    `neon branches list --project-id gentle-math-75007294` (it lists names, no connection strings). Then, with that name:
    `DATABASE_URL="$(neon connection-string <branch> --project-id gentle-math-75007294)" npm run db:seed`. It writes the first profile and its links from
    `src/config/porch.ts`; run again, it does nothing, so it never overwrites what you've changed since.
-3. Before the seed, `/` shows the not-seeded state; after it, the page. Previews branched before the seed are empty too:
+3. Before the seed, `/` shows the not-seeded state; after it, the page. Previews branched before the seed (from a default
+   branch that is production's) are empty too:
    redeploy them, or open a new one.
 
 ## 7. How master's deploys wait for your approval
@@ -140,6 +145,12 @@ On the deploy's URL (before promoting), then on production's after:
   mode). The app is fine on it, but migrations are better run over the direct one, which the integration also sets as
   DATABASE_URL_UNPOOLED. `drizzle.config.ts` reads `DATABASE_URL` for now (a `shortcut:` note there says when to switch).
   If a build's migration fails on the pooled URL, that's the fix.
-- **Keep Neon awake.** Neon's free compute suspends when idle, so the first visit after a quiet spell waits for it to
-  wake, and `/api/health` can answer 503 while it does (its limit is 2 s). An uptime monitor that fetches
-  `/api/health` every few minutes keeps it awake and tells you when the site is down.
+- **Don't keep Neon awake.** On Neon's Free plan the compute scales to zero "after 5 minutes" of inactivity, and on Free
+  that's "5 min inactivity; cannot disable". Waking is quick: it "reactivates automatically within a few hundred
+  milliseconds" ([scale to zero](https://neon.com/docs/introduction/scale-to-zero)), well inside `/api/health`'s 2 s.
+  Free also gives "100 CU-hours/project/month (enough to run a 0.25 CU compute in a project for 400 hours/month)", and once
+  they're used the compute is "suspended until the next billing period or until you upgrade"
+  ([plans](https://neon.com/docs/introduction/plans)). A month is about 730 hours, so a monitor that keeps the compute awake
+  around the clock would use up the allowance and take the site down for the rest of the month. If you add an uptime
+  monitor, use it only as a down-alert on `/api/health`, at an interval longer than the 5-minute suspend delay (say every
+  15 minutes or more), and check the plan's allowance in Neon's console first.
