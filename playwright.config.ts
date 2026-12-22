@@ -22,7 +22,7 @@ export default defineConfig({
     {
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "node src/db/fresh.ts && npm run start -- -p 3100",
-      env: { DATABASE_URL: process.env.DATABASE_URL, ...auth },
+      env: { DATABASE_URL: process.env.DATABASE_URL, PORCH_URL: "http://localhost:3100", ...auth }, // the QR code (#13) points back at this server
       url: "http://localhost:3100",
       reuseExistingServer: false,
     },

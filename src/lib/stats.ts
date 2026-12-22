@@ -29,6 +29,10 @@ export function parseHit(body: unknown, linkIds: readonly string[]) {
   return null;
 }
 
+// A view from the QR code (#13): the beacon says so; stored in place of the referrer's host as a name no host can be (it has a space).
+export const qrSource = "QR code";
+export const fromQr = (body: unknown) => !!body && typeof body === "object" && (body as Record<string, unknown>).kind === "view" && (body as Record<string, unknown>).qr === true;
+
 // A referrer's host as the platform people know it by; an unknown site keeps its host.
 const sources: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)youtube\.com$|^youtu\.be$/, "YouTube"], [/(^|\.)tiktok\.com$/, "TikTok"],

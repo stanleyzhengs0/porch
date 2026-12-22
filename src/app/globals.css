@@ -132,3 +132,10 @@ main.notice { min-height: 100svh; align-content: center; padding-bottom: max(56p
 .notice .continue:hover { opacity: .85; }
 .signout { margin-top: 48px; text-align: center; }
 .notice .back, .signout button { justify-self: center; margin-top: 10px; padding: 12px 4px; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 4px; }
+
+/* /qr (#13): the code to scan in person, full screen. Dark modules on white in both schemes: a camera reads that best. */
+main.qr { min-height: 100svh; align-content: center; padding: max(24px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom)); }
+.code { width: min(100%, 54svh, 420px); height: auto; aspect-ratio: 1; background: #fff; border-radius: 24px; fill: #161616; }
+@media (prefers-color-scheme: light) { .code { box-shadow: 0 0 0 1px var(--track); } }
+.qr .who { margin-top: 28px; gap: 2px; animation: none; } /* still: the page's entrance is for visitors, this screen is held up to a camera */
+.where { color: var(--soft); font-size: 17px; }
