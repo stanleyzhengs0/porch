@@ -40,17 +40,24 @@ Straight quotes here; the app uses curly ones.
 ### Release 2
 
 #### S1. Home, `/`
-Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle.
+Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle. The design is home B in
+`mocks/home/` ("Looks made, not filled in", chosen 2026-12-21; the owner can still pick A). **No price anywhere on S1**: the
+owner found "$29" beside a page of links looked like a scam. The price is shown on S26, before anyone pays.
 
-In order:
-1. Heading **"The link you own"**; line **"One page for everything you make. Take it with you whenever you like."**
-2. The claim field: `porch.link/` then the field (label **"Your name on Porch"**), button **"Claim it"**. Under it, live: **"{handle} is free"**, or HAN's messages (S7).
-3. A real page in a Polaroid tilt: the owner's page, linked: **"See a real page"**.
-4. **"What you get"**, five lines: **"Your page is a file you can download, any day, even if we fall out."** · **"Free means free: your page, stats and a QR code."** · **"We email you 30 days and 7 days before a renewal. Cancel in one tap."** · **"No page is paused without a warning and a week to fix it."** · **"If Porch ever closes, you get 90 days' notice."** The renewal line appears with R3.
-5. **"What it costs"**: **"Free"**: "Your page, your links, stats, a QR code." **"$29 a year"**: "Your own domain, no Porch logo, and which app and post sent people." (R3 adds the paid column; until then only Free shows.)
-6. Footer: **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**.
+In order, in colour bands:
+1. The first screen takes the colours of the page on view. Heading **"Looks made, not filled in"**; line **"A free page for the
+   link in your bio, with your photo, your words and the colours of what you make."**
+2. The claim field: `porch.link/` then the field (label **"Your name on Porch"**), button **"Claim it"** (→ S3 with the name). Under it, live: **"{handle} is free"**, or HAN's messages (S7).
+3. **"Three made-up pages"**: Noor Vale (potter, Paper), Sam Okoro (filmmaker, Night) and Northpier Coffee (coffee roaster, Sage).
+   Pressing one shows its page in a phone and turns the first screen its colours. On a phone (390×844) the heading, the
+   claim field and the top of the first page share the first screen. Made-up creators only: no real person, no quotes, no counts of users.
+4. On the blue (R3): **"And see which post sent them"**, **"Give each post its own link. Porch counts who came from which, with
+   no cookies and no addresses kept."**, Noor's posts for the month drawn as bars.
+5. On the black: **"Free to make."** · **"Yours to take with you."** · **"Moving? Paste it in."** (→ S32), the download's files.
+6. On the orange: **"Pick your name"**, the claim field again, **"Free. No card asked for."**
+7. Footer: the name in blocks, **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**
 
-States: signed in (the claim field is replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7).
+States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7); before R3, band 4 is left out.
 
 #### S2. A public page, `/{handle}` and, on R3, `/{handle}/{post}` and an own domain
 Who: everyone. Purpose: get a visitor to the right link.
@@ -151,6 +158,8 @@ For showing a phone in person (#13). The code large on white, the name, the addr
 Today's screen, for each account. In order: range toggle **"7 days" "30 days"** (paid adds **"12 months"**) · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"** (paid).
 From R3 a paid page opens with **"Posts"**, right under the totals, since it is what they pay for: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29).
 
+**Owner to confirm (2026-12-21): which post sent people moves to the free plan.** From R3 every page then opens with Posts, post links (S29) are free, the free row below names only the app, and S26's list drops the post. Until it is confirmed the mock keeps the paid words below.
+
 | State | What it shows |
 |---|---|
 | No views yet | Zeros, and **"No visits yet. Put porch.link/{handle} in a bio and they'll show here."** |
@@ -237,7 +246,7 @@ States: done **"Done. Your $29 is on its way; banks take 5 to 10 days."** · mor
 
 | State | Words |
 |---|---|
-| Free | **"Part of the $29 plan"** and **"See the plan"** |
+| Free | **"Part of the $29 plan"** and **"See the plan"** (goes if post links move to the free plan; owner to confirm, see S13) |
 | Empty | **"No post links yet. Make one for your next video."** |
 | Limit (500) | **"That's 500 post links, the most a page can have. Delete one to add another."** |
 | No name typed | **"Give it a name, like the video's title."** |

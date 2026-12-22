@@ -24,7 +24,7 @@ New, beyond answering complaints: a separate link per post or video that shows w
 
 **Out:** selling products, courses, AI tools, any cut of sales.
 
-**Money:** a free plan, and one paid plan at $29 a year: own domain, no Porch logo, full stats (source app and post).
+**Money:** a free plan, and one paid plan at $29 a year: own domain, no Porch logo, and which app sent people. Which post sent people, with a link per post, is on the free plan (owner to confirm, 2026-12-21). No price on the home page.
 
 **The look:** the settled public page's paper style (#38) for the whole app. The owner approves a mock of every screen before any R2 story is built.
 

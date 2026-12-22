@@ -43,14 +43,14 @@ body { background: #fff; }
 .stats h2, .close h2 { font-size: clamp(32px, 8.6vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; max-width: 14ch; }
 .stats > p { margin-top: 16px; max-width: 36ch; font-size: 17px; }
 .poster { margin-top: 48px; font-size: 17px; }
-.poster li { display: grid; grid-template-columns: 2.6em 1fr; gap: .25em .6em; align-items: baseline; padding-bottom: 1.1em; }
+.poster li { display: grid; grid-template-columns: 3.4em 1fr; gap: .25em .6em; align-items: baseline; padding-bottom: 1.1em; }
 .poster b { font-weight: 600; font-size: 1.5em; letter-spacing: -.03em; line-height: 1.1; white-space: nowrap; }
 .poster .n { font-size: 1.5em; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .poster b { font-weight: 400; }
 .poster .bar { grid-column: 2 / -1; height: .5em; }
 .poster .bar i { display: block; height: 100%; background: #fff; border-radius: 0 .25em .25em 0; transform-origin: left; }
 .poster li:not(:first-child) .bar i { background: rgb(255 255 255 / .45); }
-.poster .said { display: block; padding: .4em 0 0 2.6em; font-size: 17px; max-width: 40em; }
+.poster .said { display: block; padding: .4em 0 0 3.4em; font-size: 17px; max-width: 40em; }
 
 /* Free, yours, moving in: three lines down a stair */
 .stair { background: #161616; color: #f3f3f2; padding: 104px var(--m) 72px; min-height: 80svh; display: grid; align-content: center; gap: 56px; }
@@ -85,6 +85,22 @@ body { background: #fff; }
 .foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .foot .last { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: 15px; color: var(--soft); }
 
+/* Phone: the headline, the claim and the top of the first page share the first screen (390x844) */
+@media (max-width: 767px) {
+  .hero h1 { margin-top: 36px; }
+  .lead { margin-top: 12px; font-size: 17px; }
+  .hero .claim { margin-top: 18px; gap: 8px; }
+  .hero .say:empty { display: none; }
+  .view { padding-bottom: 20px; }
+  .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 10px; }
+  .swatches p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sw { grid-template-columns: 1fr; align-content: center; min-height: 52px; padding: 6px 12px; border-radius: 20px; }
+  .sw b { font-size: 15px; line-height: 1.2; } .sw span, .sw em { display: none; }
+  .sw { position: relative; } .sw[aria-pressed="true"]::after { content: ""; position: absolute; top: 9px; right: 11px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .stage { padding-top: 6px; }
+  .phone { height: 560px; border-width: 8px; border-radius: 40px; }
+  .phone .mini { font-size: 13px; }
+}
 @media (min-width: 768px) {
   :root { --m: 32px; }
   .hero h1 { font-size: 80px; }
@@ -150,13 +166,13 @@ body { background: #fff; }
   <section class="chapter hero" aria-labelledby="h">
     <div class="panel">
       <div class="view" data-watch>
-        <div class="topline"><a class="word" href="#top" aria-label="Porch, home">Porch</a><a class="txt" href="../app/index.html#S4">Sign in</a></div>
+        <header class="topline"><a class="word" href="#top" aria-label="Porch, home">Porch</a><a class="txt" href="../app/index.html#S4">Sign in</a></header>
         <div class="body">
-          <h1 id="h" class="lines"><span class="line"><span data-line style="--i:0">Looks made,</span></span><span class="line"><span data-line style="--i:1">not filled in</span></span></h1>
+          <h1 id="h" class="lines"><span class="line"><span data-line style="--i:0">Looks made,</span></span> <span class="line"><span data-line style="--i:1">not filled in</span></span></h1>
           <p class="lead" data-rise style="--d:6">A free page for the link in your bio, with your photo, your words and the colours of what you make.</p>
           <form class="claim row" action="../app/index.html#S3" data-rise style="--d:8" novalidate>
             <label class="addr" for="name1"><span>porch.example/</span><input id="name1" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say1"></label>
-            <button class="btn" type="submit">Claim your name</button>
+            <button class="btn" type="submit">Claim it</button>
             <p class="say" id="say1" aria-live="polite"></p>
           </form>
         </div>
@@ -209,7 +225,7 @@ body { background: #fff; }
 
   <section class="chapter close" aria-labelledby="close-h" data-watch>
     <div class="say-it">
-      <h2 id="close-h" class="lines"><span class="line"><span data-rise>Pick your</span></span><span class="line"><span data-rise style="--d:1">name</span></span></h2>
+      <h2 id="close-h" class="lines"><span class="line"><span data-rise>Pick your</span></span> <span class="line"><span data-rise style="--d:1">name</span></span></h2>
       <p class="under" data-rise style="--d:2">Your page goes live as soon as you sign up, empty and ready for your photo. You can change the name later.</p>
     </div>
     <div class="dialog" data-ui data-rise style="--d:3">
@@ -217,7 +233,7 @@ body { background: #fff; }
       <form class="claim" action="../app/index.html#S3" novalidate>
         <label class="addr" for="name2"><span>porch.example/</span><input id="name2" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say2"></label>
         <p class="say" id="say2" aria-live="polite"></p>
-        <button class="btn" type="submit">Claim your name</button>
+        <button class="btn" type="submit">Claim it</button>
       </form>
       <p class="fine">Free. No card asked for.</p>
     </div>

@@ -165,7 +165,7 @@ E12, plans given by the operator, the logo, a domain that sends people on, Strip
 Needs: R3.5, R3.7, R3.10. Covers: OPS-4, PLAN-10, PLAN-11, PLAN-12, DATA-5
 
 ### R3.12 Ready to take money · S
-The lawyer's and accountant's answers put in the words; the sandbox pass in local-proof.md; the paid column on S1.
+The lawyer's and accountant's answers put in the words; the sandbox pass in local-proof.md; S1's post band (S1 shows no price).
 Needs: R3.4, R3.11. Covers: LAW-3
 
 ## R4 Easy to switch, easy to keep

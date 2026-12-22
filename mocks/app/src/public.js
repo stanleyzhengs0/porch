@@ -25,9 +25,9 @@ const toggle = (label, on, act, { off, inline } = {}) => {
   return inline ? b : h`<div class="swrow"><span class="lab" aria-hidden="true">${label}</span>${b}</div>`;
 };
 const answer = (name, mine) => { const a = checkHandle(val(name, name === "handle" ? db.claim : ""), mine); return a.empty || ui.err[name] ? "" : h`<p class="${a.ok ? "ok" : "err"}" aria-live="polite">${a.ok ?? a.err}</p>`; };
-const pin = (p, { scribble, cap } = {}) => h`<div class="pin m1">
+const pin = (p, { scribble } = {}) => h`<div class="pin m1">
   <figure class="polaroid"><div class="slot">${p?.photo ? h`<img src="${p.photo}" alt="${p.alt ?? ""}">` : p?.name ? h`<span class="letter" aria-hidden="true">${[...p.name][0].toUpperCase()}</span>` : ""}</div></figure>
-  ${scribble ? h`<span class="scribble" aria-hidden="true">About me${I.arrow}</span>` : ""}${cap ? h`<span class="cap" aria-hidden="true">${cap}</span>` : ""}
+  ${scribble ? h`<span class="scribble" aria-hidden="true">About me${I.arrow}</span>` : ""}
 </div>`;
 const topline = (right = "") => h`<header class="top"><a class="word" href="#S1">Porch</a>${right}</header>`;
 const door = (letter, body, right) => h`${topline(right)}<main class="door ${letter === null ? "bare" : ""}">${letter === null ? "" : pin(letter ? { name: letter } : null)}<div class="body">${body}</div></main>`;
@@ -67,26 +67,97 @@ SCREENS.S2 = () => {
   return h`<div class="site ${p.theme === "paper" ? "" : `t-${p.theme}`}"><button class="share" type="button" aria-label="Share this page" data-do="sharePage">${I.share}</button>${pageBody(p)}</div>`;
 };
 
-const claimField = (name, label, mine) => field(name, label, { prefix: true, value: name === "handle" ? db.claim : "", after: answer(name, mine) });
+/* S1: home B from mocks/home (its CSS is built in from there, every class hb-), flipping between three made-up pages */
+const HB_ICON = {
+  yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6.5v11l9-5.5z"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/></svg>',
+  tt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8a4.3 4.3 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.4-1.6z"/></svg>',
+  plain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16-5-5-5-11 0-16z"/></svg>',
+};
+// Made up, every one, as on mocks/home: names, posts, numbers and addresses
+const CREATORS = [
+  { id: "noor", name: "Noor Vale", what: "Potter", theme: "paper", look: "Paper", photo: "%NOOR%", alt: "A drawing of Noor in her studio, holding a bowl", bio: "Small-batch pots. The kiln opens every other Friday.",
+    links: [["plain", "Shop the December kiln", "41 pots, first come"], ["plain", "Saturday wheel class", "Six places a week"], ["yt", "YouTube", "@noorvale.pots"], ["ig", "Instagram", "@noorvale.pots"]] },
+  { id: "sam", name: "Sam Okoro", what: "Filmmaker", theme: "night", look: "Night", photo: "%SAM%", alt: "A drawing of Sam holding a film camera by a lit window", bio: "Short films about people who work while the city sleeps.",
+    links: [["yt", "Watch “Night Bus”", "New short, 12 minutes"], ["plain", "Hire me for a music video", "Booking from March"], ["ig", "Instagram", "@samokoro.films"], ["tt", "TikTok", "@samokoro.films"]] },
+  { id: "northpier", name: "Northpier Coffee", what: "Coffee roaster", theme: "sage", look: "Sage", photo: "%NORTH%", alt: "A drawing of a Northpier Coffee bag and beans on a shelf", bio: "A small roaster by the harbour. We roast on Tuesdays.",
+    links: [["plain", "This week’s beans", "Kenya, washed, 250 g"], ["plain", "A bag every two weeks", "Pause or stop any time"], ["plain", "Find the shop", "4 Quay Street, open 8 to 3"], ["ig", "Instagram", "@northpier.coffee"]] },
+];
+const hbMini = (c) => h`<div class="hb-in">
+  <div class="hb-pin"><div class="hb-polaroid"><div class="hb-slot"><img src="${c.photo}" alt="${c.alt}" width="640" height="640"></div></div><span class="hb-scribble" aria-hidden="true">About me</span>${raw(I.arrow.raw.replace('class="arrow"', 'class="hb-arrow"'))}</div>
+  <p class="hb-who"><b>${c.name}</b><span>${c.bio}</span></p>
+  <ul>${c.links.map(([k, t, l]) => h`<li><i class="hb-${k}" aria-hidden="true">${raw(HB_ICON[k])}</i><span><b>${t}</b><small>${l}</small></span></li>`)}</ul>
+</div>`;
+// The entrances: a part rises once as its section arrives; what has been seen stays seen through every re-render
+const hbSeen = new Set(), hbWatch = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { hbSeen.add(e.target.dataset.watch); e.target.classList.add("hb-seen"); hbWatch.unobserve(e.target); } }, { rootMargin: "0px 0px -12% 0px" });
+const watchHome = () => $$("#app [data-watch]").forEach((e) => !hbSeen.has(e.dataset.watch) && hbWatch.observe(e));
+const hbClaim = (name, id, row) => db.signedIn ? h`<p class="hb-claim">${to("S8", "Go to your page", "hb-btn")}</p>`
+  : h`<form class="hb-claim ${row ? "hb-row" : ""}" data-do="${name === "handle" ? "claim" : "claim2"}" novalidate>
+    <label class="hb-addr" for="${id}"><span aria-hidden="true">${DOMAIN}/</span><input id="${id}" name="${name}" data-in="${name}" value="${val(name, name === "handle" ? db.claim : "")}" aria-label="Your name on Porch" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yourname"></label>
+    <button class="hb-btn" type="submit">Claim it</button>${answer(name) || h`<p class="hb-say"></p>`}</form>`;
 SCREENS.S1 = () => {
   if (!db.open) return SCREENS.S2closed();
-  const r3 = !ui.r2;
-  return h`${topline(db.signedIn ? "" : to("S4", "Sign in"))}<main class="home">
-    <div class="hero"><div>
-      ${ui.deleted ? h`<p class="ok" role="status" style="margin-bottom:18px">Your page is deleted.</p>` : ""}
-      <h1 tabindex="-1">The link you own</h1>
-      <p class="lead">One page for everything you make. Take it with you whenever you like.</p>
-      ${db.signedIn ? h`<p style="margin-top:30px">${to("S8", "Go to your page", "btn")}</p>` : h`<form class="claim" data-do="claim" novalidate>${ui.noscript ? field("handle", "Your name on Porch", { prefix: true }) : claimField("handle", "Your name on Porch")}${btn("Claim it", "", { type: "submit" })}</form>`}
+  const c = CREATORS.find((x) => x.id === (ui.show ?? "noor")), month = noor().posts.map((p) => [p.name, p.views[1], p.clicks[1]]), top = month[0][1], r3 = !ui.r2;
+  const cls = (k, more = "") => raw(`class="hb-chapter hb-${k} ${more} ${hbSeen.has(k) ? "hb-seen" : ""}" data-watch="${k}"`);
+  return h`<div class="homeb"><div class="${ui.noscript || still() ? "" : "hb-js"}"><main>
+  <section ${cls("hero", c.theme === "paper" ? "" : `hb-t-${c.theme}`)} aria-labelledby="hb-h">
+    <div class="hb-panel">
+      <div class="hb-view">
+        <header class="hb-topline"><a class="hb-word" href="#S1" aria-label="Porch, home">Porch</a>${db.signedIn ? "" : h`<a class="hb-txt" href="#S4">Sign in</a>`}</header>
+        <div class="hb-body">
+          ${ui.deleted ? h`<p class="ok" role="status" style="margin-top:24px">Your page is deleted.</p>` : ""}
+          <h1 id="hb-h" class="hb-lines" tabindex="-1"><span class="hb-line"><span data-line style="--i:0">Looks made,</span></span> <span class="hb-line"><span data-line style="--i:1">not filled in</span></span></h1>
+          <p class="hb-lead" data-rise style="--d:6">A free page for the link in your bio, with your photo, your words and the colours of what you make.</p>
+          <div data-rise style="--d:8">${hbClaim("handle", "hb-name1", true)}</div>
+        </div>
+      </div>
+      <div class="hb-low">
+        <div class="hb-swatches" role="group" aria-label="See a page">
+          <p>Three made-up pages</p>
+          ${CREATORS.map((x) => h`<button class="hb-sw hb-t-${x.theme}" type="button" data-do="show:${x.id}" aria-pressed="${x === c ? "true" : "false"}"><img src="${x.photo}" alt="" width="56" height="56"><b>${x.name}</b><span>${x.what} · ${x.look}</span><em>On view</em></button>`)}
+        </div>
+        <div class="hb-stage">
+          <div class="hb-phone" data-ui><div class="hb-mini" aria-live="polite">${hbMini(c)}</div></div>
+          <p class="hb-addr-line">${DOMAIN}/<b>${c.id}</b></p>
+        </div>
+      </div>
     </div>
-    <a class="real" href="#S2?h=stanley">${pin(STANLEY, { cap: "Stanley" })}
-      <ul class="minis" aria-hidden="true">${STANLEY.links.map((l) => h`<li>${mark(l.url)}<span class="name"><b>${l.name}</b><span>${l.line}</span></span>${I.go}</li>`)}</ul>
-      <span class="txt see">See a real page</span></a></div>
-    <section class="cols"><h2>What you get</h2><ul class="gets">
-      <li>Your page is a file you can download, any day, even if we fall out.</li><li>Free means free: your page, stats and a QR code.</li>
-      ${r3 ? h`<li>We email you 30 days and 7 days before a renewal. Cancel in one tap.</li>` : ""}
-      <li>No page is paused without a warning and a week to fix it.</li><li>If Porch ever closes, you get 90 days’ notice.</li></ul></section>
-    <section class="cols"><h2>What it costs</h2><div class="costs"><div><h3>Free</h3><p>Your page, your links, stats, a QR code.</p></div>${r3 ? h`<div><h3>$29 a year</h3><p>Your own domain, no Porch logo, and which app and post sent people.</p></div>` : ""}</div></section>
-    <footer class="homefoot">${to("S4", "Sign in")}${to("S22", "Terms")}${to("S23", "Privacy")}${to("S19", "Report a page")}</footer></main>`;
+  </section>
+  ${r3 ? h`<section ${cls("stats")} aria-labelledby="hb-stats-h">
+    <h2 id="hb-stats-h" data-rise>And see which post sent them</h2>
+    <p data-rise style="--d:1">Give each post its own link. Porch counts who came from which, with no cookies and no addresses kept.</p>
+    <ul class="hb-poster" data-ui aria-label="Noor’s posts, last 30 days">
+      ${month.map(([name, n], i) => h`<li><span class="hb-n">${num(n)}</span><b>${name}</b><span class="hb-bar" aria-hidden="true"><i style="width:${((n / top) * 100).toFixed(1)}%;--d:${i}"></i></span></li>`)}
+      <li class="hb-said">${month[0][0]} sent ${num(top)} people to Noor’s page this month. ${num(month[0][2])} of them tapped a link.</li>
+    </ul>
+  </section>` : ""}
+  <section ${cls("stair")} aria-label="Free, and yours">
+    <ul><li style="--d:0">Free to make.</li><li style="--d:1">Yours to take with you.</li><li style="--d:2">Moving? <a href="#S32">Paste it in.</a></li></ul>
+    <p data-rise style="--d:3">Your page, its stats and a QR code cost nothing. Download everything on any day: the page as a file that opens anywhere, every link and every visit.</p>
+    <div class="hb-files" data-ui data-rise style="--d:4">
+      <p><b>noor-porch.zip</b><span>Downloaded today</span></p>
+      <ul><li><b>index.html</b><span>Her page. Opens without Porch</span></li><li><b>links.csv</b><span>6 links</span></li><li><b>visits.csv</b><span>11,930 visits, a year of them</span></li><li><b>photo.jpg</b><span>The Polaroid</span></li><li><b>profile.json</b><span>Name, bio, theme</span></li></ul>
+    </div>
+  </section>
+  <section ${cls("close")} aria-labelledby="hb-close-h">
+    <div class="hb-say-it">
+      <h2 id="hb-close-h" class="hb-lines"><span class="hb-line"><span data-rise>Pick your</span></span> <span class="hb-line"><span data-rise style="--d:1">name</span></span></h2>
+      <p class="hb-under" data-rise style="--d:2">Your page goes live as soon as you sign up, empty and ready for your photo. You can change the name later.</p>
+    </div>
+    <div class="hb-dialog" data-ui data-rise style="--d:3">
+      <h3>Your name on Porch</h3>
+      ${hbClaim("claim2", "hb-name2")}
+      <p class="hb-fine">Free. No card asked for.</p>
+    </div>
+  </section>
+  </main>
+  <footer ${cls("foot")}>
+    <div class="hb-mark" aria-hidden="true">${[..."Porch"].map((l, i) => h`<span style="--d:${i}">${l}</span>`)}</div>
+    <div class="hb-row">
+      <nav aria-label="Porch"><a href="#S4">Sign in</a><a href="#S22">Terms</a><a href="#S23">Privacy</a><a href="#S19">Report a page</a></nav>
+      <p class="hb-last"><span>Porch, a page for your bio link.</span><span>Every page shown here is made up.</span></p>
+    </div>
+  </footer></div></div>`;
 };
 SCREENS.S2closed = () => h`<div class="site"><button class="share" type="button" aria-label="Share this page" data-do="sharePage">${I.share}</button>${pageBody(STANLEY)}</div>`;
 
@@ -134,7 +205,7 @@ SCREENS.S22 = () => plainPage("Terms and rules", h`<p>These are the rules for ha
     <li id="r-scam">Scams, stolen passwords, or links that install something harmful.</li><li id="r-fake">Pretending to be a person or a company you aren’t.</li><li id="r-child">Anything sexual or harmful involving a child. We report it.</li>
     <li id="r-copy">Someone else’s work, used without their permission.</li><li id="r-law">Anything else against the law.</li></ul>
   <h2 id="process">What we do about it</h2><p>We turn off the one part that breaks a rule, and leave the rest of your page up. If the whole page is the problem, we email you a warning and give you at least 7 days to fix it. Only a person can pause a page, never a machine.</p><p>Every time, we tell you what, why, how we found it, and how to appeal. You can download everything while your page is paused.</p>
-  <h2 id="refunds">Paying, renewing and refunds</h2><p>The paid plan is $29 a year and renews every year until you cancel. We email you 30 days and 7 days before. Within 14 days of any payment you can have all of it back.</p>
+  <h2 id="refunds">Paying, renewing and refunds</h2><p>The paid plan is billed once a year, at the price shown before you pay, and renews every year until you cancel. We email you 30 days and 7 days before. Within 14 days of any payment you can have all of it back.</p>
   <h2 id="copyright">Copyright notices</h2><p>Write to ${HELP} with: the work that’s yours, the address of the page, how we can reach you, a line saying you believe the use isn’t allowed, a line saying what you wrote is true, and your name as a signature.</p>
   <h2 id="data">People who sign up on your page</h2><p>You decide what you collect addresses for; Porch only stores them for you. You’re responsible for what you send. Tell us to delete them and we do.</p>
   <h2 id="closing">If Porch ever closes</h2><p>You get 90 days’ notice by email, your page stays up all that time, and you can download everything.</p>`);

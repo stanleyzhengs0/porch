@@ -74,3 +74,5 @@ button { cursor: pointer; }
   .js .lines [data-line] { translate: 0 105%; animation: line-up .9s var(--out) forwards; animation-delay: calc(var(--i) * 110ms + 120ms); }
   @keyframes line-up { to { translate: none; } }
 }
+/* Reduce Motion: nothing travels, scales or fades; the colours change at once */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; } }
