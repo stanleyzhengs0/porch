@@ -7,7 +7,7 @@ import { marks } from "@/components/marks";
 import { Share } from "@/components/share";
 import { beaconScript } from "@/lib/beacon-script";
 import { firstProfileId, readLinks, readProfile } from "@/db";
-import { alt, contentType as type, size } from "./opengraph-image";
+import { ownerHandle } from "@/lib/handle";
 
 export const dynamic = "force-dynamic"; // read per request, so `next build` needs no database and an edit shows on the next load
 
@@ -16,11 +16,13 @@ type Props = { params: Promise<{ handle?: string }> };
 
 // cache: the metadata and the page share one read per request. `asked` is the path's handle; / has none.
 const profile = cache(async (asked?: string) => {
+  // R1: one owner, so any other handle is the 404, before any read: a probe of random paths costs no query, and the database down doesn't make it a 500
+  if (asked !== undefined && asked.toLowerCase() !== ownerHandle) notFound();
   const id = await firstProfileId();
   if (!id) notFound();
   const [me, links] = await Promise.all([readProfile(id), readLinks(id)]); // one round trip, not two
   if (!me) notFound();
-  if (asked !== undefined && asked.toLowerCase() !== me.handle.toLowerCase()) notFound(); // R1: one owner, so any other handle is the 404
+  if (asked !== undefined && asked.toLowerCase() !== me.handle.toLowerCase()) notFound(); // a database still on an older handle (docs/deploy.md §6)
   // shortcut: drops the query (a hand-typed /StanleyZheng?utm_…); bios and the QR code use the lowercase address
   if (asked !== undefined && asked !== me.handle) permanentRedirect(`/${me.handle}`);
   return { id, me, links };
@@ -33,9 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: me.name,
     description,
     alternates: { canonical: `/${me.handle}` }, // / and /<handle>?qr (#13) are the same page; bios point to /<handle> (#52)
-    // the share card by name: opengraph-image.tsx and twitter-image.tsx beside this page would apply to / alone, not /<handle>
-    openGraph: { title: me.name, description, url: `/${me.handle}`, type: "profile", images: { url: "/opengraph-image", alt, type, ...size } },
-    twitter: { card: "summary_large_image", title: me.name, description, images: { url: "/twitter-image", alt, type, ...size } },
+    openGraph: { title: me.name, description, url: `/${me.handle}`, type: "profile" }, // the card's tags: opengraph-image.tsx, here and in [handle]/
+    twitter: { card: "summary_large_image", title: me.name, description },
   };
 }
 

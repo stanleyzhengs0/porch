@@ -223,12 +223,12 @@ records Vercel asks for; the production OAuth app's homepage and callback change
 
 Order 10 · Size S · #52. The owner decided (2026-12-22) that his page answers at `/stanleyzheng` from R1, so he sets his
 Instagram, TikTok and YouTube bios once and they keep working when R2 makes `/` the product's home. The handle is the first
-profile's, seeded from `handle` in `src/config/porch.ts`; the page, `/qr` and the share read it from the profile.
+profile's, `ownerHandle` in `src/lib/handle.ts`, which `src/config/porch.ts` hands the seed; the page, `/qr` and the share read it from the profile.
 
 1. `/stanleyzheng` serves the owner's page exactly as `/` does: the same content, look, Open Graph image, share button, entrance and stats beacon. `/` keeps serving it unchanged in R1, with no redirect (R2 replaces `/`). *(Playwright; screenshot `e2e/shots/handle-<project>.png`)*
-2. The handle is one place in the code (`porch.handle` in `src/config/porch.ts`, which the seed writes to the first profile), lowercase. `/StanleyZheng` and `/stanleyzheng/` redirect (308) to `/stanleyzheng`. Any other unknown path still answers 404 with the not-found screen. The handle is not a reserved name. *(unit: the seed writes `stanleyzheng`, `isReserved(porch.handle)` is false; Playwright: the redirects and the 404)*
+2. The handle is one place in the code (`ownerHandle` in `src/lib/handle.ts`, which the seed writes to the first profile), lowercase. Any other handle is the 404 before the database is read, so it stays a 404 with the database down. The seed does nothing once any profile exists, so a database seeded before #52 (handle `stanley`) is renamed, not re-seeded (`docs/deploy.md` §6). `/StanleyZheng` and `/stanleyzheng/` redirect (308) to `/stanleyzheng`. Any other unknown path still answers 404 with the not-found screen. The handle is not a reserved name. *(unit: the seed writes `stanleyzheng`, `isReserved(porch.handle)` is false; Playwright: the redirects and the 404)*
 3. The canonical URL of both `/` and `/stanleyzheng` is `PORCH_URL/stanleyzheng`, and so is `og:url`. *(Playwright)*
-4. Share, the copied link and the copy fallback's field give the `/stanleyzheng` address, from `/` too (the query and hash kept, as before). *(Playwright: the share tests)*
+4. Share, the copied link and the copy fallback's field give the `/stanleyzheng` address, from `/` too (the query and hash kept, as before). *(Playwright: the share tests, one from `/?utm_source=x#links`)*
 5. `/qr` encodes `PORCH_URL/stanleyzheng?qr`, so printed codes outlive R2, and the address under it and the code's text alternative read `<host>/stanleyzheng`. A scan still counts once as "QR code", and the address bar drops only the `qr` marker. *(unit: `qr.test.ts`; Playwright: `qr.spec.ts`)*
 6. A visit on either address counts in `/admin/stats` as now, once each; a redirected visit (`/StanleyZheng`) counts once. *(Playwright)*
 7. Lighthouse lists `/stanleyzheng` (public, SEO included), mobile and desktop. *(CI)*

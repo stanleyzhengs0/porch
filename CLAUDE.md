@@ -13,8 +13,8 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 
 | File | Owns |
 |---|---|
-| `src/config/porch.ts` | the seed's input only (the first profile, its handle and its links); nothing else imports it (`portrait.test.ts`: the photo carries no metadata) |
-| `src/app/page.tsx` | the page, read from the database per request: Polaroid with "About me", name, bio, the visible links; its title and description; also at `/<handle>` (`[handle]/page.tsx` re-exports it, #52: the first profile's handle, seeded from `porch.handle`; another case redirects, any other handle is the 404), whose address is its canonical, the share's and the QR code's |
+| `src/config/porch.ts` | the seed's input only (the first profile, its handle and its links); no app code imports it (`portrait.test.ts`: the photo carries no metadata) |
+| `src/app/page.tsx` | the page, read from the database per request: Polaroid with "About me", name, bio, the visible links; its title and description; also at `/<handle>` (`[handle]/` re-exports it and the share card's files, #52: `ownerHandle` in `src/lib/handle.ts`, which the seed writes; another case redirects, any other handle is the 404 before any database read), whose address is its canonical, the share's and the QR code's |
 | `src/app/globals.css` | every style, ported from the mock (tokens, light and dark), and the entrance (CSS animations, no script) |
 | `src/app/layout.tsx` | the font, `metadataBase` |
 | `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line) |
@@ -50,7 +50,7 @@ recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `post
 (the tests set it; Vercel and `next dev` don't need it). Tests never reach GitHub: `playwright.config.ts` and `tools/lighthouse.mjs` set stand-ins.
 
 - Deploying: [`docs/deploy.md`](docs/deploy.md), the runbook. `node tools/start-check.mjs` (after a build) proves a missing env stops the server.
-- `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once. `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
+- `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once (it does nothing once any profile exists; a local database seeded before #52 holds the handle `stanley`: rename it, `UPDATE profiles SET handle = 'stanleyzheng' WHERE handle = 'stanley'`, rather than re-seeding). `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
 - A schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <what>` and commit the new migration; CI fails if the schema and `drizzle/` disagree.
 - `npm run gates` — everything a story must pass: `npm run check` (unit tests, types, build, Playwright with axe), then `npm run lighthouse`. CI runs it on every pull request.
 - `npm run check` — the fast gates, before every commit.

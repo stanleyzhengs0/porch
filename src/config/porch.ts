@@ -1,6 +1,8 @@
 // The first profile, as `npm run db:seed` writes it (src/db/seed.ts); the page reads the database, never this file.
+import { ownerHandle } from "../lib/handle.ts";
+
 export const porch = {
-  handle: "stanleyzheng", // the page is /<handle> (#52): his bios point there, so it outlives R2 making / the product's home; lowercase
+  handle: ownerHandle,
   name: "Stanley Zheng",
   bio: "Software Engineer addicted to coffee and filming my life",
   portrait: { src: "/me.jpg", alt: "Stanley drinking an espresso by a sunny window" },

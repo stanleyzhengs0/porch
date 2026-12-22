@@ -108,6 +108,20 @@ test("the seed makes the first profile and its three links from the config, once
   assert.equal(await firstProfileId(), profiles[0].id);
 });
 
+// #52 QA: a database seeded before the handle changed holds `stanley`; a second seed must not add `stanleyzheng` beside it.
+test("the seed does nothing once any profile exists, whatever its handle", async () => {
+  const count = async () => (await sql`SELECT (SELECT count(*) FROM profiles) AS p, (SELECT count(*) FROM links) AS l`)[0];
+  await sql`UPDATE profiles SET handle = 'stanley'`;
+  try {
+    const was = await count();
+    await seed();
+    assert.deepEqual(await count(), was);
+    assert.deepEqual((await sql`SELECT handle FROM profiles`).map((r) => r.handle), ["stanley"]);
+  } finally {
+    await sql`UPDATE profiles SET handle = 'stanleyzheng'`;
+  }
+});
+
 test("a hit is stored under its profile, and only that profile reads it back", async () => {
   const mine = await firstProfileId();
   const [{ id: other }] = await sql`INSERT INTO profiles (handle, name, bio, portrait, portrait_alt, time_zone)

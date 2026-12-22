@@ -25,8 +25,6 @@ async function seen(page: Page) {
     beacon: await page.locator("script:not([src])").evaluateAll((s) => s.some((e) => e.textContent!.includes('"/api/hit"'))),
     description: await meta("description"),
     ogTitle: await meta("og:title"),
-    ogImage: new URL((await meta("og:image"))!).pathname,
-    twitterImage: new URL((await meta("twitter:image"))!).pathname,
   };
 }
 
@@ -43,9 +41,33 @@ test("the handle's address serves the same page as /, and / is still served, not
   expect(atRoot.name).toBe(me.name);
   expect(atRoot.links.map(([href]) => href)).toEqual(rows.map((l) => l.url));
   expect(atRoot.beacon).toBe(true);
-  expect((await page.request.get(atRoot.ogImage)).headers()["content-type"]).toBe("image/png");
   await page.waitForTimeout(1900); // the entrance settles, the arrow last
   await page.screenshot({ path: `e2e/shots/handle-${info.project.name}.png`, fullPage: true });
+});
+
+// Next's own share-card tags on both addresses: one og:image and one twitter:image each, cache-busted (?<hash>), each a PNG.
+test("both addresses carry the share card's tags once, hashed, and the images load", async ({ page }) => {
+  for (const at of ["/", path]) {
+    await page.goto(at);
+    for (const key of ["og:image", "twitter:image"]) {
+      const tags = page.locator(`meta[name="${key}"], meta[property="${key}"]`);
+      await expect(tags, `${at} ${key}`).toHaveCount(1);
+      const url = new URL((await tags.getAttribute("content"))!);
+      expect(url.search, `${at} ${key}`).toMatch(/^\?[0-9a-f]+$/);
+      const res = await page.request.get(url.pathname + url.search);
+      expect(res.headers()["content-type"], `${at} ${key}`).toBe("image/png");
+    }
+  }
+});
+
+test("an unknown path is the 404 without reading the database, so it stays a 404 when the database is down", async ({ request }, info) => {
+  test.skip(info.project.name !== "desktop-light", "one closed-port server; check once");
+  for (const at of ["/someone-else", "/stanley"]) {
+    const res = await request.get(`http://localhost:3101${at}`);
+    expect(res.status(), at).toBe(404);
+    expect(await res.text(), at).toContain("This page doesn’t exist.");
+  }
+  expect((await request.get(`http://localhost:3101${path}`)).status()).toBe(500); // the owner's page does read it
 });
 
 test("the canonical URL and og:url of both addresses are PORCH_URL/<handle>", async ({ page }) => {

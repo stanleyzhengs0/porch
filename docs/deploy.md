@@ -98,7 +98,10 @@ wrong, nobody gets in (and the server won't start: it must be digits).
    echoed). First find the branch's name, since the root branch may be `main` rather than `production`:
    `neon branches list --project-id gentle-math-75007294` (it lists names, no connection strings). Then, with that name:
    `DATABASE_URL="$(neon connection-string <branch> --project-id gentle-math-75007294)" npm run db:seed`. It writes the first profile and its links from
-   `src/config/porch.ts`; run again, it does nothing, so it never overwrites what you've changed since.
+   `src/config/porch.ts`; run again, it does nothing (once any profile exists), so it never overwrites what you've changed since.
+   A database seeded before #52 holds the handle `stanley`: rename it rather than re-seed, with the same one-command URL,
+   `psql "$(neon connection-string <branch> --project-id gentle-math-75007294)" -c "UPDATE profiles SET handle = 'stanleyzheng' WHERE handle = 'stanley'"`,
+   then check `curl -s -o /dev/null -w "%{http_code}" https://<your domain>/stanleyzheng` prints `200`.
 3. Before the seed, `/` shows the not-seeded state; after it, the page. Previews branched before the seed (from a default
    branch that is production's) are empty too:
    redeploy them, or open a new one.

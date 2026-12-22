@@ -193,6 +193,21 @@ test("share copies the link where there is no share sheet", async ({ page, conte
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(handleUrl(page.url()));
 });
 
+// SPEC 10.4: the share swaps only the path for the handle's; the query (utm_*) and the hash stay.
+test("share keeps the query and the hash, from / and from the handle's address", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  for (const [at, want] of [
+    ["/?utm_source=x#links", `http://localhost:3100/${porch.handle}?utm_source=x#links`],
+    [`/${porch.handle}?utm_source=y&ref=z`, `http://localhost:3100/${porch.handle}?utm_source=y&ref=z`],
+  ]) {
+    await page.goto(at);
+    await page.getByRole("button", { name: "Share this page" }).click();
+    await expect(page.getByRole("status")).toHaveText("Link copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText()), at).toBe(want);
+  }
+});
+
 // #41: a browser that refuses the clipboard (permission denied, an in-app browser), has none, never answers, or refuses the
 // share sheet itself, gets the address to copy by hand.
 const noSheet = () => Object.defineProperty(navigator, "share", { value: undefined });
