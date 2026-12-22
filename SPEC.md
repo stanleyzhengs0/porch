@@ -30,7 +30,9 @@ What a visitor sees, on a phone first (nearly every visit comes from an in-app b
 3. **Three links**, one row each, the whole row tappable (≥ 56pt tall): YouTube, TikTok, Instagram, each with
    its mark, name and handle. They open the platform (new tab on desktop).
 4. **Share**: a button that opens the system share sheet (Web Share API), else copies the link and says
-   "Link copied".
+   "Link copied"; where the browser refuses the clipboard, has none, doesn't answer in 1.5 s, or
+   refuses the share sheet (#41), it shows the page's address in a read-only field, focused and selected, under "Copy this
+   link" (Esc goes back to the button; a tap outside it closes it).
 
 Acceptance:
 - Content from the database, seeded once from `src/config/porch.ts` (`links`, `name`, `bio`, `portrait`, `timeZone`); adding a link is one row.
