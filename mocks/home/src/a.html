@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:">
+<meta name="robots" content="noindex">
+<title>Porch: see which post sent them</title>
+<link rel="icon" href="data:,">
+<style>/*css*/</style>
+<style>
+/* Home A, "Know what works": the quiet instrument. Paper, one ink, the stats blue on the one live thing. */
+:root { --m: 20px; }
+.hero { display: grid; }
+.say-half { padding: max(12px, env(safe-area-inset-top)) var(--m) 56px; display: grid; align-content: start; }
+.topline { display: flex; justify-content: space-between; align-items: center; }
+.hero h1 { margin-top: 13svh; font-size: clamp(44px, 11.6vw, 60px); font-weight: 600; letter-spacing: -.045em; line-height: .98; }
+.lead { margin-top: 22px; max-width: 34ch; font-size: 19px; line-height: 1.45; text-wrap: pretty; }
+.hero .claim { margin-top: 30px; }
+.read-half { background: var(--press); padding: 40px var(--m) 48px; display: grid; justify-items: center; align-content: center; gap: 16px; }
+.note { color: var(--soft); font-size: 15px; text-align: center; max-width: 36ch; }
+
+/* The one live thing: Noor's Posts, from the app's Stats screen (S13) */
+.card { width: min(100%, 440px); padding: 26px 24px 18px; border-radius: 34px; background: var(--raised); }
+.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.card header b { font-weight: 600; font-size: 17px; }
+.card header span { color: var(--soft); font-size: 15px; }
+.totals { margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.totals div { display: flex; flex-direction: column-reverse; }
+.totals dt { color: var(--soft); font-size: 15px; } .totals dd { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -.045em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.card h2 { margin-top: 26px; font-size: 17px; font-weight: 600; }
+.best { margin-top: 6px; min-height: 2.5em; font-size: 23px; font-weight: 500; letter-spacing: -.025em; line-height: 1.22; text-wrap: pretty; }
+.best b { font-weight: 600; } .best .n { white-space: nowrap; }
+.posts { margin-top: 16px; display: grid; gap: 2px; }
+.posts button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: baseline; min-height: 64px; padding: 12px 14px; margin: 0 -14px; width: calc(100% + 28px); border: 0; border-radius: 20px; background: none; text-align: left; transition: background .2s, scale .15s var(--ease); }
+.posts button:hover { background: var(--paper); } .posts button:active { scale: .985; }
+.posts button[aria-pressed="true"] { background: var(--paper); }
+.posts b { font-weight: 500; } .posts .num { font-variant-numeric: tabular-nums; white-space: nowrap; } .posts .num span { color: var(--soft); }
+.bar { grid-column: 1 / -1; height: 10px; }
+.bar i { display: block; height: 100%; min-width: 3px; border-radius: 0 5px 5px 0; background: var(--ink); transform-origin: left; transition: background .3s; }
+[aria-pressed="true"] .bar i { background: var(--bar); }
+.tapped { margin-top: 8px; color: var(--soft); font-size: 15px; }
+
+/* Three pages, in three looks: staggered frames in empty ground */
+.looks { padding: 96px var(--m) 120px; background: var(--raised); display: grid; gap: 56px; }
+.looks .say-it { display: grid; gap: 14px; max-width: 30ch; }
+h2.big { font-size: clamp(32px, 8.4vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
+.looks p { text-wrap: pretty; }
+.shot { display: grid; gap: 12px; align-self: start; }
+.frame { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 28px; }
+.frame .mini { position: absolute; inset: 0 0 auto; min-height: 100%; font-size: clamp(12px, 3.6vw, 16px); }
+.shot figcaption { font-size: 15px; color: var(--soft); }
+.shot figcaption b { color: var(--ink); font-weight: 500; }
+.s1 { width: 78%; } .s2 { width: 88%; justify-self: end; } .s3 { width: 100%; }
+
+/* Free, yours, moving in; then the claim again */
+.close { padding: 120px var(--m) 0; display: grid; gap: 80px; }
+.facts { display: grid; gap: 18px; max-width: 34ch; }
+.facts p:first-child { font-weight: 600; font-size: 21px; letter-spacing: -.015em; }
+.ask { display: grid; gap: 22px; }
+.ask p { font-size: 21px; letter-spacing: -.015em; max-width: 30ch; text-wrap: balance; }
+.foot { margin-top: 16svh; padding: 0 var(--m) max(24px, env(safe-area-inset-bottom)); display: grid; gap: 4px; font-size: 15px; color: var(--soft); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.foot a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+.foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 768px) {
+  :root { --m: 40px; }
+  .hero h1 { font-size: 76px; margin-top: 12svh; }
+  .claim.row { width: min(100%, 580px); grid-template-columns: minmax(0, 1fr) auto; } .claim.row .say { grid-column: 1 / -1; }
+  .looks { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; padding-top: 120px; padding-bottom: 160px; }
+  .looks .say-it { grid-column: 1 / 7; grid-row: 1; margin-bottom: 72px; }
+  .shot { width: auto; justify-self: stretch; }
+  .s1 { grid-column: 1 / 7; grid-row: 2; } .s2 { grid-column: 7 / 13; grid-row: 2; margin-top: 96px; } .s3 { grid-column: 3 / 11; grid-row: 3; margin-top: 64px; }
+  .s3 .frame { aspect-ratio: 3 / 2; }
+  .looks > .gap { display: none; }
+  .frame .mini { font-size: 13px; }
+  .close { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-top: 200px; }
+  .facts { grid-column: 1 / 7; } .ask { grid-column: 7 / 13; align-self: end; }
+  .foot { margin-top: 22svh; }
+}
+@media (min-width: 1100px) {
+  .hero { grid-template-columns: 1fr 1fr; min-height: max(100svh, 760px); }
+  .say-half { padding: 28px var(--m) 64px; grid-template-rows: auto 1fr; }
+  .say-half .body { align-self: center; padding-bottom: 6svh; }
+  .hero h1 { margin-top: 0; font-size: clamp(76px, 6vw, 96px); }
+  .lead { font-size: 21px; }
+  .read-half { padding: 28px var(--m) 40px; }
+  .read-half .signin { justify-self: end; align-self: start; }
+  .looks { padding-top: 160px; padding-bottom: 200px; }
+  .looks .say-it { grid-column: 1 / 6; }
+  .shot { grid-row: 2; }
+  .s1 { grid-column: 1 / 5; } .s2 { grid-column: 5 / 9; margin-top: 120px; } .s3 { grid-column: 9 / 13; margin-top: 240px; }
+  .s3 .frame { aspect-ratio: 3 / 4; }
+  .frame .mini { font-size: 16px; }
+  .facts { grid-column: 2 / 6; } .ask { grid-column: 7 / 12; }
+  .foot { grid-template-columns: 1fr auto 1fr; align-items: center; } .foot nav { gap: 0 24px; } .foot > :last-child { justify-self: end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .posts .bar i { transition: background .3s, scale .7s var(--out); }
+  .js .card:not(.seen) .bar i { scale: 0 1; }
+  .js .frame .in { transition: none; will-change: translate; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-labelledby="h">
+    <div class="say-half" data-watch>
+      <div class="topline"><a class="word" href="#top" aria-label="Porch, home">Porch</a><a class="txt signin-sm" href="../app/index.html#S4">Sign in</a></div>
+      <div class="body">
+        <h1 id="h" class="lines"><span class="line"><span data-line style="--i:0">See which post</span></span><span class="line"><span data-line style="--i:1">sent them</span></span></h1>
+        <p class="lead" data-rise style="--d:6">A free page for the link in your bio. Give each post its own link, and Porch shows you which one brought people in.</p>
+        <form class="claim row" action="../app/index.html#S3" data-rise style="--d:8" novalidate>
+          <label class="addr" for="name1"><span>porch.example/</span><input id="name1" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say1"></label>
+          <button class="btn" type="submit">Claim your name</button>
+          <p class="say" id="say1" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+    <div class="read-half" data-watch>
+      <div class="card" data-ui data-watch>
+        <header><b>Noor Vale’s stats</b><span>Last 30 days</span></header>
+        <dl class="totals"><div><dt>Views</dt><dd>1,684</dd></div><div><dt>Clicks</dt><dd>640</dd></div><div><dt>Click rate</dt><dd>38%</dd></div></dl>
+        <h2 id="posts-h">Posts</h2>
+        <p class="best" aria-live="polite"><b>Kiln opening, December</b> sent <span class="n">486 people.</span></p>
+        <ul class="posts" aria-labelledby="posts-h">
+          <li><button type="button" aria-pressed="true" data-post="0"><b>Kiln opening, December</b><span class="num">486 <span>· 231 clicks</span></span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span></button></li>
+          <li><button type="button" aria-pressed="false" data-post="1"><b>Glaze test that failed</b><span class="num">212 <span>· 58 clicks</span></span><span class="bar" aria-hidden="true"><i style="width:43.6%"></i></span></button></li>
+          <li><button type="button" aria-pressed="false" data-post="2"><b>Studio tour</b><span class="num">148 <span>· 49 clicks</span></span><span class="bar" aria-hidden="true"><i style="width:30.5%"></i></span></button></li>
+          <li><button type="button" aria-pressed="false" data-post="3"><b>Market day</b><span class="num">61 <span>· 19 clicks</span></span><span class="bar" aria-hidden="true"><i style="width:12.6%"></i></span></button></li>
+        </ul>
+        <p class="tapped">231 of them tapped a link on her page.</p>
+      </div>
+      <p class="note">Tap a post. Noor is made up, and so are her numbers.</p>
+    </div>
+  </section>
+
+  <section class="looks" aria-labelledby="looks-h" data-watch>
+    <div class="say-it">
+      <h2 class="big" id="looks-h" data-rise>It looks like your work</h2>
+      <p data-rise style="--d:1">Your photo in a Polaroid, your links as plain pills, in the colours that suit what you make. Three made-up pages: a potter, a filmmaker and a coffee roaster.</p>
+    </div>
+    <figure class="shot s1" data-watch><div class="frame" data-ui data-rise><div class="mini" data-mini="noor"></div></div><figcaption data-rise style="--d:1"><b>porch.example/noor</b> · Paper</figcaption></figure>
+    <figure class="shot s2" data-watch><div class="frame t-night" data-ui data-rise><div class="mini t-night" data-mini="sam"></div></div><figcaption data-rise style="--d:1"><b>porch.example/sam</b> · Night</figcaption></figure>
+    <div class="gap" aria-hidden="true"></div>
+    <figure class="shot s3" data-watch><div class="frame t-sage" data-ui data-rise><div class="mini t-sage" data-mini="northpier"></div></div><figcaption data-rise style="--d:1"><b>porch.example/northpier</b> · Sage</figcaption></figure>
+  </section>
+
+  <section class="close" aria-label="Free, and yours" data-watch>
+    <div class="facts">
+      <p data-rise>Free, and yours to take with you.</p>
+      <p data-rise style="--d:1">The page, its stats and a QR code cost nothing. Download everything on any day: your page as a file that opens anywhere, every link and every visit.</p>
+      <p data-rise style="--d:2">Moving from another page? <a class="txt" href="../app/index.html#S32">Paste it in.</a></p>
+    </div>
+    <div class="ask">
+      <p data-rise style="--d:3">Pick the name people will type to find you.</p>
+      <form class="claim" action="../app/index.html#S3" data-rise style="--d:4" novalidate>
+        <label class="addr" for="name2"><span>porch.example/</span><input id="name2" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say2"></label>
+        <button class="btn" type="submit">Claim your name</button>
+        <p class="say" id="say2" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span>Porch, a page for your bio link</span>
+  <nav aria-label="Porch"><a href="../app/index.html#S4">Sign in</a><a href="../app/index.html#S22">Terms</a><a href="../app/index.html#S23">Privacy</a><a href="../app/index.html#S19">Report a page</a></nav>
+  <span>Every page shown here is made up.</span>
+</footer>
+<script>/*js*/</script>
+<script>
+// Tap a post: the sentence, the blue bar and the clicks line answer.
+const POSTS = [["Kiln opening, December", 486, 231], ["Glaze test that failed", 212, 58], ["Studio tour", 148, 49], ["Market day", 61, 19]];
+const best = document.querySelector(".best"), tapped = document.querySelector(".tapped");
+for (const b of document.querySelectorAll("[data-post]")) b.addEventListener("click", () => {
+  const [name, n, c] = POSTS[b.dataset.post];
+  for (const o of document.querySelectorAll("[data-post]")) o.setAttribute("aria-pressed", String(o === b));
+  best.innerHTML = `<b>${name}</b> sent <span class="n">${n} people.</span>`;
+  tapped.textContent = `${c} of them tapped a link on her page.`;
+});
+// The pages scroll a little inside their frames as the home page scrolls past them.
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const frames = [...document.querySelectorAll(".frame")];
+  let ticking = false;
+  const move = () => { ticking = false; for (const f of frames) { const r = f.getBoundingClientRect(), page = f.querySelector(".mini"), room = page.offsetHeight - f.offsetHeight; if (room <= 0) continue; const t = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height))); page.style.translate = `0 ${-Math.min(room, 260) * t}px`; } };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
+  move();
+}
+</script>
+</body>
+</html>

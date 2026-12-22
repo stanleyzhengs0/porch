@@ -1,0 +1,76 @@
+/* Both home pages: the app's tokens (mocks/app/src/style.css), the claim field, and a creator's page drawn small (.mini). */
+:root {
+  --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6; --track: #dcdcd8;
+  --ink: #161616; --soft: #5c5c5a; --accent: #c8301f;
+  --bar: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --scribble: #ec5300; --tt: #111; --tt-ink: #fff;
+  --sans: "Geist", system-ui, sans-serif; --hand: "Caveat Brush", cursive;
+  --ease: cubic-bezier(.2, .7, .2, 1); --out: cubic-bezier(.16, 1, .3, 1);
+  --edge: color-mix(in srgb, var(--soft) 72%, var(--paper));
+  color-scheme: light;
+}
+.t-paper { --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6; --track: #dcdcd8; --ink: #161616; --soft: #5c5c5a; --bar: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --scribble: #ec5300; --tt: #111; --tt-ink: #fff; }
+.t-night { --accent: #ff5a45; --paper: #121212; --raised: #1e1e1d; --press: #2a2a29; --track: #3a3a38; --ink: #f3f3f2; --soft: #a3a3a0; --bar: #5b7cff; --frame: #2a2a2a; --slot: #333; --scribble: #ff6a00; --tt: #f3f3f2; --tt-ink: #111; }
+.t-sage { --accent: #b3261e; --paper: #e6ebe1; --raised: #f7faf4; --press: #d9e0d2; --track: #c6cfbd; --ink: #18211a; --soft: #4c5a4c; --bar: #2f6b3f; --frame: #f9fbf6; --slot: #cdd6c6; --scribble: #2f6b3f; }
+.t-sky { --paper: #e3eaf2; --raised: #f7fafd; --press: #d4deea; --track: #bfccdb; --ink: #131c28; --soft: #465468; --bar: #1f55c4; --frame: #fbfcfe; --slot: #c9d5e3; --scribble: #1f55c4; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, svg { display: block; }
+p, h1, h2, h3, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--paper); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.word { display: inline-flex; align-items: center; min-height: 44px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; color: inherit; text-decoration: none; }
+.txt { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); transition: text-decoration-color .2s; }
+.txt:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+/* The claim: porch.example/ then the name, one pill; the ink pill beside it */
+.claim { display: grid; gap: 10px; width: min(100%, 460px); }
+.addr { display: flex; align-items: center; min-height: 56px; padding: 0 22px; border: 1.5px solid var(--edge); border-radius: 28px; background: var(--raised); font-size: 18px; cursor: text; transition: border-color .2s; }
+.addr span { color: var(--soft); white-space: nowrap; }
+.addr input { flex: 1; min-width: 0; width: 0; height: 54px; padding: 0; border: 0; background: none; outline: none; font-weight: 500; font-size: inherit; }
+.addr input::placeholder { color: color-mix(in srgb, var(--soft) 70%, var(--raised)); opacity: 1; }
+.addr:focus-within { border-color: var(--ink); outline: 3px solid color-mix(in srgb, var(--ink) 18%, transparent); outline-offset: 2px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 10px 28px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: 17px; text-decoration: none; transition: background .2s, scale .15s var(--ease); }
+.btn:hover { background: color-mix(in srgb, var(--ink) 84%, var(--paper)); }
+.btn:active { scale: .97; }
+.say { min-height: 24px; font-size: 15px; font-weight: 500; }
+.say.no { color: var(--accent); }
+
+/* A creator's page drawn small. Everything in em, so the frame sets the scale with font-size */
+.mini { container: mini / inline-size; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.4; transition: background .45s var(--ease), color .45s var(--ease); }
+.mini .in { width: min(100%, 22em); margin: 0 auto; padding: 2.6em 1.25em 2em; display: grid; justify-items: center; }
+.mini .pin { position: relative; width: 11.5em; rotate: -2deg; }
+.mini .polaroid { padding: .86em .83em 2.5em; background: var(--frame); transition: background .45s; }
+.mini .slot { aspect-ratio: 1; background: var(--slot); overflow: hidden; }
+.mini .slot img { width: 100%; height: 100%; object-fit: cover; }
+.mini .scribble { position: absolute; left: 8%; bottom: 2.2%; font: 400 1.75em/1 var(--hand); color: var(--scribble); white-space: nowrap; rotate: -4deg; }
+.mini .arrow { position: absolute; left: calc(100% + .3em); top: 16%; width: 1.5em; overflow: visible; }
+.mini .arrow path { fill: none; stroke: var(--scribble); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mini .who { margin-top: 1.4em; text-align: center; display: grid; gap: .3em; }
+.mini .who b { font-size: 1.5em; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+.mini .who span { max-width: 17em; text-wrap: balance; }
+.mini ul { margin-top: 1.6em; width: 100%; display: grid; gap: .6em; }
+.mini li { display: grid; grid-template-columns: 2.6em 1fr; align-items: center; gap: .8em; min-height: 4em; padding: .65em 1.2em .65em .7em; border-radius: 2em; background: var(--raised); transition: background .45s; }
+.mini li i { width: 2.6em; height: 2.6em; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-style: normal; transition: background .45s; }
+.mini li i svg { width: 1.3em; height: 1.3em; }
+.mini li i.plain { background: var(--track); color: var(--ink); }
+.mini li i.yt { background: #ff0033; color: #fff; } .mini li i.ig { background: #d62976; color: #fff; } .mini li i.tt { background: var(--tt); color: var(--tt-ink); }
+.mini li b { display: block; font-weight: 500; font-size: 1.04em; line-height: 1.25; }
+.mini li small { display: block; color: var(--soft); font-size: .86em; }
+
+/* Entrances: content is visible without script; with it, parts rise in order as their section arrives */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-rise] { opacity: 0; translate: 0 24px; transition: opacity .7s var(--out), translate .9s var(--out); transition-delay: calc(var(--d, 0) * 80ms); }
+  .js .seen [data-rise], .js [data-rise].seen { opacity: 1; translate: none; }
+  .lines .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+  .lines [data-line] { display: block; }
+  .js .lines [data-line] { translate: 0 105%; animation: line-up .9s var(--out) forwards; animation-delay: calc(var(--i) * 110ms + 120ms); }
+  @keyframes line-up { to { translate: none; } }
+}

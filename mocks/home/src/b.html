@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:">
+<meta name="robots" content="noindex">
+<title>Porch: looks made, not filled in</title>
+<link rel="icon" href="data:,">
+<style>/*css*/</style>
+<style>
+/* Home B, "Looks like you": colour chapters. The first chapter takes the colours of whichever creator is on view. */
+:root { --m: 20px; --r: 28px; --blue: #2a4fd6; --orange: #ec5300; }
+body { background: #fff; }
+.chapter { position: relative; overflow: hidden; }
+
+/* Hero: the view (a creator's colours, their page in a phone) and the swatch column that changes it */
+.hero { display: grid; }
+.panel { background: var(--paper); transition: background .5s var(--ease); }
+.view { background: var(--paper); color: var(--ink); transition: background .5s var(--ease), color .5s var(--ease); padding: max(12px, env(safe-area-inset-top)) var(--m) 40px; display: grid; gap: 0; }
+.topline { display: flex; justify-content: space-between; align-items: center; }
+.hero h1 { margin-top: 9svh; font-size: clamp(46px, 12.4vw, 64px); font-weight: 600; letter-spacing: -.045em; line-height: .98; }
+.lead { margin-top: 20px; max-width: 32ch; font-size: 19px; line-height: 1.45; text-wrap: pretty; }
+.hero .claim { margin-top: 28px; }
+.swatches { --ring: var(--ink); display: grid; gap: 8px; padding: 0 var(--m) 28px; background: var(--paper); transition: background .5s var(--ease); }
+.swatches p { color: var(--soft); font-size: 15px; transition: color .5s; }
+.sw { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; min-height: 64px; padding: 10px 22px; border: 0; border-radius: var(--r); background: var(--paper); color: var(--ink); text-align: left; transition: scale .15s var(--ease), translate .3s var(--out); }
+.sw img { display: none; }
+.sw b { font-weight: 600; font-size: 17px; } .sw span { color: var(--soft); font-size: 15px; grid-column: 1; }
+.sw em { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-size: 15px; font-weight: 500; opacity: 0; transition: opacity .3s; }
+.sw[aria-pressed="true"] em { opacity: 1; }
+.sw { border: 2px solid transparent; } .sw[aria-pressed="true"] { border-color: var(--ring); }
+.sw:hover { translate: 0 -2px; } .sw:active { scale: .98; }
+.view .sw, .swatches .sw { outline-offset: 3px; }
+.stage { padding: 8px var(--m) 48px; display: grid; justify-items: center; }
+.phone { width: min(100%, 330px); height: 600px; border: 10px solid var(--track); border-radius: 48px; overflow: hidden; position: relative; background: var(--paper); transition: border-color .5s, background .5s; }
+.phone .mini { position: absolute; inset: 0 0 auto; min-height: 100%; font-size: 15px; transition: opacity .22s var(--ease), background .5s, color .5s; }
+.phone .mini.out { opacity: 0; }
+.phone + p { margin-top: 14px; font-size: 15px; color: var(--soft); text-align: center; transition: color .5s; }
+
+/* Stats, short: Noor's posts drawn at poster size on the blue */
+.stats { background: var(--blue); color: #fff; padding: 88px var(--m) 0; min-height: 86svh; display: grid; align-content: start; }
+.stats h2, .close h2 { font-size: clamp(32px, 8.6vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; max-width: 14ch; }
+.stats > p { margin-top: 16px; max-width: 36ch; font-size: 17px; }
+.poster { margin-top: 48px; font-size: 17px; }
+.poster li { display: grid; grid-template-columns: 2.6em 1fr; gap: .25em .6em; align-items: baseline; padding-bottom: 1.1em; }
+.poster b { font-weight: 600; font-size: 1.5em; letter-spacing: -.03em; line-height: 1.1; white-space: nowrap; }
+.poster .n { font-size: 1.5em; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.poster b { font-weight: 400; }
+.poster .bar { grid-column: 2 / -1; height: .5em; }
+.poster .bar i { display: block; height: 100%; background: #fff; border-radius: 0 .25em .25em 0; transform-origin: left; }
+.poster li:not(:first-child) .bar i { background: rgb(255 255 255 / .45); }
+.poster .said { display: block; padding: .4em 0 0 2.6em; font-size: 17px; max-width: 40em; }
+
+/* Free, yours, moving in: three lines down a stair */
+.stair { background: #161616; color: #f3f3f2; padding: 104px var(--m) 72px; min-height: 80svh; display: grid; align-content: center; gap: 56px; }
+.stair > ul { display: grid; gap: .2em; text-wrap: balance; font-size: clamp(30px, 8.2vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
+.stair > ul > li:nth-child(2) { padding-left: 4vw; } .stair > ul > li:nth-child(3) { padding-left: 8vw; }
+.stair > ul a { display: inline-block; line-height: max(44px, 1.05em); color: inherit; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; text-decoration-color: var(--orange); }
+.stair > ul a:hover { text-decoration-color: currentColor; }
+.stair > p { max-width: 40ch; font-size: 17px; }
+.files { width: 100%; max-width: 400px; padding: 22px 22px 12px; border-radius: 30px; background: #1e1e1d; color: #f3f3f2; font-size: 15px; }
+.files p { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; } .files p b { font-weight: 600; } .files span { color: #a3a3a0; }
+.files li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: baseline; padding: 11px 0; } .files li b { font-weight: 500; } .files li span { text-align: right; }
+
+/* Claim: the first screen of sign-up, already open, on the orange */
+.close { background: var(--orange); color: #161616; padding: 88px var(--m) 72px; display: grid; gap: 40px; }
+.close h2 { font-size: clamp(56px, 15vw, 64px); line-height: .94; letter-spacing: -.05em; }
+.close .under { margin-top: 18px; max-width: 34ch; font-size: 17px; }
+.dialog { width: 100%; max-width: 440px; padding: 28px 24px 22px; border-radius: 34px; background: var(--raised); color: var(--ink); display: grid; gap: 16px; }
+.dialog h3 { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.dialog .claim { width: 100%; }
+.dialog .btn { width: 100%; }
+.dialog .fine { font-size: 15px; color: var(--soft); }
+
+/* The mark, built from blocks */
+.foot { padding: 64px var(--m) max(28px, env(safe-area-inset-bottom)); display: grid; gap: 40px; }
+.mark { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: end; height: 22svh; min-height: 150px; }
+.mark span { display: grid; place-items: end start; padding: 0 .1em .02em; height: var(--h); border-radius: 18px; font-size: clamp(56px, 16vw, 240px); font-weight: 600; letter-spacing: -.05em; line-height: .8; overflow: hidden; }
+.mark span:nth-child(1) { --h: 100%; background: #e6ebe1; color: #18211a; } .mark span:nth-child(2) { --h: 78%; background: #161616; color: #f3f3f2; }
+.mark span:nth-child(3) { --h: 90%; background: var(--blue); color: #fff; } .mark span:nth-child(4) { --h: 66%; background: #e3eaf2; color: #131c28; }
+.mark span:nth-child(5) { --h: 84%; background: var(--orange); color: #161616; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.foot a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; color: var(--ink); text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.foot .last { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: 15px; color: var(--soft); }
+
+@media (min-width: 768px) {
+  :root { --m: 32px; }
+  .hero h1 { font-size: 80px; }
+  .claim.row { width: min(100%, 580px); grid-template-columns: minmax(0, 1fr) auto; } .claim.row .say { grid-column: 1 / -1; }
+  .low { display: grid; grid-template-columns: 300px 1fr; align-items: center; background: var(--paper); transition: background .5s var(--ease); padding-bottom: 40px; }
+  .swatches { padding: 0 0 0 var(--m); }
+  .stats { padding-top: 120px; }
+  .poster { font-size: 28px; margin-top: 64px; }
+  .stair > ul { font-size: 52px; } .stair > ul > li:nth-child(2) { padding-left: 8vw; } .stair > ul > li:nth-child(3) { padding-left: 16vw; }
+  .close { padding: 120px var(--m) 96px; min-height: 84svh; }
+  .close h2 { font-size: 88px; }
+  .foot .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 40px; align-items: center; }
+}
+@media (min-width: 1100px) {
+  :root { --m: 40px; }
+  .hero { padding: 10px; grid-template-columns: minmax(0, 1fr) 380px 248px; height: max(100svh, 760px); }
+  .panel { display: contents; }
+  .view { grid-column: 1; grid-row: 1; padding: 28px var(--m) 48px; grid-template-rows: auto 1fr; border-radius: var(--r) 0 0 var(--r); }
+  .stage { grid-column: 2; grid-row: 1; background: var(--paper); transition: background .5s var(--ease); }
+  .swatches { grid-column: 3; grid-row: 1; }
+  .view .body { align-self: center; }
+  .hero h1 { margin-top: 0; font-size: clamp(80px, 6.6vw, 104px); }
+  .lead { font-size: 21px; }
+  .low { display: contents; }
+  .stage { padding: 28px var(--m) 28px 0; align-content: center; }
+  .phone { width: 340px; height: min(640px, calc(100svh - 150px)); }
+  .swatches { padding: 0; gap: 0; grid-template-rows: auto repeat(3, 1fr); background: #fff; }
+  .swatches p { padding: 22px 22px 14px; color: #5c5c5a; }
+  .sw { border-radius: 0; align-content: start; grid-template-columns: 1fr; padding: 22px; gap: 2px; }
+  .sw img { display: block; grid-row: auto; width: 72px; height: 72px; border-radius: 6px; margin-bottom: 14px; rotate: -3deg; outline: 5px solid var(--frame); }
+  .sw b, .sw span { grid-column: 1; align-self: auto; }
+  .sw:last-child { border-radius: 0 0 var(--r) 0; } .swatches p { border-radius: 0 var(--r) 0 0; }
+  .sw em { grid-row: auto; grid-column: 1; margin-top: auto; padding-top: 12px; }
+  .sw:hover { translate: none; filter: brightness(.97); }
+  .sw, .sw[aria-pressed="true"] { border: 0; }
+  .stats { min-height: 92svh; padding: 140px var(--m) 0; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .stats h2, .stats > p { grid-column: 1 / 6; }
+  .stats h2 { font-size: 40px; }
+  .poster { grid-column: 6 / 13; grid-row: 1 / span 3; margin: 0; font-size: clamp(26px, 2.5vw, 38px); padding-top: 24px; }
+  .stair { min-height: 100svh; padding: 120px 4vw 56px; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 48px; align-content: stretch; }
+  .stair > ul { align-self: center; }
+  .stair > p { grid-row: 2; align-self: end; }
+  .files { grid-column: 2; grid-row: 1; align-self: center; }
+  .stair > ul { font-size: clamp(56px, 4.4vw, 64px); }
+  .stair > ul > li:nth-child(2) { padding-left: 8vw; } .stair > ul > li:nth-child(3) { padding-left: 16vw; }
+  .close { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; min-height: 92svh; padding: 140px var(--m) 72px; }
+  .close .say-it { grid-column: 1 / 6; } .close .dialog { grid-column: 7 / 11; align-self: center; }
+  .close h2 { font-size: clamp(80px, 6.6vw, 104px); }
+  .mark { height: 34svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .poster .bar i { scale: 0 1; transition: scale 1.1s var(--out); transition-delay: calc(var(--d, 0) * 120ms + 200ms); }
+  .js .stats.seen .poster .bar i { scale: 1 1; }
+  .js .stair > ul > li { opacity: 0; translate: -40px 0; transition: opacity .8s var(--out), translate 1s var(--out); transition-delay: calc(var(--d) * 140ms); }
+  .js .stair.seen > ul > li { opacity: 1; translate: none; }
+  .js .mark span { translate: 0 30%; opacity: 0; transition: translate .9s var(--out), opacity .6s var(--out); transition-delay: calc(var(--d) * 70ms); }
+  .js .foot.seen .mark span { translate: none; opacity: 1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="chapter hero" aria-labelledby="h">
+    <div class="panel">
+      <div class="view" data-watch>
+        <div class="topline"><a class="word" href="#top" aria-label="Porch, home">Porch</a><a class="txt" href="../app/index.html#S4">Sign in</a></div>
+        <div class="body">
+          <h1 id="h" class="lines"><span class="line"><span data-line style="--i:0">Looks made,</span></span><span class="line"><span data-line style="--i:1">not filled in</span></span></h1>
+          <p class="lead" data-rise style="--d:6">A free page for the link in your bio, with your photo, your words and the colours of what you make.</p>
+          <form class="claim row" action="../app/index.html#S3" data-rise style="--d:8" novalidate>
+            <label class="addr" for="name1"><span>porch.example/</span><input id="name1" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say1"></label>
+            <button class="btn" type="submit">Claim your name</button>
+            <p class="say" id="say1" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+      <div class="low">
+        <div class="swatches" role="group" aria-label="See a page">
+          <p>Three made-up pages</p>
+          <button class="sw t-paper" type="button" data-show="noor" aria-pressed="true"><img data-face="noor" alt="" width="56" height="56"><b>Noor Vale</b><span>Potter · Paper</span><em>On view</em></button>
+          <button class="sw t-night" type="button" data-show="sam" aria-pressed="false"><img data-face="sam" alt="" width="56" height="56"><b>Sam Okoro</b><span>Filmmaker · Night</span><em>On view</em></button>
+          <button class="sw t-sage" type="button" data-show="northpier" aria-pressed="false"><img data-face="northpier" alt="" width="56" height="56"><b>Northpier Coffee</b><span>Coffee roaster · Sage</span><em>On view</em></button>
+        </div>
+        <div class="stage">
+          <div class="phone" data-ui><div class="mini" data-mini="noor" aria-live="polite"></div></div>
+          <p class="addr-line">porch.example/<b>noor</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter stats" aria-labelledby="stats-h" data-watch>
+    <h2 id="stats-h" data-rise>And see which post sent them</h2>
+    <p data-rise style="--d:1">Give each post its own link. Porch counts who came from which, with no cookies and no addresses kept.</p>
+    <ul class="poster" data-ui aria-label="Noor’s posts, last 30 days">
+      <li><span class="n">486</span><b>Kiln opening, December</b><span class="bar" aria-hidden="true"><i style="width:100%;--d:0"></i></span></li>
+      <li><span class="n">212</span><b>Glaze test that failed</b><span class="bar" aria-hidden="true"><i style="width:43.6%;--d:1"></i></span></li>
+      <li><span class="n">148</span><b>Studio tour</b><span class="bar" aria-hidden="true"><i style="width:30.5%;--d:2"></i></span></li>
+      <li><span class="n">61</span><b>Market day</b><span class="bar" aria-hidden="true"><i style="width:12.6%;--d:3"></i></span></li>
+      <li class="said">Kiln opening, December sent 486 people to Noor’s page this month. 231 of them tapped a link.</li>
+    </ul>
+  </section>
+
+  <section class="chapter stair" aria-label="Free, and yours" data-watch>
+    <ul>
+      <li style="--d:0">Free to make.</li>
+      <li style="--d:1">Yours to take with you.</li>
+      <li style="--d:2">Moving? <a href="../app/index.html#S32">Paste it in.</a></li>
+    </ul>
+    <p data-rise style="--d:3">Your page, its stats and a QR code cost nothing. Download everything on any day: the page as a file that opens anywhere, every link and every visit.</p>
+    <div class="files" data-ui data-rise style="--d:4">
+      <p><b>noor-porch.zip</b><span>Downloaded today</span></p>
+      <ul>
+        <li><b>index.html</b><span>Her page. Opens without Porch</span></li>
+        <li><b>links.csv</b><span>6 links</span></li>
+        <li><b>visits.csv</b><span>11,930 visits, a year of them</span></li>
+        <li><b>photo.jpg</b><span>The Polaroid</span></li>
+        <li><b>profile.json</b><span>Name, bio, theme</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter close" aria-labelledby="close-h" data-watch>
+    <div class="say-it">
+      <h2 id="close-h" class="lines"><span class="line"><span data-rise>Pick your</span></span><span class="line"><span data-rise style="--d:1">name</span></span></h2>
+      <p class="under" data-rise style="--d:2">Your page goes live as soon as you sign up, empty and ready for your photo. You can change the name later.</p>
+    </div>
+    <div class="dialog" data-ui data-rise style="--d:3">
+      <h3>Your name on Porch</h3>
+      <form class="claim" action="../app/index.html#S3" novalidate>
+        <label class="addr" for="name2"><span>porch.example/</span><input id="name2" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="say2"></label>
+        <p class="say" id="say2" aria-live="polite"></p>
+        <button class="btn" type="submit">Claim your name</button>
+      </form>
+      <p class="fine">Free. No card asked for.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot" data-watch>
+  <div class="mark" aria-hidden="true"><span style="--d:0">P</span><span style="--d:1">o</span><span style="--d:2">r</span><span style="--d:3">c</span><span style="--d:4">h</span></div>
+  <div class="row">
+    <nav aria-label="Porch"><a href="../app/index.html#S4">Sign in</a><a href="../app/index.html#S22">Terms</a><a href="../app/index.html#S23">Privacy</a><a href="../app/index.html#S19">Report a page</a></nav>
+    <p class="last"><span>Porch, a page for your bio link.</span><span>Every page shown here is made up.</span></p>
+  </div>
+</footer>
+<script>/*js*/</script>
+<script>
+// Flip the view: the hero takes the creator's colours and the phone shows their page.
+const THEMES = ["t-night", "t-sage"], hero = document.querySelector(".hero"), page = document.querySelector(".phone .mini"), line = document.querySelector(".addr-line b");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+for (const b of document.querySelectorAll("[data-show]")) b.addEventListener("click", () => {
+  const c = CREATORS.find((x) => x.id === b.dataset.show);
+  if (b.getAttribute("aria-pressed") === "true") return;
+  for (const o of document.querySelectorAll("[data-show]")) o.setAttribute("aria-pressed", String(o === b));
+  hero.classList.remove(...THEMES); if (c.theme !== "paper") hero.classList.add(`t-${c.theme}`);
+  const swap = () => { page.innerHTML = mini(c); page.scrollTop = 0; line.textContent = c.id; page.classList.remove("out"); };
+  if (still.matches) return swap();
+  page.classList.add("out"); setTimeout(swap, 220);
+});
+</script>
+</body>
+</html>
