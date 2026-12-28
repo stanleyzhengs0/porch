@@ -31,6 +31,8 @@ New, beyond answering complaints: a separate link per post or video that shows w
 
 ## 2. Releases
 
+**Changing (the owner, 2026-12-28):** the first version is the page plus profile and link customization; analytics comes next; selling is cut; pricing and payment come last. The new order is in [`docs/app/growth.md`](app/growth.md) §0 and §5. The table below is the old order until the stories are re-planned.
+
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
 | **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; the owner's page at `/` and `/stanleyzheng`, where the owner's bios point; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |

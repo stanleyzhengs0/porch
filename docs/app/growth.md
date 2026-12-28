@@ -9,6 +9,20 @@ three research notes, read on 2026-12-28, which cite every claim:
 
 The name is still open (Porch, Outro, Postcode, Perch). This doc says "Porch".
 
+## 0. The owner's direction (2026-12-28)
+
+This overrides the order and pricing below where they differ.
+
+- **First version: simple.** A page, sign-up, and customizing your profile and your links:
+  - **Profile:** the photo as a Polaroid card or a plain circle; a sharp or soft (bokeh) circle edge; a background
+    colour; a banner behind the photo.
+  - **Links:** shape, fill, colour, and app icons, for all links, and a colour for one link.
+- **Analytics is the main selling point**, built next. Visits and per-post links are counted from the first version
+  so that, when the stats screens ship, they have a history to show (stats can't show a past nobody recorded).
+- **Selling is cut** (EARN below). The owner doesn't see it fitting the product, and the research shows no edge there.
+- **Pricing and payment come at the very end.** Nothing in the first version or in analytics is locked behind a plan.
+  §6 stays as research for then, not a decision.
+
 ## 1. The idea in one line
 
 **Porch shows a creator which post sent each fan, for free, and then helps them keep, prove and (only if asked)
@@ -113,7 +127,10 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
 - **Competition:** Linktree's verified kit is a Pro+ feature, needs 50 views in 90 days, and has no per-post
   proof. Beacons' kit is free but doesn't say how its numbers are checked.
 
-### EARN (R8, only if creators ask)
+### EARN: cut (the owner, 2026-12-28)
+
+Kept as a record of what it would take.
+
 
 - **Build:** Stripe Connect onboarding; **direct charges with Stripe carrying losses**, so the creator's account
   takes refunds and disputes, and Stripe handles identity checks, negative balances and 1099-Ks; webhooks; file
@@ -147,21 +164,22 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
 
 ## 5. Releases, updated
 
-| Release | Adds | New in this plan |
+The owner's order from §0. Release numbers here replace the ones in `docs/plan.md` §2 once the stories are re-planned.
+
+| Release | Adds | Notes |
 |---|---|---|
-| R1 Go live | Your page, stats, QR | — |
+| R1 Go live | Your page, visit counting, QR | Done but the domain |
 | Gate | 15–20 creator conversations | New questions (§7) |
-| R2 Anyone can have a page | Sign-up, editor, a link per post, free stats | Bio-swap helper and story links (§3); the scaling story; DMCA agent; age line |
-| Payment check | 5 creators prepay | At the founding price |
-| R3 Worth paying for | Paid plan: 12 months of per-post history, compare posts, domain, no logo | Founding $29, listed $39–48 (§6) |
-| R4 Easy to switch | Themes, scheduled links, Linktree import, broken-link alerts | — |
+| R2 Anyone can have a page | Sign-up (handles build the page), the editor, profile and link customization, a link per post, QR, full download, account deletion, safety | Counting runs quietly; no stats screens yet. The scaling story; DMCA agent; age line |
+| R3 Analytics | Which post sent them, which app, country and device, longer history, comparing posts, the Monday email and the swap reminder | The main selling point. All free until pricing |
+| R4 Easy to switch | Scheduled links, Linktree import, broken-link alerts | — |
 | R5 Grow | YouTube video, fan sign-ups | — |
-| **R6 Keep** | Email your fans | New: the KEEP layer, behind its gate |
-| **R7 Prove** | Media kit from measured and pulled numbers | New: start app reviews during R6 |
-| **R8 Earn** | Tips, downloads, bookings, no Porch fee | New: only if creators ask and Stripe approves |
-| Later | Teams and agencies; Europe; a phone app | New |
+| Later | Email your fans, the media kit, teams; Europe; a phone app | Each behind its gate (§4) |
+| Last | Pricing and payment | The payment check, then a paid plan (§6) |
 
 ## 6. Pricing
+
+**Decided last (§0).** What follows is research for then, not a plan.
 
 | Plan | Price | Includes |
 |---|---|---|
