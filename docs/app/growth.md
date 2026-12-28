@@ -151,6 +151,15 @@ Kept as a record of what it would take.
 - **Competition:** Linktree $588/yr for 9 pages; Stan $3,000/yr; Campsite $14/mo; Beacons none. A middle price
   fits.
 
+### MEETING IN PERSON (the owner, 2026-12-28)
+
+The owner wants a bump: two phones touch, the card moves across. What a phone allows, checked 2026-12-28:
+
+- **iPhone to iPhone works today, with no app.** With a web page open in Safari, holding two iPhones on iOS 17 or later together AirDrops that page ([MacStories](https://www.macstories.net/stories/ios-and-ipados-17-the-macstories-review/14/); Apple's [AirDrop help](https://support.apple.com/en-eg/HT204144) names holding devices together). So S12 lives at the page's QR address, and the bump hands over the page itself (SHARE-5). To check by hand on two iPhones, from Safari and from a home-screen copy.
+- **NameDrop can't carry it.** It shares only a name, the phone number or email picked, and the Contact Poster ([Apple](https://support.apple.com/guide/personal-safety/ips97e16d3b1/web)), so no link.
+- **Our own bump can't be built on the web, and barely in an app.** Web NFC runs only in Chrome on Android, and Safari opposes it ([caniuse](https://caniuse.com/webnfc)). iPhone apps get phone-to-phone NFC only for payments and keys, and in the EEA ([Apple](https://developer.apple.com/support/hce-transactions-in-apps)); an app's own bump would need both people to have the app.
+- **Later, if creators ask: a tap card or sticker.** An NFC tag holding the QR address opens the page on any recent iPhone or Android with no app. Chrome on Android can write one from S11 with Web NFC. It's a physical product, so it goes to the creator conversations first (question 9).
+
 ### Everywhere, before R2 opens sign-up
 
 | Must-do | Cost | Who |
@@ -207,6 +216,7 @@ its way.** Before that, it's the owner's project.
 6. Would you pay $39–48 a year for your own domain, no logo and a year of stats?
 7. Do you work with a manager or agency?
 8. The headline test (plan §2, the gate): which of "A beautiful page for your links, free" and "See which post sent them" made you want to sign up? Count sign-ups per headline, not answers.
+9. Do you meet people in person who should see your page? Would you carry a card or sticker they could tap with their phone?
 
 ## 8. Still unknown
 

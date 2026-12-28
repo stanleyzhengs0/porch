@@ -152,8 +152,8 @@ States: uploading (the photo at 60% until saved) · small **"This photo is small
 In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · **"Share"** (the phone's own share sheet, beside "Copy") · **"Put it in your bio"**: three short steps each for Instagram, TikTok and YouTube, with TikTok's note **"TikTok shows the Website field only on some accounts."** · **"A link for each post"** (S29).
 States: copied **"Copied"** · suspended: the code stays, the banner explains.
 
-#### S12. QR code, full screen, `/admin/share/qr` (`/qr` goes here)
-For showing a phone in person (#13). The code large on white, the name, the address, **"Close"**. Fits 320×568 without scrolling; dark mode keeps the white ground.
+#### S12. In person, `/{handle}/qr` signed in as the page's owner (`/admin/share/qr` and `/qr` go here)
+For showing a phone in person (#13). The code large on white, the name, the address, **"Close"**. On an iPhone, one line under the address: **"On iPhone? Hold the top of your phone to theirs."** Because the screen sits at the QR code's own address, iOS's "Bringing devices together" AirDrops that address, and the other phone opens the page as a scan does. Anyone else at this address gets S2, counted as **"In person"**. Fits 320×568 without scrolling; dark mode keeps the white ground.
 
 #### S13. Stats, `/admin/stats`
 Today's screen, for each account. In order: range toggle **"7 days" "30 days" "12 months"** · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"**. All of it for every page, from R3; nothing is behind a plan until pricing (R6) is decided.
@@ -226,9 +226,9 @@ Plain text pages in the page column, each with **"Last changed {date}"**. Terms 
 Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check the spelling, or make this one yours."**, **"Claim {handle}"** when the name is free (never for a deleted or held one), else **"Go to Porch"**.
 
 #### S31. Look, `/admin/look`
-Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Above the parts, **"Start from a look"**: six small pages drawn with your own photo and name (Paper, Cream, Sage, Sky, Blush, Night), each setting the photo frame, background and link style in one tap; the parts below then fine-tune it. Under the parts, line **"Every look here is free, and stays free."** Text on every background and link fill takes ink or white, whichever reads better.
-- **Profile:** **"Photo"**: **"Polaroid"** or **"Circle"** (circle first) · **"Circle edge"**: **"Sharp"** or **"Soft"** (a blurred rim; off while Polaroid is picked) · **"Background"**: Paper ("Light by day, dark by night."), Cream, Sage, Sky, Blush, Night, **"From my photo"** (your photo, blurred and darkened behind everything; its text takes white or ink by the photo's brightness; greyed out with **"Add a photo first"** while there is none) · **"Banner behind your photo"**: **"Off"** or **"On"** (a photo, uploaded as S10's is, or the background's darker shade).
-- **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: **"Show"** or **"Hide"** · **"Accounts as icons"**: **"Off"** or **"On"** (off at first; on, links to Instagram, TikTok, YouTube, X, Threads, Facebook, Snapchat, Pinterest, Twitch, Spotify and email become a row of marks under the bio) · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
+Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Above the parts, **"Start from a look"**: six small pages drawn with your own photo and name (Paper, Lilac, Sage, Sky, Blush, Night), each setting the photo frame, background and link style in one tap; the parts below then fine-tune it. Under the parts, line **"Every look here is free, and stays free."** Text on every background and link fill takes ink or white, whichever reads better. Settings are drawn on the grey ground in white cards, one card per setting. A setting with styles to pick (photo frame, banner, shape, fill) is a row of small drawn tiles, each a picture of the result with its name under it; a colour is a row of round swatches; an on/off setting is a switch. A row holds as many tiles as the table gives it and scrolls sideways once they pass the screen's width, the next one peeking in (LOOK-7).
+- **Profile:** **"Photo"**: tiles **"Circle"**, **"Soft circle"** (a blurred rim), **"Polaroid"** (circle first) · **"Background"**: Paper ("Light by day, dark by night."), Lilac, Sage, Sky, Blush, Night, **"From my photo"** (your photo, blurred and darkened behind everything; its text takes white or ink by the photo's brightness; greyed out with **"Add a photo first"** while there is none) · **"Banner"**: tiles **"None"**, **"Colour"** (the background's darker shade), **"Photo"** (uploaded as S10's is). A banner runs behind the top four fifths of the photo, so only its lower edge sits on the background, never half of it.
+- **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: a switch, on at first · **"Accounts as icons"**: a switch (off at first; on, links to Instagram, TikTok, YouTube, X, Threads, Facebook, Snapchat, Pinterest, Twitch, Spotify and email become a row of marks under the bio) · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
 
 States: failed: the old pick returns with "That didn't save. Try again." · suspended: can't change · no photo: the preview uses the empty slot.
 
@@ -427,7 +427,8 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | SHARE-1 | S11 copies and shares the address, says how to put it in each bio, and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Porch's address | unit, e2e |
 | SHARE-2 | A QR code keeps working after a handle change | The old file's address still reaches the page, and counts | e2e, one project |
 | SHARE-3 | S12 shows the code full screen, readable by a phone in light and dark | A decoder reads the screenshots; the owner scans it once | e2e, owner |
-| SHARE-4 | A scan counts as "QR code" | S13 lists it under "Where they came from" (the operator's page in R2, every page from R3) | e2e, one project |
+| SHARE-5 | Two iPhones held together on S12 hand over the page | S12 is the page's QR address; signed in as the owner it shows the code, anyone else lands on S2 and counts as "In person"; the hand check: two iPhones on iOS 17 or later, S12 open in Safari, held top to top, the other lands on S2 | e2e, owner |
+| SHARE-4 | A scan, or phones held together, counts as "In person" | S13 lists it under "Where they came from" (the operator's page in R2, every page from R3) | e2e, one project |
 | POST-1 | Anyone makes, copies and deletes a link per post | S29's words; `posts.csv` joins the download; the address part is made from the name, unique on the page, never a reserved name, and can't be edited after | e2e, unit |
 | POST-2 | A post link shows the page itself and counts the visit and its taps to that post, with no cookie | S13's "Posts" lists views and clicks per post; the page's canonical address is the plain one | e2e |
 | POST-3 | A post link never breaks | Deleted or mistyped: it still opens the page | e2e, one project |
@@ -504,11 +505,12 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
-| LOOK-1 | A person starts from one of six looks, then styles the profile: Polaroid or circle, a sharp or soft circle edge, one of six backgrounds, a banner or none; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
+| LOOK-1 | A person starts from one of six looks, then styles the profile: circle, soft circle or Polaroid, one of seven backgrounds, no banner, a colour banner or a photo banner; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
 | LOOK-2 | A person styles the links: shape, fill, colour and app icons for all, and an own colour for one | S31's Links and S9's colour; each on S2, and one link in its own colour among the rest | e2e, shot |
 | LOOK-4 | A look a person has is never taken away or put behind a plan later | S31 says **"Every look here is free, and stays free."**; S22 says the same; a seeded account using every choice keeps its page unchanged across a plan change | e2e |
 | LOOK-5 | Accounts as icons turns account links into a row of marks | On: those links leave the list and show in the row in their order, each a 44px target named "{Platform}, {handle}" for VoiceOver; off: they are links again; a link the platform list doesn't know stays a link | e2e, shot |
 | LOOK-6 | "From my photo" draws the page over the creator's own photo, blurred | The photo at 640px is blurred and darkened by the server, and served like the photo (PAGE-6); text on it meets LOOK-3 on its brightest part; removing the photo moves the page to Paper | e2e, shot, unit |
+| LOOK-7 | A new style or setting is a row in one table, not a new screen | Each setting's choices come from one table (id, name, its tile's drawing, the default); S31 draws whatever the table holds, scrolling a row sideways past the screen's width; a page stores its look as setting → choice id, and a choice that is unknown or retired draws the setting's default, so no page ever breaks; adding a choice to the table in a test shows it on S31 and S2 with no other change | unit, shot |
 | LOOK-3 | Every background and link colour is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, link text on each fill (ink or white, picked by contrast) for all six link colours on all six backgrounds, computed from the tokens in §6 | unit |
 | TIME-1 | A link shows from and until the times set, in the page's time zone | The second before and after each edge; the spring hour that doesn't exist moves forward; the autumn hour that happens twice takes the first; a tap on an ended link still open in a tab counts | unit, e2e |
 | TIME-2 | S8 and S9 say when a link will show or ended | Their words, in the page's zone | e2e, shot |
@@ -543,7 +545,7 @@ Walked against §2 for missing screens and states. Each is one Playwright test i
 | J2 | First visit to a live page | S1 (claim "maya") → S3 → S5 → email E1 → S6 → S7 → S8 empty → S9 (add) → S10 (photo) → preview → S11 (copy) → S2 |
 | J3 | The same with GitHub, and with a hidden GitHub email | S3 → GitHub → S7 (or its email step) → S8 |
 | J4 | Coming back | S4 → E1 → S6 → S8; link expired → S6 expired → S5 |
-| J5 | Meeting someone | S11 → S12 → their phone → S2; later S13 "QR code" |
+| J5 | Meeting someone | S11 → S12 → their phone (a scan, or two iPhones held together) → S2; later S13 "In person" |
 | J6 | Changing the name | S14 → S15 → old address still opens S2 |
 | J7 | Paying | S13 (free row) → S26 → Stripe → S27 → S26 paid → S30 → records → E15 → own domain opens S2 |
 | J8 | Learning which video worked | S11 (S29) → link in a video → S2 → S13 "Posts" |
@@ -601,20 +603,20 @@ Checked 2026-12-21 against the sources linked. **"Lawyer"** means Porch's readin
 | Porch checks its own TXT record as well as Vercel's | Vercel asks for one only [when another Vercel account uses the domain](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains), which wouldn't stop one Porch account taking another's |
 | "About me" has an off switch | It suits a person, not every shop or band |
 | Photos live in Postgres, 640px, under 150 KB | No extra account, and they are in the same backup and isolation test. Move them out if the database passes 5 GB |
-| Five themes became S31's choices: two photo styles, two edges, six backgrounds, a banner, and link shape, fill and colour | The owner, 2026-12-28: basic choices for the profile and the links, the Polaroid not the default |
+| Five themes became S31's choices: three photo frames, seven backgrounds, three banners, and link shape, fill and colour; each a table row (LOOK-7) | The owner, 2026-12-28: basic choices for the profile and the links, the Polaroid not the default |
 | Paper follows the visitor's light or dark setting; the other five look the same for everyone | The creator picked that look |
 
-**The backgrounds' tokens** (contrast computed 2026-12-21; the lowest text ratio on any ground is 5.18. Blush added 2026-12-28: its lowest is 4.84, the accent on `--press`). Paper and Night use `globals.css`'s two existing sets.
+**The backgrounds' tokens** (contrast computed 2026-12-21; the lowest text ratio on any ground is 5.18. Blush added 2026-12-28: its lowest is 4.84, the accent on `--press`. Lilac replaced Cream 2026-12-28, at the owner's word: its lowest is 5.82, the accent on `--press`). Paper and Night use `globals.css`'s two existing sets.
 
-| Token | Cream | Sage | Sky | Blush |
+| Token | Lilac | Sage | Sky | Blush |
 |---|---|---|---|---|
-| `--paper` | #f6efe2 | #e6ebe1 | #e3eaf2 | #f4e4e1 |
-| `--raised` | #fffaf0 | #f7faf4 | #f7fafd | #fff7f5 |
-| `--press` | #ece3d2 | #d9e0d2 | #d4deea | #ebd6d2 |
-| `--track` | #ddd2bd | #c6cfbd | #bfccdb | #dcc3be |
-| `--ink` | #2a1f16 | #18211a | #131c28 | #2b1714 |
-| `--soft` | #6b5a49 | #4c5a4c | #465468 | #6e4f4a |
-| `--accent`, `--bar` | #a8401c | #2f6b3f | #1f55c4 | #9e3b2a |
-| `--frame` | #fffdf7 | #f9fbf6 | #fbfcfe | #fffaf9 |
-| `--slot` | #e0d5c2 | #cdd6c6 | #c9d5e3 | #e2c9c4 |
-| `--scribble` | #b84a12 | #2f6b3f | #1f55c4 | #9e3b2a |
+| `--paper` | #efebf5 | #e6ebe1 | #e3eaf2 | #f4e4e1 |
+| `--raised` | #faf8fd | #f7faf4 | #f7fafd | #fff7f5 |
+| `--press` | #e3ddee | #d9e0d2 | #d4deea | #ebd6d2 |
+| `--track` | #cfc6df | #c6cfbd | #bfccdb | #dcc3be |
+| `--ink` | #1d1828 | #18211a | #131c28 | #2b1714 |
+| `--soft` | #574e69 | #4c5a4c | #465468 | #6e4f4a |
+| `--accent`, `--bar` | #5b3fa8 | #2f6b3f | #1f55c4 | #9e3b2a |
+| `--frame` | #fdfcff | #f9fbf6 | #fbfcfe | #fffaf9 |
+| `--slot` | #d8d0e6 | #cdd6c6 | #c9d5e3 | #e2c9c4 |
+| `--scribble` | #5b3fa8 | #2f6b3f | #1f55c4 | #9e3b2a |

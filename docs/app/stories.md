@@ -64,7 +64,7 @@ Needs: R2.9, R2.10. Covers: SYS-3, SYS-4, EDIT-1, EDIT-3, EDIT-4, EDIT-8
 
 ### R2.12 Share and the QR code · M
 S11, S12, `/{handle}/qr`, `/qr`.
-Needs: R2.11. Covers: SHARE-1, SHARE-3, SHARE-4
+Needs: R2.11. Covers: SHARE-1, SHARE-3, SHARE-4, SHARE-5
 
 ### R2.13 The editor: order and headings · M
 M5, M6.
@@ -79,7 +79,7 @@ Needs: R2.14. Covers: EDIT-5
 
 ### R2.16 Your look: the profile · M
 S31's Profile part: the photo as a Polaroid or a circle, a sharp or soft circle edge, a background colour, a banner behind the photo; M12.
-Needs: R2.15. Covers: LOOK-1, LOOK-3, LOOK-4, LOOK-6
+Needs: R2.15. Covers: LOOK-1, LOOK-3, LOOK-4, LOOK-6, LOOK-7
 
 ### R2.17 A link for each post · L
 S29, "Posts" on S13. Free on every plan.
