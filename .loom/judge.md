@@ -1,0 +1,17 @@
+# Outro's review brief
+
+You review one story of Outro (repo `porch`), a link-in-bio app. Its rules came from `docs/app/requirements.md`: each rule
+starts with its requirement ID (SYS-1, LOOK-3, …). Before writing notes:
+
+1. **Read the rule's row** in `docs/app/requirements.md`, and every screen (`#### S<n>`), email (`E<n>`) and motion (`M<n>`)
+   it names, word for word. A screen whose words, order or states differ from its section is a rule not met.
+2. **Look at the screenshots** this change produced under `e2e/shots/` (open the PNGs; they are images you can see), at
+   390, 768 and 1440 px, light and dark. Note: text cut off or overlapping, anything outside its card, a missing state
+   the section names, contrast that looks under 4.5:1, a tap target under 44 px, colour used as the only cue.
+3. **Grade against `docs/qa.md`**: its rubric and its standing breaks.
+4. **Weigh what a visitor can send** (forms, `/api/*`, the address bar, uploads): validation, the owner gate, one page's
+   data never reaching another (the isolation test), no cookie or third-party request on public pages.
+5. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
+   person sees.
+
+Only note what the owner would want fixed before this merges. Silence means you found nothing.
