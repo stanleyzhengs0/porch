@@ -121,14 +121,14 @@ A link row, left to right: drag handle · platform mark · name and address · o
 
 | State | What it shows |
 |---|---|
-| Empty | **"Add your first link."** / **"Paste any address: a channel, a shop, a song."**; from R4 also **"Coming from Linktree? Bring your links"** (→ S32) |
+| Empty | Three next steps, each gone once done: **"Add a photo"** (→ S10), **"Add your first link"** (→ S9), **"Pick a look"** (→ S31, once R2.16 ships); no progress bar, no plan. Under them **"Paste any address: a channel, a shop, a song."**; from R4 also **"Coming from Linktree? Bring your links"** (→ S32) |
 | Limit (100 links) | "Add a link" is off, with **"That's 100 links, the most a page can have. Delete one to add another."** |
 | Deleted a link | Toast for 6 s: **"{name} deleted"**, **"Undo"** |
 | Every link hidden | **"All your links are hidden, so visitors see only your photo and bio."** |
 | Preview open (phone) | The page fills the screen with **"Close"**; links in it don't open and nothing is counted |
 
 #### S9. A link, a sheet over S8 (`/admin?link={id}`, or `new`)
-A bottom sheet on a phone, a panel in the column on wider screens. In order: heading **"New link"** or the link's name · **"Address"** · **"Name"** (prefilled from the platform) · **"Small line under it"** (optional, prefilled with the @handle when the address has one) · **"Colour"** (R2: **"Same as my other links"** or one of S31's colours) · **"Show on my page"** switch · schedule (R4): **"Show from"**, **"Hide after"**, line **"Times are in {New York} time."** · **"Done"** · **"Delete link"**.
+A bottom sheet on a phone, a panel in the column on wider screens. In order: heading **"New link"** or the link's name · **"Address"** · **"Name"** (prefilled from the platform only while it is empty; changing the address never renames a link) · **"Small line under it"** (optional, prefilled with the @handle when the address has one) · **"Colour"** (R2: **"Same as my other links"** or one of S31's colours) · **"Show on my page"** switch · schedule (R4): **"Show from"**, **"Hide after"**, line **"Times are in {New York} time."** · **"Done"** · **"Delete link"**.
 
 | State | Words |
 |---|---|
@@ -144,12 +144,12 @@ A bottom sheet on a phone, a panel in the column on wider screens. In order: hea
 | Nothing typed and closed | No link is made |
 
 #### S10. Profile, a sheet over S8 (`/admin?profile`)
-Heading **"Your photo, name and bio"** · the photo, framed as S31 says, with **"Change photo"** / **"Remove"** · **"Describe the photo"** (help: "Read aloud to people who can't see it.") · **"Name"** (60) · **"Bio"** (160, in the last 20, **"{n} letters left"**) · switch **"Show 'About me' by the photo"** · **"Time zone"** · **"Done"**.
+Heading **"Your photo, name and bio"** · the photo, framed as S31 says, with **"Change photo"** (a new photo opens a crop step shaped like the frame: drag to place, pinch or slide to size, **"Use photo"**; the banner gets the same, wide) / **"Remove"** · **"Describe the photo"** (help: "Read aloud to people who can't see it.") · **"Name"** (60) · **"Bio"** (160, in the last 20, **"{n} letters left"**) · switch **"Show 'About me' by the photo"** · **"Time zone"** · **"Done"**.
 
-States: uploading (the photo at 60% until saved) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"** · removed: toast **"Photo removed"**, **"Undo"**.
+States: uploading (the photo at 60% until saved) · small **"This photo is small and may look blurry. Use it anyway, or pick a bigger one."** (under 400px wide, or 1200px for a banner) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"** · removed: toast **"Photo removed"**, **"Undo"**.
 
 #### S11. Share, `/admin/share`
-In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · **"A link for each post"** (S29).
+In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · **"Share"** (the phone's own share sheet, beside "Copy") · **"Put it in your bio"**: three short steps each for Instagram, TikTok and YouTube, with TikTok's note **"TikTok shows the Website field only on some accounts."** · **"A link for each post"** (S29).
 States: copied **"Copied"** · suspended: the code stays, the banner explains.
 
 #### S12. QR code, full screen, `/admin/share/qr` (`/qr` goes here)
@@ -226,7 +226,7 @@ Plain text pages in the page column, each with **"Last changed {date}"**. Terms 
 Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check the spelling, or make this one yours."**, **"Claim {handle}"** when the name is free (never for a deleted or held one), else **"Go to Porch"**.
 
 #### S31. Look, `/admin/look`
-Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Under the parts, line **"Every look here is free, and stays free."**
+Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Above the parts, **"Start from a look"**: six small pages drawn with your own photo and name (Paper, Cream, Sage, Sky, Blush, Night), each setting the photo frame, background and link style in one tap; the parts below then fine-tune it. Under the parts, line **"Every look here is free, and stays free."** Text on every background and link fill takes ink or white, whichever reads better.
 - **Profile:** **"Photo"**: **"Polaroid"** or **"Circle"** (circle first) · **"Circle edge"**: **"Sharp"** or **"Soft"** (a blurred rim; off while Polaroid is picked) · **"Background"**: Paper ("Light by day, dark by night."), Cream, Sage, Sky, Blush, Night · **"Banner behind your photo"**: **"Off"** or **"On"** (a photo, uploaded as S10's is, or the background's darker shade).
 - **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: **"Show"** or **"Hide"** · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
 
@@ -405,11 +405,11 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
 | EDIT-1 | A person adds, changes, hides and deletes a link, and the public page changes on the next load | Each done on a phone and a desktop project; S8 and S9 words match | e2e, shot |
-| EDIT-2 | Links reorder by dragging and by keyboard | Touch drag, mouse drag and "Move up"/"Move down" each save; two tabs reordering at once lose no link | e2e |
+| EDIT-2 | Links reorder by dragging and by keyboard, and only the handle starts a drag | Touch drag, mouse drag and "Move up"/"Move down" each save; a swipe that starts anywhere but the handle scrolls and moves nothing; two tabs reordering at once lose no link | e2e |
 | EDIT-3 | A deleted link can be undone for 6 s and keeps its place and clicks | Undo restores both; without undo, S13 shows "Deleted links" | e2e, one project |
 | EDIT-4 | Every change says whether it is saved, and none is lost | Failing save: the text stays, "Not saved. Try again" works; leaving with unsaved text asks first | e2e |
 | EDIT-5 | The live preview is the real page's own components and follows each keystroke | Preview and public page hold the same text and order; no visit is counted; links in it don't open | e2e, shot |
-| EDIT-6 | The profile sheet changes name, bio, photo, its description, "About me" and the time zone | Each shows on the public page; limits and errors match S10 | e2e, shot |
+| EDIT-6 | The profile sheet changes name, bio, photo (cropped to its frame, small ones warned), its description, "About me" and the time zone | Each shows on the public page; limits and errors match S10 | e2e, shot |
 | EDIT-7 | Pasting an address names the platform | 12 platforms by host, look-alike hosts (`youtube.com.evil.test`) get the plain mark | unit |
 | EDIT-8 | A page holds up to 100 links; text limits are S9's and S10's | The 101st is refused on the server too; over-long text is refused, not cut | unit, e2e |
 | URL-1 | A link's address is `https`, `http`, `mailto` or `tel`, public, with no username or password | A table with `javascript:`, `JaVa\tscript:`, `data:`, `file:`, `vbscript:`, `intent:`, `//host`, localhost, private and link-local addresses in every notation, `user@host`; bare `example.com` becomes `https://example.com` | unit |
@@ -423,7 +423,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | STAT-3 | Every page also shows which app sent people, where they came from, and 12 months | `?days=365` gives twelve months by month; visits counted since R2 are there | unit, e2e |
 | STAT-4 | The source app is named from the browser's own label or the referring site, and only the name is stored | A table of real in-app user agents (Instagram, TikTok, YouTube, Facebook, X, LinkedIn, Snapchat, Pinterest); an unknown one is "Direct"; no user agent, IP or full referrer in any row | unit |
 | STAT-5 | A flood of false visits can't take the page or another account's stats down | The hit endpoint refuses bodies over 2 KB and bots, as today; the per-network limit is set in Vercel's firewall | unit, owner |
-| SHARE-1 | S11 copies the address and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Porch's address | unit, e2e |
+| SHARE-1 | S11 copies and shares the address, says how to put it in each bio, and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Porch's address | unit, e2e |
 | SHARE-2 | A QR code keeps working after a handle change | The old file's address still reaches the page, and counts | e2e, one project |
 | SHARE-3 | S12 shows the code full screen, readable by a phone in light and dark | A decoder reads the screenshots; the owner scans it once | e2e, owner |
 | SHARE-4 | A scan counts as "QR code" | S13 lists it under "Where they came from" (the operator's page in R2, every page from R3) | e2e, one project |
@@ -503,10 +503,10 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
-| LOOK-1 | A person styles the profile: Polaroid or circle, a sharp or soft circle edge, one of six backgrounds, a banner or none; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
+| LOOK-1 | A person starts from one of six looks, then styles the profile: Polaroid or circle, a sharp or soft circle edge, one of six backgrounds, a banner or none; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
 | LOOK-2 | A person styles the links: shape, fill, colour and app icons for all, and an own colour for one | S31's Links and S9's colour; each on S2, and one link in its own colour among the rest | e2e, shot |
 | LOOK-4 | A look a person has is never taken away or put behind a plan later | S31 says **"Every look here is free, and stays free."**; S22 says the same; a seeded account using every choice keeps its page unchanged across a plan change | e2e |
-| LOOK-3 | Every background and link colour is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, link text on each fill, computed from the tokens in §6 | unit |
+| LOOK-3 | Every background and link colour is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, link text on each fill (ink or white, picked by contrast) for all six link colours on all six backgrounds, computed from the tokens in §6 | unit |
 | TIME-1 | A link shows from and until the times set, in the page's time zone | The second before and after each edge; the spring hour that doesn't exist moves forward; the autumn hour that happens twice takes the first; a tap on an ended link still open in a tab counts | unit, e2e |
 | TIME-2 | S8 and S9 say when a link will show or ended | Their words, in the page's zone | e2e, shot |
 | CHK-1 | The server fetches a user's address only through one guarded function | Refused: any port but 80 and 443; private, loopback, link-local (169.254.169.254), carrier, reserved and multicast addresses, v4 and v6, mapped and in odd notations; a public name resolving to one; a name that changes between the check and the connection; the same on each of at most 5 redirects. It sends no cookie, stops at 10 s, reads no body and never shows what came back | unit |
