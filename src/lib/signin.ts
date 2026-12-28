@@ -2,7 +2,7 @@
 // @auth/core (next-auth itself won't load outside Next); src/auth.ts hands the same config to NextAuth.
 import GitHub from "@auth/core/providers/github";
 import type { AuthConfig } from "@auth/core";
-import { authAdapter } from "../db/index.ts";
+import { authAdapter, profileOfUser, tieFirstProfile } from "../db/index.ts";
 
 // The owner is GitHub's numeric id, never the login or email, which the account holder can change. Unset means nobody.
 export function isOwner(provider: string | undefined, githubId: unknown, owner = process.env.OWNER_GITHUB_ID?.trim()) {
@@ -36,7 +36,11 @@ export const authConfig = () => ({
   pages: { signIn: "/login", error: "/login" },
   callbacks: {
     signIn: ({ account, profile }) => isOwner(account?.provider, profile?.id), // false: no user, account or session row, and ?error=AccessDenied
-    // only what owner() needs: no session token, user id or email in /api/auth/session's answer
-    session: async ({ session, user }: { session: { expires: Date }; user: { id: string } }) => ({ expires: session.expires.toISOString(), owner: await holdsOwnerAccount(user.id) }),
+    // no session token, user id or email in /api/auth/session's answer; the page a user owns is src/auth.ts's owner(), from the session row (R2.1)
+    session: async ({ session, user }: { session: { expires: Date }; user: { id: string } }) => {
+      const owner = await holdsOwnerAccount(user.id);
+      if (owner && !(await profileOfUser(user.id))) await tieFirstProfile(user.id); // R1's seeded page becomes the operator's, once
+      return { expires: session.expires.toISOString(), owner };
+    },
   },
 }) satisfies AuthConfig;

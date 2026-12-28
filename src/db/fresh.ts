@@ -20,7 +20,10 @@ export const recreate = (url: string) => admin(url, async (sql) => {
   await sql`DROP DATABASE IF EXISTS ${sql(nameOf(url))} WITH (FORCE)`;
   await sql`CREATE DATABASE ${sql(nameOf(url))}`;
 });
-export const migrate = (url: string) => execFileSync("npx", ["drizzle-kit", "migrate"], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, DATABASE_URL: url } });
+// A test that runs another test file after migrating (accounts.test.ts runs isolation.test.ts) must not hand down node:test's marker:
+// with it, the inner `node --test` skips every file and exits 0, a pass that checked nothing. Dropped here, in a test's before(),
+// not on import: node:test reads it once, when a file's first test is made, to choose how it reports to the runner above it.
+export const migrate = (url: string) => (delete process.env.NODE_TEST_CONTEXT, execFileSync("npx", ["drizzle-kit", "migrate"], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, DATABASE_URL: url } }));
 
 
 if (import.meta.main) {
@@ -32,7 +35,7 @@ if (import.meta.main) {
   if (state !== "bare") {
     const { seed } = await import("./seed.ts");
     const { close, db } = await import("./client.ts");
-    const { links, profiles } = await import("./schema.ts");
+    const { handles, links, profiles } = await import("./schema.ts");
     const { eq } = await import("drizzle-orm");
     await seed();
     if (state === "empty") await db().update(links).set({ visible: false });
@@ -43,6 +46,7 @@ if (import.meta.main) {
     }
     if (state === "edit") {
       const [p] = await db().insert(profiles).values({ handle: "other", name: "Other", bio: "", portrait: "", portraitAlt: "", timeZone: "UTC" }).returning();
+      await db().insert(handles).values({ name: "other", profileId: p.id });
       await db().insert(links).values({ profileId: p.id, platform: "youtube", label: "Theirs", handle: "@other", url: "https://example.com/", position: 0 });
     }
     await close();

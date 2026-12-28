@@ -6,48 +6,28 @@ import { test, expect } from "@playwright/test";
 import { readdirSync } from "node:fs";
 import { join, sep } from "node:path";
 import { randomUUID } from "node:crypto";
-import postgres from "postgres";
 import { authAdapter, close } from "../src/db/index.ts";
+import { end, insertClick, insertLinks, makePage, removePage, snapshot as rows } from "../src/db/testing.ts";
 import { cookie, ownerSession } from "./owner.ts";
 
-const sql = postgres(process.env.DATABASE_URL!, { onnotice: () => {} });
 const tag = randomUUID().slice(0, 8);
 type Account = { userId: string; token: string; id: number; handle: string; name: string; links: number[]; labels: string[] };
 let a: Account, b: Account;
 
-// A page tied to the user, written as the schema holds it: profiles.handle and handles.name point at each other,
-// so the two rows go in one transaction with the constraints deferred.
+// A page tied to the user, written as the schema holds it (src/db/testing.ts: profiles.handle and handles.name point at each other).
 async function makeAccount(who: string, github: string): Promise<Account> {
   const token = await ownerSession(randomUUID(), github);
   const user = await authAdapter().getUserByAccount!({ provider: "github", providerAccountId: github });
   const handle = `iso${who}${tag}`, name = `Isolation ${who.toUpperCase()} ${tag}`;
-  const cols = new Set((await sql`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'profiles'`).map((c) => c.column_name as string));
-  const values: Record<string, unknown> = { handle, name, bio: `${name} bio`, time_zone: "UTC", user_id: user!.id };
-  if (cols.has("portrait")) values.portrait = "/me.jpg";
-  if (cols.has("portrait_alt")) values.portrait_alt = `${name} portrait`;
-  const id = await sql.begin(async (tx) => {
-    await tx`SET CONSTRAINTS ALL DEFERRED`;
-    const [{ id }] = await tx`SELECT nextval(pg_get_serial_sequence('profiles', 'id'))::int AS id`;
-    await tx`INSERT INTO handles (name, profile_id) VALUES (${handle}, ${id})`;
-    await tx`INSERT INTO profiles ${tx({ id, ...values })}`;
-    return id as number;
-  });
+  const id = await makePage({ handle, name, bio: `${name} bio`, time_zone: "UTC", user_id: user!.id });
   const labels = [`${name} first link`, `${name} second link`];
-  const links = (await sql`INSERT INTO links ${sql(labels.map((label, position) => ({ profile_id: id, platform: "youtube", label, handle: "@" + handle, url: `https://${handle}.test/${position}`, position, visible: true })))} RETURNING id`).map((r) => r.id as number);
-  await sql`INSERT INTO hits (profile_id, ts, kind, link_id, source, device) VALUES (${id}, now(), 'click', ${links[0]}, ${handle + ".test"}, 'phone')`;
+  const links = await insertLinks(labels.map((label, position) => ({ profile_id: id, platform: "youtube", label, handle: "@" + handle, url: `https://${handle}.test/${position}`, position, visible: true })));
+  await insertClick(id, links[0], handle + ".test");
   return { userId: user!.id, token, id, handle, name, links, labels };
 }
 
 // Every row of A's, in every table with a profile_id, the profile itself, and A's login, to the byte.
-async function snapshot(p: Account) {
-  const owned = (await sql`SELECT DISTINCT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id' ORDER BY 1`).map((r) => r.table_name as string);
-  return JSON.stringify({
-    profile: await sql`SELECT x::text FROM profiles x WHERE id = ${p.id}`,
-    rows: await Promise.all(owned.map((t) => sql`SELECT string_agg(x::text, E'\n' ORDER BY x::text) FROM ${sql(t)} x WHERE profile_id = ${p.id}`)),
-    user: await sql`SELECT x::text FROM users x WHERE id = ${p.userId}`,
-    sessions: await sql`SELECT x::text FROM sessions x WHERE user_id = ${p.userId} ORDER BY 1`,
-  });
-}
+const snapshot = (p: Account) => rows(p.id, p.userId);
 
 // Every /admin page and route handler, as a URL pattern: [segment] stays a placeholder to fill with A's ids.
 const adminDir = join(import.meta.dirname, "../src/app/admin");
@@ -68,16 +48,10 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   for (const p of [a, b].filter(Boolean)) {
-    await sql`DELETE FROM hits WHERE profile_id = ${p.id}`;
-    await sql`DELETE FROM links WHERE profile_id = ${p.id}`;
-    await sql.begin(async (tx) => {
-      await tx`SET CONSTRAINTS ALL DEFERRED`;
-      await tx`DELETE FROM profiles WHERE id = ${p.id}`;
-      await tx`DELETE FROM handles WHERE profile_id = ${p.id}`;
-    });
+    await removePage(p.id);
     await authAdapter().deleteUser!(p.userId);
   }
-  await sql.end();
+  await end();
   await close();
 });
 

@@ -3,7 +3,8 @@ import { sql } from "drizzle-orm";
 import { boolean, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const profiles = pgTable("profiles", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  // by default, not always (R2.1): a page and its first name (handles) go in one transaction, so the id can be taken from the sequence first
+  id: integer().primaryKey().generatedByDefaultAsIdentity(),
   handle: text().notNull(),
   name: text().notNull(),
   bio: text().notNull(),
@@ -11,9 +12,19 @@ export const profiles = pgTable("profiles", {
   portraitAlt: text("portrait_alt").notNull(),
   timeZone: text("time_zone").notNull(),
   theme: text().notNull().default("default"),
+  // the user who owns the page (R2.1); null only for R1's seeded page until the owner's next session read ties it (src/lib/signin.ts)
+  userId: text("user_id").unique().references(() => users.id),
 }, (t) => [uniqueIndex("profiles_handle_lower").on(sql`lower(${t.handle})`)]);
 
 const profileId = () => integer("profile_id").notNull().references(() => profiles.id);
+
+// Every name a page has or had, its current one (profiles.handle) included; lowercase. Its foreign key is DEFERRABLE (drizzle/0004),
+// so a page and its first name can go in, or out, in one transaction in either order.
+export const handles = pgTable("handles", {
+  name: text().primaryKey(),
+  profileId: profileId(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const links = pgTable("links", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -31,8 +42,7 @@ export const hits = pgTable("hits", {
   profileId: profileId(),
   ts: timestamp({ withTimezone: true }).notNull(),
   kind: text({ enum: ["view", "click"] }).notNull(),
-  // shortcut: the link's id as text, no foreign key; make it an integer link_id referencing links when links can be deleted.
-  link: text(), // the clicked link's id, as the beacon sends it from data-link
+  linkId: integer("link_id").references(() => links.id), // the clicked link, one of this profile's (addHit); null for a view
   source: text(), // the referring host; null is Direct
   device: text({ enum: ["phone", "tablet", "desktop"] }).notNull(),
 }, (t) => [index("hits_profile_ts").on(t.profileId, t.ts)]);
