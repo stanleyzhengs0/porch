@@ -32,6 +32,8 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | `e2e/*.spec.ts` | Playwright (`e2e/owner.ts`: the owner's session written to the database, as GitHub's round trip would) at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
+| `mocks/app/index.html` | the whole app after R1, clickable, for approval and QA: every screen and state of `docs/app/requirements.md` has its own address (`#S8/empty`, `#E6/back`), `#creators` hides the review tool, `#index` brings it back. Generated: edit `mocks/app/src/`, run `node mocks/app/build.mjs`, then `node mocks/app/check.mjs` (about 12 minutes; `states words`, `axe`, `journeys` or `motion` alone). A new state goes in `src/states.js` |
+| `mocks/home/a.html`, `b.html` | two candidate home pages (S1) for the owner to choose from: A "Know what works" (tap Noor's posts in a stats card), B "Looks like you" (flip three made-up creators' pages). Stubbed content only, no price. Generated: edit `mocks/home/src/`, run `node mocks/home/build.mjs` |
 | `docs/agents.md`, `docs/qa.md` | each agent's brief, QA's rubric (`docs/run-log.md`: history up to the move to GitHub) |
 
 ## Commands
@@ -59,13 +61,12 @@ recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `post
 
 ## The loop (how the team works)
 
-The owner starts it from a session in this folder: `/loop run the Porch loop on R1`. **The board is GitHub:**
+The owner starts it from a session in this folder: `/loop run the Porch loop to the MVP` (it runs release after release to the finish line in `docs/plan.md` §5: R3 live with sign-up open). **The board is GitHub:**
 [the Porch project](https://github.com/users/stanleyzhengs0/projects/3) (epic = a release's parent issue, story = an issue
 under it, subtask = a sub-issue). The next card is the first story `In progress`, else the top `To do` in the release asked for.
 The state lives in GitHub, so a new or compacted session resumes from the board. Briefs for every agent: [`docs/agents.md`](docs/agents.md).
 
-1. **Requirements** (once per release, its own card): spawn `requirements: R<n>`. It writes the release's numbered
-   acceptance criteria into `SPEC.md` and creates its stories as sub-issues of the release's epic, each with Release and Size set.
+1. **Requirements**: R1's are in `SPEC.md`. From R2 they are written already: a story's acceptance is its requirement rows (named on its issue) in `docs/app/requirements.md`, with the screens, emails and motions those rows name, and its stories are issues under the release's epic. If a row is wrong or unbuildable, fix it there first, run `node docs/app/check.mjs`, and say so in the pull request.
 2. **Build**, on a branch `R<n>-<issue>-<slug>`: failing tests first, one per testable criterion; then the code; then
    self-check (`npm run gates` green, the screenshots critiqued against the criteria, up to three rounds). Push the branch and
    open a pull request whose body says `Closes #<issue>` and lists each criterion with its proof.
@@ -73,8 +74,8 @@ The state lives in GitHub, so a new or compacted session resumes from the board.
    back to step 2; then a fresh QA agent and the same reviewer's re-check. Each posts its report as a pull request comment.
 4. **Land**: when CI is green (`gh pr checks --watch`), QA passed and review is clean: `gh pr merge --squash --delete-branch`.
    The issue closes itself. Never push to `master`, never merge with `--admin`.
-5. **Release**: when a release's stories are Done, spawn `acceptance: R<n>` on the latest Vercel preview; anything it fails
-   becomes a `bug` issue and the loop goes on. When it passes, card the epic `Blocked` with "ready for your approval" and stop.
+5. **Release**: when a release's stories are Done, spawn `acceptance: R<n>` on the latest Vercel preview (a production build on the Mac, `npm run build && npm start` with the stand-ins, until the owner sets Vercel up); anything it fails
+   becomes a `bug` issue and the loop goes on. When it passes, close the epic and start the next release. After R3, run `acceptance: MVP` (`docs/plan.md` §5) until a full walk finds nothing; then stop and tell the owner the MVP is ready to try on the Mac (`npm run build && npm start`).
 
 **Show progress.** At every step, move the card and say so on the issue in one command:
 `node tools/card.mjs <issue> "<status>" "<agent>: <what happened>"`
@@ -82,7 +83,7 @@ The state lives in GitHub, so a new or compacted session resumes from the board.
 
 **Stop and tell the owner** (a push notification, the card `Blocked`, the `blocked-on-owner` label, and a comment saying
 exactly what to do) only when: a release is ready for approval; the same criterion fails QA, or the same review finding comes back, twice in a row; or a story's third QA round fails; or it truly needs
-the owner (an account, money, a real handle). Everything else is decided by `docs/plan.md` and `SPEC.md`'s decisions table:
+the owner (an account, money, a real handle). A release passing acceptance is not a stop (`docs/plan.md` §5). Everything else is decided by `docs/plan.md`, `docs/app/` (its decisions tables) and `SPEC.md`'s decisions table:
 where they're silent, do what Linktree does and say so in the pull request.
 
 ## Rules

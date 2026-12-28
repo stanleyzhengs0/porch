@@ -23,11 +23,11 @@ Evals first: write the failing tests for every testable criterion, run them, see
 criteria name and critique them against the criteria and the mock for up to three rounds. Before handing off, break the code on purpose for each criterion a unit or Playwright
 test proves and see that test fail (a break that doesn't compile proves nothing; read every line of the run), then restore it,
 and `git diff` shows only the PR's changes; list each break and the test line it turned red in the pull request. Never edit a test to make it pass;
-if a criterion was wrong, change it in `SPEC.md` first and say so in the commit.
+if a criterion was wrong, change it in `SPEC.md` (R1) or `docs/app/requirements.md` (R2 on, then `node docs/app/check.mjs`) first and say so in the commit.
 
 ## `QA: R<n>-<issue>`
 
-The same brief as round one of P-2 used, with the story's acceptance list added: read `SPEC.md` (the story's acceptance),
+The same brief as round one of P-2 used, with the story's acceptance list added: read the story's acceptance (R1: `SPEC.md`; R2 on: its rows in `docs/app/requirements.md`, named on its issue, and the screens they name),
 `docs/qa.md`, the mock, every screenshot in `e2e/shots/`, and the story's tests. Grade each acceptance criterion PASS or FAIL
 with the proof (screenshot or test name), then the six rubric lines. Judge whether each test can actually fail when the
 behaviour is wrong. Start from docs/qa.md's standing breaks, then add your own. Edit nothing. A fresh agent each round; never show it the last round's report.
@@ -46,3 +46,12 @@ light, dark, keyboard only) and as the owner (whatever the release's stories let
 show `/qr`; later, edit, reorder, hide and schedule links, change the theme, export emails), through the driver in `e2e/`, saving a screenshot at each step to `e2e/shots/acceptance/`. Grade
 every story's acceptance list again. Report: what works, what fails (each sent back as a new card), and the list of stand-ins
 and stub copy the owner must swap before going live.
+
+## `acceptance: MVP` (after R3, again after every round of fixes)
+
+The same as `acceptance: R<n>`, for the whole MVP at once, on a production build on the Mac with the stand-ins and sign-up on.
+Walk every journey in `docs/app/requirements.md` (J1 onward) as a visitor, a new creator and the owner, at 390, 768 and
+1440 px, light and dark, keyboard only, saving a screenshot at each step to `e2e/shots/mvp/`. On every screen try
+`docs/qa.md`'s standing breaks: long text, empty, a slow or failing stand-in, two tabs, a reload in the middle of a change,
+a bad address. Re-grade every requirement row R2 and R3 cover. Each failure is a new `bug` issue with the steps, the
+screenshot and the row it breaks. You never see an earlier round's report. Say "nothing found" only if nothing was.

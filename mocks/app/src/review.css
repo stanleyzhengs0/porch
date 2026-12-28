@@ -1,0 +1,15 @@
+#review { --y: #ffe14d; font: 400 14px/1.4 ui-monospace, Menlo, monospace; color: #111; }
+#review button, #review input { font: inherit; color: inherit; }
+#review :focus-visible { outline: 3px solid #0a58ff; outline-offset: 1px; }
+#review .tab { position: fixed; z-index: 90; left: 0; top: 46%; width: 22px; height: 78px; padding: 0; border: 0; border-radius: 0 7px 7px 0; background: var(--y); writing-mode: vertical-rl; font-size: 13px; font-weight: 600; }
+#review .drawer { position: fixed; z-index: 95; inset: 0 auto 0 0; width: min(360px, 100vw); overflow: auto; padding: 14px 16px 60px; background: #fffbe0; border-right: 3px solid #111; }
+#review header { display: flex; justify-content: space-between; align-items: center; margin: -14px -16px 12px; padding: 8px 16px; background: var(--y); position: sticky; top: -14px; z-index: 1; }
+#review .drawer button, #review .drawer input { min-height: 36px; padding: 4px 10px; border: 1px solid #111; border-radius: 6px; background: #fff; text-align: left; }
+#review .drawer button[aria-pressed="true"] { background: #111; color: #fff; }
+#review fieldset { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; } #review legend { padding: 0 0 4px; font-weight: 600; }
+#review label { display: grid; gap: 4px; margin: 14px 0; font-weight: 600; } #review h2 { font-size: 15px; margin: 22px 0 6px; }
+#review li button, #review summary, #review li a { display: flex; width: 100%; gap: 8px; align-items: center; min-height: 36px; } #review ul button { border: 0 !important; background: none !important; padding: 4px 0 !important; }
+#review summary { cursor: pointer; } #review i { margin-left: auto; font-style: normal; color: #5a5a4a; } #review details ul { padding-left: 34px; } #review a { color: #111; } #review a[aria-current] { font-weight: 700; }
+#review .coach { position: fixed; z-index: 80; inset: 0 0 auto; height: 56px; padding: 4px 6px 4px 14px; display: flex; align-items: center; gap: 12px; background: var(--y); }
+#review .coach p { flex: 1; min-width: 0; max-height: 48px; overflow: auto; line-height: 1.25; } #review .coach span { font-weight: 700; } #review .coach button { flex: none; max-width: 46%; min-height: 40px; padding: 2px 12px; border: 0; border-radius: 6px; background: #111; color: #fff; line-height: 1.2; } #review .coach button:last-child { background: none; color: #111; font-size: 20px; }
+#app { padding-top: var(--strip, 0px); }
