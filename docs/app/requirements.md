@@ -1,4 +1,4 @@
-# Porch: the whole app after R1
+# Outro: the whole app after R1
 
 What every screen shows, the rules behind it, and how each rule is proved. Decided with the owner on 2026-12-21
 ([plan](../plan.md)). R1's own criteria stay in [`SPEC.md`](../../SPEC.md). The build order is in [stories.md](stories.md), motion in
@@ -6,7 +6,7 @@ What every screen shows, the rules behind it, and how each rule is proved. Decid
 
 **How to read it.** §1 is the shared frame, §2 the screens with their real words, §3 the requirements with their checks, §4 the
 journeys, §5 the law and terms behind the rules, §6 choices made where the owner's decisions were silent.
-Words in **bold quotes** ship exactly as written. `{…}` is filled in. `porch.link` stands for the product domain until R1's story 8 settles it.
+Words in **bold quotes** ship exactly as written. `{…}` is filled in. `outro.link` stands for the product domain until R1's story 8 settles it.
 Straight quotes here; the app uses curly ones.
 
 ## 1. The frame every screen shares
@@ -19,7 +19,7 @@ Straight quotes here; the app uses curly ones.
 - **Banners** sit above an admin screen's title, one at a time, the most serious first: suspended, warning, held part, payment failed,
   email bouncing, domain problem, broken links, offline. Suspended and offline are worded below; the others are links:
   **"Fix this by {date}"** and **"We turned off one part of your page"** (→ S18) · **"We couldn't take your $29"** (→ S26) ·
-  **"We can't reach you at {email}. Update it so you don't miss a warning."** (→ S16) · **"{domain} stopped pointing to Porch on {date}."** (→ S30) · **"{n} links on your page look broken"** (→ S8).
+  **"We can't reach you at {email}. Update it so you don't miss a warning."** (→ S16) · **"{domain} stopped pointing to Outro on {date}."** (→ S30) · **"{n} links on your page look broken"** (→ S8).
 - **Buttons.** One ink pill per screen for the main action; everything else is underlined text or a paper pill. A destructive action is never the ink pill,
   except on the screen whose only purpose it is.
 - **Saving.** The editor saves each change as you make it. The word beside the title says **"Saving"**, **"Saved"** or **"Not saved. Try again"** (a button).
@@ -40,15 +40,15 @@ Straight quotes here; the app uses curly ones.
 ### Release 2
 
 #### S1. Home, `/`
-Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle. The design is home A in
+Who: everyone, once sign-up is open (HOME-1). Purpose: say what Outro is and claim a handle. The design is home A in
 `mocks/home/` ("See which post sent them", the owner's pick on 2026-12-22 over B, which stays there for comparison). **No price
 anywhere on S1**: the owner found "$29" beside a page of links looked like a scam. The price is shown on S26, before anyone pays.
 Post links (S29) ship in R2 and stats by post in R3; S1 and the switch that opens sign-up come with R3, so S1's promise is live the day sign-up opens (HOME-3, the owner's order of 2026-12-28).
 
 In order:
 1. Beside each other from 1100px: heading **"See which post sent them"**; line **"A free page for the link in your bio. Give each
-   post its own link, and Porch shows you which one brought people in."**; the claim field: `porch.link/` then the field (label
-   **"Your name on Porch"**), button **"Claim it"** (→ S3 with the name). Under it, live: **"{handle} is free"**, or HAN's messages (S7).
+   post its own link, and Outro shows you which one brought people in."**; the claim field: `outro.link/` then the field (label
+   **"Your name on Outro"**), button **"Claim it"** (→ S3 with the name). Under it, live: **"{handle} is free"**, or HAN's messages (S7).
 2. Noor's stats, the one thing to press: **"Noor Vale's stats"**, **"Last 30 days"**, Views, Clicks, Click rate, **"Posts"**, her four posts as bars.
    Pressing one says **"{Post} sent {486} people."** and **"{231} of them tapped a link on her page."** Under it **"Tap a post. Noor is made up, and so are her numbers."**
    On a phone (390×844) the heading, the claim field and the top of this card with its first post share the first screen.
@@ -64,7 +64,7 @@ States: signed in (the claim fields are replaced by **"Go to your page"**); clos
 Who: everyone. Purpose: get a visitor to the right link.
 
 In order: Share (top right, as today) · the photo as the creator set it on S31 (a Polaroid with "About me" and its arrow, or a circle), over the banner if there is one · name · bio · the accounts row, if S31 has it on (one round mark per account link, in the links' order, each named for VoiceOver: **"Instagram, @maya.clay"**; those links then leave the list) · the video (R5) · the links, with any headings between them · the
-email sign-up (R5) · footer: **"Made with Porch"** (free plan only, to S1), **"Report"** (to S19), **"Privacy"** (to S23).
+email sign-up (R5) · footer: **"Made with Outro"** (free plan only, to S1), **"Report"** (to S19), **"Privacy"** (to S23).
 
 States:
 
@@ -79,28 +79,28 @@ States:
 | Unknown handle, or deleted | S25 |
 | Old handle | Goes to the new one, keeping the post part |
 | Database down | The error screen |
-| Offline | The browser's own page; Porch adds none |
+| Offline | The browser's own page; Outro adds none |
 
 #### S3. Sign up, `/signup`
-Purpose: start an account. In order: heading **"Make your page"** · if a handle came along: **"porch.link/{handle} is next."** · field **"Your email"** · button **"Email me a link"** · "or" · **"Continue with GitHub"** · **"By continuing you agree to the terms. Here's our privacy page."** (links to S22 and S23) · **"Have a page already? Sign in"**.
+Purpose: start an account. In order: heading **"Make your page"** · if a handle came along: **"outro.link/{handle} is next."** · field **"Your email"** · button **"Email me a link"** · "or" · **"Continue with GitHub"** · **"By continuing you agree to the terms. Here's our privacy page."** (links to S22 and S23) · **"Have a page already? Sign in"**.
 
-States: bad address **"That doesn't look like an email address."** · sending **"Sending"** · too many tries **"Too many tries. Wait an hour, then try again."** · mail down **"We couldn't send the email. Try again in a minute."** · closed (`PORCH_OPEN` off) heading **"Porch isn't open yet"**, line **"Only its owner can sign in for now."**, no form · already signed in goes to S8.
+States: bad address **"That doesn't look like an email address."** · sending **"Sending"** · too many tries **"Too many tries. Wait an hour, then try again."** · mail down **"We couldn't send the email. Try again in a minute."** · closed (`PORCH_OPEN` off) heading **"Outro isn't open yet"**, line **"Only its owner can sign in for now."**, no form · already signed in goes to S8.
 
 #### S4. Sign in, `/login`
 The same form with heading **"Sign in"**, no terms line, and **"New here? Make a page"**.
 
-States (added to S3's): GitHub declined or failed **"Sign-in didn't finish. Try again."** · GitHub account whose email already has a Porch account **"That email already has a Porch account. Sign in with an email link instead."** · link used or old **"That link has expired. Ask for a new one."** · an email with no account gets the same "Check your email", and the link starts a new account (S7).
+States (added to S3's): GitHub declined or failed **"Sign-in didn't finish. Try again."** · GitHub account whose email already has a Outro account **"That email already has a Outro account. Sign in with an email link instead."** · link used or old **"That link has expired. Ask for a new one."** · an email with no account gets the same "Check your email", and the link starts a new account (S7).
 
 #### S5. Check your email, `/login/sent`
 Heading **"Check your email"** · **"We sent a link to {email}. It works for one hour."** · **"Send it again"** (after 60 seconds; before: "Send it again in {n}s") · **"Use a different email"**.
 States: sent again **"Sent again."** · opened directly with no address: goes to S4.
 
 #### S6. Finish signing in, `/login/confirm`
-Where the email's link lands. One button, so a mail scanner that opens the link can't use it up. Heading **"Sign in to Porch"** · **"as {email}"** · button **"Sign in"**.
+Where the email's link lands. One button, so a mail scanner that opens the link can't use it up. Heading **"Sign in to Outro"** · **"as {email}"** · button **"Sign in"**.
 States: expired, used or altered link: heading **"That link has expired"**, **"Ask for a new one."**, button **"Email me a new link"**.
 
 #### S7. Claim a handle, `/welcome`
-Who: signed in, no page yet (every other admin path comes here). In order: heading **"Pick your name"** · **"This is the address you'll put in your bios. You can change it later, and the old one keeps working."** · field with `porch.link/` in front · the live answer · **"What should we call you?"** (the page's name, prefilled from GitHub or empty) · button **"Make my page"** · **"Sign out"**.
+Who: signed in, no page yet (every other admin path comes here). In order: heading **"Pick your name"** · **"This is the address you'll put in your bios. You can change it later, and the old one keeps working."** · field with `outro.link/` in front · the live answer · **"What should we call you?"** (the page's name, prefilled from GitHub or empty) · button **"Make my page"** · **"Sign out"**.
 
 | Answer | Words |
 |---|---|
@@ -114,7 +114,7 @@ Who: signed in, no page yet (every other admin path comes here). In order: headi
 GitHub gave no confirmed email: an extra field first, **"Your email"**, **"We use it to warn you before anything happens to your page."**; the page is made after the link in that email (E2, with S5 as the waiting screen) is used.
 
 #### S8. Page (the editor), `/admin`
-Purpose: change the page and see it at once. In order: title **"Page"** and the saving word · the address `porch.link/{handle}` with **"Copy"** and **"Open"** ·
+Purpose: change the page and see it at once. In order: title **"Page"** and the saving word · the address `outro.link/{handle}` with **"Copy"** and **"Open"** ·
 the profile row (the photo as framed, name, bio, **"Edit"** → S10) · **"Add a link"** (ink pill) and **"Add heading"** (paper pill) · the links and headings as rows (a heading row: handle, its words in small capitals, switch) · on a phone, a floating **"Preview"** pill above the navigation. From 1100px the live preview sits on the right, in a phone-width frame of paper.
 
 A link row, left to right: drag handle · platform mark · name and address · on/off switch · the row opens S9. Pressing the handle without dragging shows **"Move up"** and **"Move down"** (EDIT-2). Under the name, when it applies: **"Hidden"**, **"Shows {Fri 3 Jan, 9:00 am}"**, **"Ended {4 Jan}"**, **"Held. See why"**, **"Looks broken: {reason}"**.
@@ -134,10 +134,10 @@ A bottom sheet on a phone, a panel in the column on wider screens. In order: hea
 |---|---|
 | No address yet | **"Paste an address first."** |
 | Not an address | **"That isn't a web address. It should look like example.com/page."** |
-| Kind not allowed (`javascript:`, `data:`, `file:` …) | **"Porch links can open a website, an email address or a phone number. This one does something else."** |
+| Kind not allowed (`javascript:`, `data:`, `file:` …) | **"Outro links can open a website, an email address or a phone number. This one does something else."** |
 | Private address (localhost, 192.168…) | **"Only you can open that address. Use a public one."** |
 | Has a password in it | **"Take the username and password out of that address first."** |
-| Flagged as dangerous | **"Google lists that address as dangerous, so Porch can't link to it. Think it's a mistake? Tell us."** (→ S18's form) |
+| Flagged as dangerous | **"Google lists that address as dangerous, so Outro can't link to it. Think it's a mistake? Tell us."** (→ S18's form) |
 | Held | Banner in the sheet: **"We turned this link off on {date}: {reason}. Change the address or appeal."** |
 | Looks broken (R4) | **"This link looked broken on {Mon 6 Jan}: {page not found}. Check it, or say it's fine."** with **"It's fine"** |
 | End before start (R4) | **"It ends before it starts. Pick a later end."** |
@@ -149,7 +149,7 @@ Heading **"Your photo, name and bio"** · the photo, framed as S31 says, with **
 States: uploading (the photo at 60% until saved) · small **"This photo is small and may look blurry. Use it anyway, or pick a bigger one."** (under 400px wide, or 1200px for a banner) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"** · removed: toast **"Photo removed"**, **"Undo"**.
 
 #### S11. Share, `/admin/share`
-In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Porch."** · **"Share"** (the phone's own share sheet, beside "Copy") · **"Put it in your bio"**: three short steps each for Instagram, TikTok and YouTube, with TikTok's note **"TikTok shows the Website field only on some accounts."** · **"A link for each post"** (S29).
+In order: the address, large, **"Copy"** · the QR code on white, **"Show full screen"** (→ S12), **"Download PNG"**, **"Download SVG"**; line **"Works even if you change your name on Outro."** · **"Share"** (the phone's own share sheet, beside "Copy") · **"Put it in your bio"**: three short steps each for Instagram, TikTok and YouTube, with TikTok's note **"TikTok shows the Website field only on some accounts."** · **"A link for each post"** (S29).
 States: copied **"Copied"** · suspended: the code stays, the banner explains.
 
 #### S12. In person, `/{handle}/qr` signed in as the page's owner (`/admin/share/qr` and `/qr` go here)
@@ -157,18 +157,18 @@ For showing a phone in person (#13). The code large on white, the name, the addr
 
 #### S13. Stats, `/admin/stats`
 Today's screen, for each account. In order: range toggle **"7 days" "30 days" "12 months"** · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"**. All of it for every page, from R3; nothing is behind a plan until pricing (R6) is decided.
-Every page opens with **"Posts"**, right under the totals, since it answers the question S1 asks: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29). A post counted through its own link draws a solid bar; one matched by the time it was posted draws a striped bar, with the legend **"Exact link"** / **"Guessed from timing"** and the reason under its name (**"Posted 6:10 pm, so we matched by time"**), so colour and pattern are never the only cue. One card, **"Porch noticed"**, gives a single plain observation from the numbers and one action (**"Make a link"**), never an upsell. From 1100px the screen is a grid of cards: totals with views by day, taps, where they came from, posts, the observation, and **"This week"**, a timeline of posts and peaks.
+Every page opens with **"Posts"**, right under the totals, since it answers the question S1 asks: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29). A post counted through its own link draws a solid bar; one matched by the time it was posted draws a striped bar, with the legend **"Exact link"** / **"Guessed from timing"** and the reason under its name (**"Posted 6:10 pm, so we matched by time"**), so colour and pattern are never the only cue. One card, **"Outro noticed"**, gives a single plain observation from the numbers and one action (**"Make a link"**), never an upsell. From 1100px the screen is a grid of cards: totals with views by day, taps, where they came from, posts, the observation, and **"This week"**, a timeline of posts and peaks.
 
 | State | What it shows |
 |---|---|
-| No views yet | Zeros, and **"No visits yet. Put porch.link/{handle} in a bio and they'll show here."** |
+| No views yet | Zeros, and **"No visits yet. Put outro.link/{handle} in a bio and they'll show here."** |
 | 12 months | Twelve bars, headed **"Views by month"**; 365 don't fit a phone |
 | No post links | S29's empty words and **"Make link"** (→ S29) |
 | Deleted links with clicks | One row, **"Deleted links"** |
 | Suspended | Past numbers stay |
 
 #### S29. Links for posts, on S11
-**"A link for each post"** / **"Put a different one in each video or post and see which sent people."** · **"What's it for?"** (name, 60) · **"Make link"** · rows: name, `porch.link/{handle}/{post}`, visits, **"Copy"**, **"Delete"**. Below, **"I just posted"**: the app (Instagram, TikTok, YouTube, Other), the time (now, or changed), **"Save"**: a post with no link of its own, kept so visits through your bio can be matched to it (POST-4). Making a post link counts as posting it at that moment, unless the time is changed. Two hours after an Instagram or TikTok post saved this way, S8 and S29 show one card: **"Swap your bio link for {post}?"** · **"Make a link"** · **"Not this time"**.
+**"A link for each post"** / **"Put a different one in each video or post and see which sent people."** · **"What's it for?"** (name, 60) · **"Make link"** · rows: name, `outro.link/{handle}/{post}`, visits, **"Copy"**, **"Delete"**. Below, **"I just posted"**: the app (Instagram, TikTok, YouTube, Other), the time (now, or changed), **"Save"**: a post with no link of its own, kept so visits through your bio can be matched to it (POST-4). Making a post link counts as posting it at that moment, unless the time is changed. Two hours after an Instagram or TikTok post saved this way, S8 and S29 show one card: **"Swap your bio link for {post}?"** · **"Make a link"** · **"Not this time"**.
 
 | State | Words |
 |---|---|
@@ -178,20 +178,20 @@ Every page opens with **"Posts"**, right under the totals, since it answers the 
 | Deleted | Toast **"Deleted. The link still opens your page."**, **"Undo"** |
 
 #### S14. Settings, `/admin/settings`
-Rows, each opening its screen: **"Name on Porch"** porch.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R6) · **"Own domain"** (R6) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Help"** (opens an email to Porch's support address, line **"A person reads every message and answers within 2 working days."**) · **"Sign out"** · **"Delete my page"** (→ S17).
+Rows, each opening its screen: **"Name on Outro"** outro.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R6) · **"Own domain"** (R6) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Help"** (opens an email to Outro's support address, line **"A person reads every message and answers within 2 working days."**) · **"Sign out"** · **"Delete my page"** (→ S17).
 
 Download everything: a tap starts `porch-{handle}-{date}.zip`; line **"Your page as a web page you can host anywhere, your links, your stats and your email sign-ups."** States: making it **"Getting it ready"** · failed **"The download didn't finish. Try again."**
 
-#### S15. Change your name on Porch, `/admin/settings/handle`
-Heading **"Change your name on Porch"** · the field and S7's answers · **"porch.link/{old} will keep sending people to your page. Your QR code and post links keep working."** · **"Change it"**.
-States: too soon **"You can change it again on {date}."** (once every 7 days) · 5 old names kept **"You've changed names 5 times, the most Porch keeps. Write to {support address}."** · taking back your own old name works · done **"Your page is now porch.link/{new}."**
+#### S15. Change your name on Outro, `/admin/settings/handle`
+Heading **"Change your name on Outro"** · the field and S7's answers · **"outro.link/{old} will keep sending people to your page. Your QR code and post links keep working."** · **"Change it"**.
+States: too soon **"You can change it again on {date}."** (once every 7 days) · 5 old names kept **"You've changed names 5 times, the most Outro keeps. Write to {support address}."** · taking back your own old name works · done **"Your page is now outro.link/{new}."**
 
 #### S16. Change your email, `/admin/settings/email`
 **"Email"** · **"New email"** · **"Send a link to it"**. Then **"Open the link we sent to {new}. Until then we'll keep using {old}."**, **"Send it again"**, **"Never mind"**.
 States: the same address **"That's already your email."** · an address with another account: the same "Open the link we sent" words, and the email sent there says someone tried (MAIL) · done **"Your email is now {new}. Other devices have been signed out."**
 
 #### S17. Delete, `/admin/settings/delete`
-Heading **"Delete your page"** · **"This deletes porch.link/{handle}, your links, stats and email sign-ups, right away. It can't be undone."** · with a plan: **"Your plan ends now, and you won't be charged again."** · **"Download everything first"** · **"Type {handle} to delete it"** · **"Delete my page"**.
+Heading **"Delete your page"** · **"This deletes outro.link/{handle}, your links, stats and email sign-ups, right away. It can't be undone."** · with a plan: **"Your plan ends now, and you won't be charged again."** · **"Download everything first"** · **"Type {handle} to delete it"** · **"Delete my page"**.
 States: name doesn't match (button off) · failed **"We couldn't finish. Your page is off, and we'll keep trying to delete the rest. We'll email you when it's done."** · done: S1 with **"Your page is deleted."**
 
 #### S18. What happened to my page, `/admin/notice`
@@ -209,7 +209,7 @@ Who: an account with a held part, a warning or a suspension. In order: heading b
 Appeal: **"Think we got it wrong?"** · **"Tell us why"** (1,000) · **"Send appeal"** · **"A person reads it and answers within 5 working days."** States: sent **"Sent {date}. We'll email you the answer."** · answered: the answer and its date, and **"You can also take this to a court, or, in the EU, a dispute body."** (lawyer) · one open appeal at a time.
 
 #### S19. Report a page, `/report?page={handle}`
-Who: anyone, no account. Heading **"Report a page"** · **"Which page?"** (prefilled) · **"What's wrong?"**: **"It's a scam or steals passwords" · "It pretends to be someone else" · "It's sexual or harmful content involving a child" · "It uses my work without permission" · "Something else against the law" · "It breaks Porch's rules another way"** · **"Tell us more"** (required for all but the first; 2,000) · **"Your email"** (optional: "Only if you want an answer.") · **"Send report"**.
+Who: anyone, no account. Heading **"Report a page"** · **"Which page?"** (prefilled) · **"What's wrong?"**: **"It's a scam or steals passwords" · "It pretends to be someone else" · "It's sexual or harmful content involving a child" · "It uses my work without permission" · "Something else against the law" · "It breaks Outro's rules another way"** · **"Tell us more"** (required for all but the first; 2,000) · **"Your email"** (optional: "Only if you want an answer.") · **"Send report"**.
 States: no reason picked **"Pick what's wrong."** · nothing more said **"Tell us a little more."** · done **"Thanks. A person will look at it."** · unknown page **"We can't find that page. Check the name."** · too many **"Too many reports from here today. Write to {support address}."** · copyright chosen: also **"For a formal copyright notice, follow the steps in our terms."** (link to S22)
 
 #### S20. Desk, `/ops`
@@ -223,7 +223,7 @@ States: no such handle **"No page has that name."** · action failed **"Nothing 
 Plain text pages in the page column, each with **"Last changed {date}"**. Terms hold the rules (each with an anchor the notices link to), the closing promise, copyright notices, refunds. The words are drafted in the story and read by a lawyer before opening (LAW).
 
 #### S24. Error · S25. Not found
-Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check the spelling, or make this one yours."**, **"Claim {handle}"** when the name is free (never for a deleted or held one), else **"Go to Porch"**.
+Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check the spelling, or make this one yours."**, **"Claim {handle}"** when the name is free (never for a deleted or held one), else **"Go to Outro"**.
 
 #### S31. Look, `/admin/look`
 Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Above the parts, **"Start from a look"**: six small pages drawn with your own photo and name (Paper, Lilac, Sage, Sky, Blush, Night), each setting the photo frame, background and link style in one tap; the parts below then fine-tune it. Under the parts, line **"Every look here is free, and stays free."** Text on every background and link fill takes ink or white, whichever reads better. Settings are drawn on the grey ground in white cards, one card per setting. A setting with styles to pick (photo frame, banner, shape, fill) is a row of small drawn tiles, each a picture of the result with its name under it; a colour is a row of round swatches; an on/off setting is a switch. A row holds as many tiles as the table gives it and scrolls sideways once they pass the screen's width, the next one peeking in (LOOK-7).
@@ -245,13 +245,13 @@ States: not a Linktree address **"That isn't a Linktree address. It looks like l
 
 #### S33. Video, a sheet over S8 (`/admin?video`)
 S8 gains **"Add a video"** under "Add a link"; once there is one, a row above the links instead (mark, title, address, switch, no handle, since the video is always first). **"YouTube address"** (help: "A video, or your channel's address to always show your newest.") · **"Title"** (prefilled **"Watch"**) · **"Show on my page"** · **"Done"** · **"Remove"**.
-States: not YouTube **"Porch can show YouTube videos. For anything else, add a link."** · an @name address **"We need your channel's long address. In YouTube, open Settings, then Advanced settings, and copy your Channel ID."**
+States: not YouTube **"Outro can show YouTube videos. For anything else, add a link."** · an @name address **"We need your channel's long address. In YouTube, open Settings, then Advanced settings, and copy your Channel ID."**
 
 On S2, before a tap: a 16:9 paper card with the title, a play mark and **"Plays from YouTube, which may set cookies."** After a tap: YouTube's own player in the same box. States: script off, a plain link to the video · video gone or not embeddable: YouTube's own message.
 
 #### S34. Email sign-ups, `/admin/signups`
 Switch **"Collect email addresses on my page"** · **"What are people signing up for?"** (100, prefilled "News from {name}") · preview of the form · **"{124} people"** · **"Download CSV"** · the latest 50: email, date, **"Remove"** (toast **"{email} removed"**, **"Undo"**) · line **"You're responsible for what you send them. Include your postal address and a way to leave; the CSV has a leave link for each person."**
-States: empty **"Nobody yet. People confirm by email before they show here."** · limit (5,000) **"That's 5,000 people, the most Porch keeps. Download them, then remove some."** and the form leaves the page · suspended: download works, collecting is off.
+States: empty **"Nobody yet. People confirm by email before they show here."** · limit (5,000) **"That's 5,000 people, the most Outro keeps. Download them, then remove some."** and the form leaves the page · suspended: download works, collecting is off.
 
 On S2, the form: the text · **"Your email"** · **"Sign up"** · **"{Name} will get your address and can email you. You can leave any time."** with a link to S23. States: sent **"Check your email to finish."** (always the same words) · bad address, as S3 · too many or the day's emails used up **"Sign-ups are busy. Try again tomorrow."** · offline **"That didn't send. Try again."**
 
@@ -264,7 +264,7 @@ Leave: **"Stop emails from {name}?"** · **"Leave the list"**; done **"You're of
 The owner, 2026-12-28: pricing and payment come at the very end. These screens are kept as written for then.
 
 #### S26. Plan, `/admin/plan`
-On the free plan: heading **"$29 a year"** · **"Your own domain"**, **"No Porch logo"**, **"Which app sent people, for the last 12 months"** · **"Everything you have now stays free."** · the terms, right above the button: **"$29 today, then $29 on {21 December} each year until you cancel. We'll email you 30 days and 7 days before. Cancel any time in one tap. Changed your mind? Your money back within 14 days."** · button **"Pay $29"** (→ Stripe's page).
+On the free plan: heading **"$29 a year"** · **"Your own domain"**, **"No Outro logo"**, **"Which app sent people, for the last 12 months"** · **"Everything you have now stays free."** · the terms, right above the button: **"$29 today, then $29 on {21 December} each year until you cancel. We'll email you 30 days and 7 days before. Cancel any time in one tap. Changed your mind? Your money back within 14 days."** · button **"Pay $29"** (→ Stripe's page).
 
 | State | Words |
 |---|---|
@@ -293,39 +293,39 @@ States: done **"Done. Your $29 is on its way; banks take 5 to 10 days."** · mor
 | None yet | Heading **"Own domain"** (also while making it secure and disconnecting) · field **"Your domain"**, **"like example.com or links.example.com"**, **"Connect"** |
 | Waiting | **"Add these at the company you bought {domain} from"**: a table of Type, Name, Value, each with **"Copy"** · **"Check now"** · **"This can take up to 48 hours. We'll email you when it works."** Each record says **"Found"** or **"Not found yet"** |
 | Making it secure | **"Found it. Making {domain} secure; a few minutes."** |
-| Working | **"{domain} is your page"** / **"porch.link/{handle} works too, always."** / **"Disconnect"** |
-| Problem | **"{domain} stopped pointing to Porch on {date}."** / the missing record / **"We'll disconnect it on {date}. Your page is safe at porch.link/{handle}."** |
-| Plan ended | **"{domain} now sends people to porch.link/{handle}."** / **"See the plan"** |
+| Working | **"{domain} is your page"** / **"outro.link/{handle} works too, always."** / **"Disconnect"** |
+| Problem | **"{domain} stopped pointing to Outro on {date}."** / the missing record / **"We'll disconnect it on {date}. Your page is safe at outro.link/{handle}."** |
+| Plan ended | **"{domain} now sends people to outro.link/{handle}."** / **"See the plan"** |
 | Disconnecting | **"First delete these records where you bought {domain}, so nobody else can use them."** / the records / **"Disconnect"** |
 | Not a domain | **"That isn't a domain. It should look like example.com."** |
-| Already used on Porch | **"{domain} is on another Porch page. If it's yours, add the record below and we'll move it."** and the TXT record |
-| Porch's own or a shared one | **"You can only connect a domain you own."** |
+| Already used on Outro | **"{domain} is on another Outro page. If it's yours, add the record below and we'll move it."** and the TXT record |
+| Outro's own or a shared one | **"You can only connect a domain you own."** |
 
 ### Emails
 
-From **"Porch"**. Plain words, text and simple HTML, no pictures that report back, no counted links. Dates in the page's time zone. Every one ends **"Porch · {postal address} · {support address}"**.
+From **"Outro"**. Plain words, text and simple HTML, no pictures that report back, no counted links. Dates in the page's time zone. Every one ends **"Outro · {postal address} · {support address}"**.
 
 | ID | To, when | Subject | Body |
 |---|---|---|---|
-| E1 | Anyone, asks to sign in | Sign in to Porch | "Open this to sign in: {link}. It works for one hour, once. Didn't ask? Ignore this; nobody gets in without it." |
-| E2 | New address, changing email | Confirm your new email for Porch | "Open this to use {new} for porch.link/{handle}: {link}. Didn't ask? Ignore this." If the address already has an account: "Someone tried to use this address for another Porch page. Nothing changed." |
-| E3 | Old address, email changed | Your Porch email changed | "porch.link/{handle} now uses {new, partly hidden}. Wasn't you? Write to {support address} now." |
-| E4 | Creator, a part is held | We turned off one part of your page | "{What} on porch.link/{handle} is off because {reason}. {How found}. The rest of your page is up. Fix it or appeal: {link}" |
+| E1 | Anyone, asks to sign in | Sign in to Outro | "Open this to sign in: {link}. It works for one hour, once. Didn't ask? Ignore this; nobody gets in without it." |
+| E2 | New address, changing email | Confirm your new email for Outro | "Open this to use {new} for outro.link/{handle}: {link}. Didn't ask? Ignore this." If the address already has an account: "Someone tried to use this address for another Outro page. Nothing changed." |
+| E3 | Old address, email changed | Your Outro email changed | "outro.link/{handle} now uses {new, partly hidden}. Wasn't you? Write to {support address} now." |
+| E4 | Creator, a part is held | We turned off one part of your page | "{What} on outro.link/{handle} is off because {reason}. {How found}. The rest of your page is up. Fix it or appeal: {link}" |
 | E5 | Creator, warned | Fix this by {date} to keep your page up | "{What} breaks our rule on {rule}: {note}. Fix it by {date}, {time}, then tell us here: {link}. If it isn't fixed, your page will be paused. Think we're wrong? Appeal at the same link." |
-| E6 | Creator, suspended or lifted | Your page is paused / Your page is back | "Since {date}, because {reason}. We warned you on {date}. You can still download everything and appeal: {link}. {Your plan won't renew while it's paused.}" / "porch.link/{handle} is up again. {Your plan's renewal is still off; turn it on here if you want it: {link}}" |
+| E6 | Creator, suspended or lifted | Your page is paused / Your page is back | "Since {date}, because {reason}. We warned you on {date}. You can still download everything and appeal: {link}. {Your plan won't renew while it's paused.}" / "outro.link/{handle} is up again. {Your plan's renewal is still off; turn it on here if you want it: {link}}" |
 | E7 | Creator, appeal answered | Our answer to your appeal | "{Answer}. {What happens now}." |
-| E8 | Creator, 30 and 7 days before renewal | Your Porch plan renews on {date} for $29 | "On {date} we'll charge $29 to your card ending {1234} for another year of the Porch plan (own domain, no logo, full stats). It renews every year. Don't want it? Cancel in one tap: {link}. Your page stays up either way." |
+| E8 | Creator, 30 and 7 days before renewal | Your Outro plan renews on {date} for $29 | "On {date} we'll charge $29 to your card ending {1234} for another year of the Outro plan (own domain, no logo, full stats). It renews every year. Don't want it? Cancel in one tap: {link}. Your page stays up either way." |
 | E9 | Creator, plan started or renewed | You're on the $29 plan | "You paid $29 on {date}. It renews on {date} for $29, every year until you cancel. Cancel here: {link}. Changed your mind? Get your money back until {date}: {link}." |
 | E10 | Creator, cancelled | Your plan is cancelled | "You won't be charged again. The plan runs until {date}. After that your page stays up on the free plan, and {domain} will send people to it." |
 | E11 | Creator, payment failed (day 0, 7 and 18) | We couldn't take your $29 | "Your bank said no on {date}. Update your card: {link}. Everything stays on until {date}. After that you're on the free plan; your page stays up." |
-| E12 | Creator, plan ended (or a given plan ends in 30 days) | Your plan has ended / Your plan ends on {date} | "You're on the free plan. Your page, links and stats are all here. {domain} now sends people to porch.link/{handle}." |
+| E12 | Creator, plan ended (or a given plan ends in 30 days) | Your plan has ended / Your plan ends on {date} | "You're on the free plan. Your page, links and stats are all here. {domain} now sends people to outro.link/{handle}." |
 | E13 | Creator, withdrew | Your $29 is on its way back | "You withdrew on {date}, {time}. We've sent $29 back to your card; banks take 5 to 10 days. Your page stays up on the free plan." |
 | E14 | Creator, links newly broken, at most weekly | {2} links on your page look broken | "{Name}: {page not found}. {Name}: {the site is gone}. They're still on your page. Check them: {link}" |
-| E15 | Creator, domain working, in trouble, disconnected | {domain} is your page / {domain} stopped working / {domain} is disconnected | Working: "It took {time}. porch.link/{handle} works too." Trouble: "{Record} is missing. Put it back by {date} or we'll disconnect it: {link}." Disconnected: "It no longer points to Porch. Your page is at porch.link/{handle}. If you still own it, delete any records that point to Porch." |
-| E16 | A visitor signing up | Confirm: emails from porch.link/{handle} | "Someone typed this address on porch.link/{handle}. To get their emails, open: {link}. It wasn't you? Do nothing. To never hear about this page: {leave link}." |
-| E17 | Creator, deleted | Your Porch page is deleted | "porch.link/{handle}, your links, stats and sign-ups are gone. {You won't be charged again.} Copies in our backups are gone within {7} days." |
-| E18 | Reporter who left an email | We got your report / What we did | "Thanks for reporting porch.link/{handle}. A person will look." / "{We turned off that part. / We paused the page. / We didn't find anything against our rules.} Not happy? Reply to this email." |
-| E19 | Operator, new report, appeal or stuck job | Porch desk: {what} | "{Handle}: {what}. {link}" |
+| E15 | Creator, domain working, in trouble, disconnected | {domain} is your page / {domain} stopped working / {domain} is disconnected | Working: "It took {time}. outro.link/{handle} works too." Trouble: "{Record} is missing. Put it back by {date} or we'll disconnect it: {link}." Disconnected: "It no longer points to Outro. Your page is at outro.link/{handle}. If you still own it, delete any records that point to Outro." |
+| E16 | A visitor signing up | Confirm: emails from outro.link/{handle} | "Someone typed this address on outro.link/{handle}. To get their emails, open: {link}. It wasn't you? Do nothing. To never hear about this page: {leave link}." |
+| E17 | Creator, deleted | Your Outro page is deleted | "outro.link/{handle}, your links, stats and sign-ups are gone. {You won't be charged again.} Copies in our backups are gone within {7} days." |
+| E18 | Reporter who left an email | We got your report / What we did | "Thanks for reporting outro.link/{handle}. A person will look." / "{We turned off that part. / We paused the page. / We didn't find anything against our rules.} Not happy? Reply to this email." |
+| E19 | Operator, new report, appeal or stuck job | Outro desk: {what} | "{Handle}: {what}. {link}" |
 
 ## 3. The requirements
 
@@ -341,10 +341,11 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | SYS-2 | The page being changed comes from the session, never from the request | For every admin action and route, B's session sent A's ids changes nothing of A's and answers 404 | e2e, one project |
 | SYS-3 | Every admin screen has the states in §1's table | Each admin route is opened signed out, offline (one change, then back online: it saves once) and with the database down; the words match | e2e, one project |
 | SYS-4 | Every screen works at 320, 390, 768 and 1440 px, light and dark, by keyboard and VoiceOver names, and scores 95 or more in Lighthouse (SEO on public pages) | No sideways scroll, axe clean, every new route in `tools/lighthouse.mjs`; touch targets are at least 44px | e2e, CI, shot |
-| SYS-5 | Admin, sign-in and desk pages can't be framed, cached or indexed; every page has a content policy that allows only Porch and, after a tap, youtube-nocookie.com | Headers read on every route: `frame-ancestors 'none'`, `no-store`, `noindex`; an injected inline script doesn't run | e2e, one project |
+| SYS-5 | Admin, sign-in and desk pages can't be framed, cached or indexed; every page has a content policy that allows only Outro and, after a tap, youtube-nocookie.com | Headers read on every route: `frame-ancestors 'none'`, `no-store`, `noindex`; an injected inline script doesn't run | e2e, one project |
 | SYS-6 | Forms that anyone can send are limited: 5 sign-in emails per address and 20 per network an hour, 5 reports per network a day | The next one gets the screen's "too many" words and does nothing; the network is kept only as a salted hash, gone within a day | unit, e2e |
 | SYS-7 | One daily job runs every timed task; running it twice, or missing a day, does no harm | Run twice at one fixed time: the second changes nothing and sends nothing; run after a 3-day gap: everything due happens once; one failing task doesn't stop the others and shows on S20 | unit |
 | SYS-8 | Old data goes: visits after 13 months, unconfirmed sign-ups after 7 days, deleted links, used tokens, closed reports after 12 months | Rows a day past each limit are gone after the job; rows a day inside stay | unit |
+| BRAND-1 | The product's name, address and logo come from one file | Every screen, email, page title, share text and QR label takes "Outro", "outro.link" and the mark from `src/lib/brand.ts` (the address from `PORCH_URL`); a test reads the built pages, the emails in the fake inbox and `src/`, and fails on the name or address written anywhere else; changing the name in that one file changes it everywhere in the test run | unit, e2e |
 | SYS-9 | A production server refuses to start with any stand-in switched on, or with a key missing | The env check names each one and prints no value | unit |
 
 ### ACC: signing up and in
@@ -355,7 +356,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | ACC-2 | Opening the emailed link does nothing until the button is pressed | Fetching the link three times leaves it usable | e2e, one project |
 | ACC-3 | A person signs up or in with GitHub | The full round trip against the GitHub stand-in lands on S7 (new) or S8 (known); GitHub's tokens are never stored | e2e, one project |
 | ACC-4 | Only an email GitHub marks verified is used | With an unverified primary, no user gets that email and S7 asks for one; the real owner of that address, signing in by email, gets their own new account | unit, e2e |
-| ACC-5 | A GitHub sign-in never joins an existing account by matching email | S4's "already has a Porch account" words; no `accounts` row | e2e, one project |
+| ACC-5 | A GitHub sign-in never joins an existing account by matching email | S4's "already has a Outro account" words; no `accounts` row | e2e, one project |
 | ACC-6 | An account can't have a page without a confirmed email | GitHub with no email: `/admin` leads to S7's email step until the link is used | e2e, one project |
 | ACC-7 | S4 never says whether an address has an account | Known and unknown addresses give the same page, status and words | e2e, one project |
 | ACC-8 | Sign-up is closed until the owner opens it | `PORCH_OPEN` unset: S3's closed words, an unknown email or GitHub account gets no user row, the owner still gets in | unit, e2e |
@@ -367,7 +368,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
 | HAN-1 | A handle is 3 to 30 of a–z, 0–9, dot, dash, underscore; starts and ends with a letter or number; no two separators together; stored lowercase | A table of good and bad handles, including spaces, accents, Cyrillic look-alikes, full-width letters and emoji, gives S7's words | unit |
-| HAN-2 | No handle can be a Porch address | Every top-level route, file in `public/`, and route planned in §2 is reserved; a new one missing from the list fails the test | unit |
+| HAN-2 | No handle can be a Outro address | Every top-level route, file in `public/`, and route planned in §2 is reserved; a new one missing from the list fails the test | unit |
 | HAN-3 | Well-known names are held | The held list (`src/lib/held.ts`: large brands, platforms, public bodies, "porch", "support", "official") matches with separators removed and 0/o, 1/l/i, 3/e, 5/s swapped; S7's held words | unit |
 | HAN-4 | Two people can't get one handle | 20 claims at once: one wins, the rest see "Someone just took" | unit |
 | HAN-5 | A handle can change once every 7 days, up to 5 times | S15's words at each limit | unit, e2e |
@@ -385,7 +386,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | PAGE-4 | A link renders only if its address passes URL-1, whatever the database holds | A `javascript:` address written straight to the database isn't on the page | e2e, one project |
 | PAGE-5 | Links a creator adds carry `rel="noopener nofollow ugc"` | Read from the page | e2e, one project |
 | PAGE-6 | A photo is stored without its location or camera data, at 640px, and served by an unguessable name | A photo with GPS goes in; the served file has none, is WebP, under 150 KB; HEIC, PNG, a 10.1 MB file, a renamed text file and a 30,000px image give S10's words | unit, e2e |
-| PAGE-7 | Free pages say "Made with Porch"; every page has Report and Privacy | Footer read; each link opens its screen | e2e |
+| PAGE-7 | Free pages say "Made with Outro"; every page has Report and Privacy | Footer read; each link opens its screen | e2e |
 
 ### HOME and LAW
 
@@ -395,7 +396,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | HOME-2 | S1's claim field carries the handle through sign-up to S7 | Typed on S1, still there after the email link | e2e |
 | HOME-3 | S1 promises only what is live | Everything S1 names (post links, stats, the QR code, the download) is live when `PORCH_OPEN` turns on; a line for a later release (the import, R4) is absent until it ships | e2e, shot |
 | LAW-1 | Terms (S22) hold the rules, how pages are held, warned and paused, refunds, copyright notices, the 90-day closing promise and the data-processing terms; privacy (S23) names each outside company, what it gets, and how long everything is kept | Every rule S18 and S21 can cite has an anchor; every retention time matches the code's constants; every service in local-proof.md is named | unit, owner |
-| LAW-5 | Porch says plainly that it doesn't use pages, photos or visits to train AI, and doesn't sell visitor data | S22 and S23 say so in one sentence each, and S1's footer links to it | e2e |
+| LAW-5 | Outro says plainly that it doesn't use pages, photos or visits to train AI, and doesn't sell visitor data | S22 and S23 say so in one sentence each, and S1's footer links to it | e2e |
 | LAW-2 | A lawyer has read S18, S19, S22, S23 and E4 to E7 before sign-up opens, and the operator has the steps for child-abuse material in writing | The owner says so on the release's issue | owner |
 | LAW-3 | A lawyer has read S26, S28 and E8 to E13, and an accountant has answered on sales tax and VAT, before payment opens | The owner says so on the release's issue | owner |
 | LAW-4 | A lawyer has read S34 to S36, E16 and the data-processing terms before email sign-ups open | The owner says so on the release's issue | owner |
@@ -424,7 +425,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | STAT-3 | Every page also shows which app sent people, where they came from, and 12 months | `?days=365` gives twelve months by month; visits counted since R2 are there | unit, e2e |
 | STAT-4 | The source app is named from the browser's own label or the referring site, and only the name is stored | A table of real in-app user agents (Instagram, TikTok, YouTube, Facebook, X, LinkedIn, Snapchat, Pinterest); an unknown one is "Direct"; no user agent, IP or full referrer in any row | unit |
 | STAT-5 | A flood of false visits can't take the page or another account's stats down | The hit endpoint refuses bodies over 2 KB and bots, as today; the per-network limit is set in Vercel's firewall | unit, owner |
-| SHARE-1 | S11 copies and shares the address, says how to put it in each bio, and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Porch's address | unit, e2e |
+| SHARE-1 | S11 copies and shares the address, says how to put it in each bio, and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Outro's address | unit, e2e |
 | SHARE-2 | A QR code keeps working after a handle change | The old file's address still reaches the page, and counts | e2e, one project |
 | SHARE-3 | S12 shows the code full screen, readable by a phone in light and dark | A decoder reads the screenshots; the owner scans it once | e2e, owner |
 | SHARE-5 | Two iPhones held together on S12 hand over the page | S12 is the page's QR address; signed in as the owner it shows the code, anyone else lands on S2 and counts as "In person"; the hand check: two iPhones on iOS 17 or later, S12 open in Safari, held top to top, the other lands on S2 | e2e, owner |
@@ -487,20 +488,20 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | PLAN-8 | A failed renewal keeps everything on for 21 days | E11 on days 0, 7 and 18; a card fixed on day 20 carries on; day 21 ends the plan | unit |
 | PLAN-9 | A disputed payment turns renewal off and never pauses the page | Opened: S26's words. Lost: the plan ends. Won: it runs to its date | unit |
 | PLAN-10 | When a plan ends, for any reason, the page stays up with every link, theme, post link and number kept | Footer logo returns; the download and the QR code still work; own domain sends people to `/{handle}` (307, with the post part); nothing is deleted; paying again brings it all back | e2e |
-| PLAN-11 | Paying removes "Made with Porch" | Gone on the next load; Report and Privacy stay | e2e |
+| PLAN-11 | Paying removes "Made with Outro" | Gone on the next load; Report and Privacy stay | e2e |
 | PLAN-12 | Pausing a page turns its renewal off; cancelling and withdrawing still work while paused | The Stripe stand-in shows renewal off; lifting the pause doesn't turn it back on by itself (E6 says how) | e2e |
 
 ### DOM: own domain
 
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
-| DOM-1 | A paying person connects a domain by adding the records S30 shows | The records come from Vercel's answer plus Porch's own TXT record; each of S30's states | e2e, shot |
-| DOM-2 | A domain shows a page only while its DNS holds that page's own TXT record | B typing A's domain gets nothing without B's record; a domain still pointing at Porch after A leaves can't be taken by B | unit |
+| DOM-1 | A paying person connects a domain by adding the records S30 shows | The records come from Vercel's answer plus Outro's own TXT record; each of S30's states | e2e, shot |
+| DOM-2 | A domain shows a page only while its DNS holds that page's own TXT record | B typing A's domain gets nothing without B's record; a domain still pointing at Outro after A leaves can't be taken by B | unit |
 | DOM-3 | An unproved claim blocks nobody | B claims first without proof; A proves and gets it | unit |
 | DOM-4 | The records are checked daily; three days missing disconnects the domain | E15 on day 1 and at the end; back on day 2 carries on; the page never leaves `/{handle}` | unit |
-| DOM-5 | An own domain serves only the public page, its post links and what they load | `/admin`, `/login`, `/ops` and `/api/auth` there go to Porch's address; no session cookie is ever set there; an unknown host gets 404; visits there count for the page; a paused page is paused there too | e2e, one project |
+| DOM-5 | An own domain serves only the public page, its post links and what they load | `/admin`, `/login`, `/ops` and `/api/auth` there go to Outro's address; no session cookie is ever set there; an unknown host gets 404; visits there count for the page; a paused page is paused there too | e2e, one project |
 | DOM-6 | The own domain is the page's canonical address while it works; `/{handle}` keeps answering | Meta tags read in both states; `www.` goes to the plain domain | e2e, one project |
-| DOM-7 | Names that aren't yours to connect are refused | Porch's own domain and its subdomains, `vercel.app`, IP addresses, a bare public suffix (`co.uk`), non-ASCII (stored as punycode and shown both ways) | unit |
+| DOM-7 | Names that aren't yours to connect are refused | Outro's own domain and its subdomains, `vercel.app`, IP addresses, a bare public suffix (`co.uk`), non-ASCII (stored as punycode and shown both ways) | unit |
 | DOM-8 | Disconnecting tells the person to delete the records first, then removes it from Vercel | S30's words; gone at the stand-in; a failed removal is retried by the daily job | e2e, one project |
 
 ### LOOK (release 2), TIME, CHK, IMP (release 4)
@@ -520,7 +521,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | CHK-2 | No other code can fetch an address a user typed | A scan of `src/` finds `fetch` and `http` only in the listed service files | unit |
 | CHK-3 | Visible web links are checked weekly; one is "broken" only when it fails twice, a day apart, with not found, gone, no such site, or no secure connection | A table: 404, 410, no DNS, bad certificate → broken; 401, 403, 429, 5xx, timeouts → no alarm; recovery clears it | unit |
 | CHK-4 | A person hears about broken links by one email a week at most, and on S8 | E14; "It's fine" silences that address until it changes; the link is never hidden for them | unit, e2e |
-| IMP-1 | Porch never opens a Linktree page itself | In step 1 to 3 no request leaves the server or the browser for linktr.ee; the person follows the link | e2e |
+| IMP-1 | Outro never opens a Linktree page itself | In step 1 to 3 no request leaves the server or the browser for linktr.ee; the person follows the link | e2e |
 | IMP-2 | A pasted page or list becomes a list of links to pick from | Fixtures: rich text from Safari, Chrome and Firefox, plain lines, 500 links, hostile HTML (nothing runs or loads); Linktree's own footer links are left out | unit, e2e |
 | IMP-3 | Imported links obey every rule a typed one does | URL-1, SAFE-1 and EDIT-8 through the import; S32's "left out" words | unit, e2e |
 | IMP-4 | Only links come over, after the person says they may use them | No name, bio or photo is read; without the tick nothing is added | e2e, one project |
@@ -568,11 +569,11 @@ S24 has no journey of its own: SYS-3 opens it from every admin screen, and R1 al
 
 ## 5. The law and the terms behind the rules
 
-Checked 2026-12-21 against the sources linked. **"Lawyer"** means Porch's reading needs one before the release opens; nothing here is legal advice.
+Checked 2026-12-21 against the sources linked. **"Lawyer"** means Outro's reading needs one before the release opens; nothing here is legal advice.
 
-| Topic | What the source says | What Porch does | Who confirms |
+| Topic | What the source says | What Outro does | Who confirms |
 |---|---|---|---|
-| **Reading Linktree pages** | **Not allowed.** [Linktree's terms](https://linktr.ee/s/terms/) (in effect 5 July 2026): nobody, "as a user, a Profile Visitor or in any other capacity", may "use scripts, bots, scraping tools or other automated means or processes to access, download, extract, aggregate or otherwise collect content or information from Linktree user profiles". [robots.txt](https://linktr.ee/robots.txt) disallows `/` for unlisted crawlers. [Vercel](https://vercel.com/docs/limits/fair-use-guidelines) also lists scrapers as "never fair use" | The person pastes their Linktree address, opens it and copies the page themselves; Porch reads only the paste (IMP-1). The same terms say people keep the rights in their own content | Lawyer: that a person's own copy and paste is fine. Written permission from Linktree would allow fetching |
+| **Reading Linktree pages** | **Not allowed.** [Linktree's terms](https://linktr.ee/s/terms/) (in effect 5 July 2026): nobody, "as a user, a Profile Visitor or in any other capacity", may "use scripts, bots, scraping tools or other automated means or processes to access, download, extract, aggregate or otherwise collect content or information from Linktree user profiles". [robots.txt](https://linktr.ee/robots.txt) disallows `/` for unlisted crawlers. [Vercel](https://vercel.com/docs/limits/fair-use-guidelines) also lists scrapers as "never fair use" | The person pastes their Linktree address, opens it and copies the page themselves; Outro reads only the paste (IMP-1). The same terms say people keep the rights in their own content | Lawyer: that a person's own copy and paste is fine. Written permission from Linktree would allow fetching |
 | Renewal reminders | [California 17602](https://california.public.law/codes/business_and_professions_code_section_17602)(b): for a term of a year or more, 15 to 45 days before; (h): a yearly reminder naming the product, the price, how often, how to cancel. [New York 527-a](https://www.nysenate.gov/legislation/laws/GBS/527-A): 15 to 45 days before the cancellation deadline | E8 at 30 days covers both; the 7-day one is extra (PLAN-5) | Lawyer, other states and countries included |
 | Cancelling | California 17602(d): online, "without engaging any further steps that obstruct or delay". New York: as easy as signing up | PLAN-6 | Lawyer |
 | Consent to renew | California 17602(a): clear terms, affirmative consent, proof kept at least 3 years, or a year after the end if longer | The terms sit above the button; the words and time are stored with the Stripe subscription, which outlives the account (PLAN-2) | Lawyer |
@@ -582,9 +583,9 @@ Checked 2026-12-21 against the sources linked. **"Lawyer"** means Porch's readin
 | Warnings, reasons, appeals | [EU Digital Services Act](https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng): Article 16 a way to report; Article 17 a statement of reasons for any hold or suspension, by the date it starts. Section 3 (internal appeals) doesn't apply to micro and small firms | S18, S19, E4 to E7, E18; appeals offered anyway | Lawyer: whether an EU representative is needed |
 | Child sexual abuse material | [18 USC 2258A](https://www.law.cornell.edu/uscode/text/18/2258A): a provider that learns of it must report "as soon as reasonably possible" | Hold the part at once; the report itself is made by the operator, by hand | **Lawyer, before sign-up opens:** registration, what to keep, how to handle it |
 | Copyright | [17 USC 512](https://www.law.cornell.edu/uscode/text/17/512) protects hosts that name an agent; [registration](https://www.copyright.gov/dmca-directory/faq.html) costs $6 and lasts 3 years | S19 and S22 carry the steps | Owner registers; lawyer reads the terms |
-| Email sign-ups | [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) Article 7: be able to show consent; Article 28: a contract between the creator (who decides) and Porch (who stores). [CAN-SPAM](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business): a postal address, a way out, honoured in 10 business days | Double opt-in, the words kept, leave links (SIGN); the creator sends, Porch doesn't | Lawyer: data-processing terms, minimum age |
+| Email sign-ups | [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) Article 7: be able to show consent; Article 28: a contract between the creator (who decides) and Outro (who stores). [CAN-SPAM](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business): a postal address, a way out, honoured in 10 business days | Double opt-in, the words kept, leave links (SIGN); the creator sends, Outro doesn't | Lawyer: data-processing terms, minimum age |
 | No cookies | [ePrivacy Directive](https://eur-lex.europa.eu/eli/dir/2002/58/2009-12-19) Article 5(3) also covers reading information from a device | No cookie, no stored IP or user agent (PAGE-3, STAT-4). The page does read the browser's label, the referring site and whether it has a touch screen | Lawyer: whether that needs consent in the EU |
-| Hosting logs | Vercel handles every request, so it sees IP addresses even though Porch stores none | S23 says so | Lawyer |
+| Hosting logs | Vercel handles every request, so it sees IP addresses even though Outro stores none | S23 says so | Lawyer |
 | Web Risk | Google's free Safe Browsing API [can't be used commercially](https://developers.google.com/safe-browsing/terms). [Web Risk](https://cloud.google.com/web-risk/pricing) can: 100,000 checks a month free, then $0.50 per 1,000. Each check sends Google the link's address, never a visitor's | SAFE-1, SAFE-2; S23 says so | — |
 | Vercel plan | Hobby is for ["personal or non-commercial use"](https://vercel.com/legal/terms) and [50 domains a project](https://vercel.com/docs/plans/hobby); Pro has no domain limit | Pro before sign-up opens | Owner |
 | YouTube | [Developer policies](https://developers.google.com/youtube/terms/developer-policies): don't alter or cover the player; link to YouTube's terms. [Privacy-enhanced mode](https://support.google.com/youtube/answer/171780) is `youtube-nocookie.com` | VID-2; S23 links YouTube's terms and Google's privacy policy | — |
@@ -600,9 +601,9 @@ Checked 2026-12-21 against the sources linked. **"Lawyer"** means Porch's readin
 | One handle change every 7 days | As Linktree |
 | Stats history: 12 months for every page until pricing is decided, visits kept 13 months | Linktree's free plan shows [28 days, Pro 365](https://linktr.ee/help/en/articles/5434178-understanding-your-insights) |
 | Visits by app and post are in every download, even on the free plan | "Full download of page and data at any time" is a promise; the paid plan sells the screen, not the data |
-| "Report" stays on paid pages | "No Porch logo" is kept; a way to report a page can't be sold away |
-| The QR code always holds Porch's address, never the own domain | Printed codes must outlive a lapsed domain |
-| Porch checks its own TXT record as well as Vercel's | Vercel asks for one only [when another Vercel account uses the domain](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains), which wouldn't stop one Porch account taking another's |
+| "Report" stays on paid pages | "No Outro logo" is kept; a way to report a page can't be sold away |
+| The QR code always holds Outro's address, never the own domain | Printed codes must outlive a lapsed domain |
+| Outro checks its own TXT record as well as Vercel's | Vercel asks for one only [when another Vercel account uses the domain](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains), which wouldn't stop one Outro account taking another's |
 | "About me" has an off switch | It suits a person, not every shop or band |
 | Photos live in Postgres, 640px, under 150 KB | No extra account, and they are in the same backup and isolation test. Move them out if the database passes 5 GB |
 | Five themes became S31's choices: three photo frames, seven backgrounds, three banners, and link shape, fill and colour; each a table row (LOOK-7) | The owner, 2026-12-28: basic choices for the profile and the links, the Polaroid not the default |

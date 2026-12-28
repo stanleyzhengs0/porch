@@ -7,7 +7,7 @@ three research notes, read on 2026-12-28, which cite every claim:
 [`docs/research/demand-and-economics.md`](../research/demand-and-economics.md). This is a plan, not legal advice:
 "lawyer" below means a lawyer has to answer it before that step ships.
 
-The name is still open (Porch, Outro, Postcode, Perch). This doc says "Porch".
+The name is still open (Porch, Outro, Postcode, Perch). This doc says "Outro".
 
 ## 0. The owner's direction (2026-12-28)
 
@@ -25,7 +25,7 @@ This overrides the order and pricing below where they differ.
 
 ## 1. The idea in one line
 
-**Porch shows a creator which post sent each fan, for free, and then helps them keep, prove and (only if asked)
+**Outro shows a creator which post sent each fan, for free, and then helps them keep, prove and (only if asked)
 earn from those fans.** Every layer grows from that one advantage, in that order: see, keep, prove, earn, teams.
 
 ## 2. What the research changed
@@ -37,9 +37,9 @@ earn from those fans.** Every layer grows from that one advantage, in that order
 | **Instagram and TikTok posts can't carry their own clickable link**; the bio has one (competitors.md) | The biggest product question. §3 offers three ways round it |
 | **A verified media kit is not new**: Linktree has one (numbers can't be edited, PDF on Pro+) and Beacons' is free. Beacons and Komi also show which app sent visitors on their free plans, and Beacons sends 50 fan emails a month free (competitors.md) | PROVE leads with per-post proof, which no kit has, not with "verified". "Which app" moves to Free. Emailing fans is catching up, not an edge |
 | **Linktree has no own domain at any price**; Stan only at $299/mo; stats export is Premium-only at Linktree (competitors.md) | The $29/year plan already beats them on domain, logo and history |
-| **Brands rank content performance high and follower count last**; 67% of marketers call measuring results the hardest part (demand-and-economics.md) | A media kit built from Porch's own measured numbers is worth building (PROVE) |
+| **Brands rank content performance high and follower count last**; 67% of marketers call measuring results the hardest part (demand-and-economics.md) | A media kit built from Outro's own measured numbers is worth building (PROVE) |
 | **Free plans take 9–12% of sales**; 0% costs $14–30/mo (competitors.md) | Selling with no platform fee is a real wedge, if we ever sell |
-| **Linktree has 70M+ users and earns about $1 a user a year** (demand-and-economics.md) | Most will never pay. Free pages must cost little and advertise Porch |
+| **Linktree has 70M+ users and earns about $1 a user a year** (demand-and-economics.md) | Most will never pay. Free pages must cost little and advertise Outro |
 | **$29/year nets about $27.50**; one disputed charge's $15 fee wipes out more than half of that (demand-and-economics.md) | Price at $39–48 listed, $29 as a founding price (§6) |
 | **One creator's spam can get the whole email account shut off** (Resend: complaints under 0.08%); CAN-SPAM fines up to $53,088 an email (obligations.md) | Fan email needs double opt-in, per-creator limits and a kill switch before anyone sends |
 | **Stripe lists creator tips and digital goods as restricted** (obligations.md) | Ask Stripe before building EARN |
@@ -49,7 +49,7 @@ earn from those fans.** Every layer grows from that one advantage, in that order
 
 ## 3. Making "which post sent them" work on Instagram and TikTok
 
-A post link (`porch.link/noor/kiln`, R2.17) tells us the post only if a visitor reaches the page through it.
+A post link (`outro.link/noor/kiln`, R2.17) tells us the post only if a visitor reaches the page through it.
 Where links can go:
 
 | Where | A link per post? |
@@ -59,10 +59,10 @@ Where links can go:
 
 Three ways to cover the bio, which can work together:
 
-1. **Swap the bio link when you post.** Porch gives each post a link. You put it in your bio when the post goes
+1. **Swap the bio link when you post.** Outro gives each post a link. You put it in your bio when the post goes
    up, and every visit until the next swap counts to that post. It's exact, but it's a chore. One tap to copy
    the newest link makes it easier.
-2. **One bio link, and Porch guesses by time.** Visits rise after a post goes up. Porch says "probably your
+2. **One bio link, and Outro guesses by time.** Visits rise after a post goes up. Outro says "probably your
    Tuesday reel", labelled as a guess, never as a count. No extra work, but it's less sure.
 3. **Story stickers.** On Instagram a story can carry a link. Each story gets a post link, and that's exact.
 
@@ -78,7 +78,7 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
 | **SEE** | R1–R3 (planned) | The page, a link per post, stats by post and app, own domain, no logo | R2: 5 creators say they'd switch |
 | **KEEP** | R5 → R6 | Fans leave their email (R5); then the creator emails them: "a new video is up" | 3 of the first paying creators ask to email their fans |
 | **PROVE** | R7 | A media kit with numbers we measured or pulled from the platforms' own APIs, dated, shared as a link | 3 creators say a brand asked them for numbers |
-| **EARN** | R8, only if asked | Tips, downloads, bookings on the creator's own Stripe account, no Porch fee | Stripe approves the model, and 5 creators sell something today |
+| **EARN** | R8, only if asked | Tips, downloads, bookings on the creator's own Stripe account, no Outro fee | Stripe approves the model, and 5 creators sell something today |
 | **TEAMS** | Later | Managers and agencies running many pages, with roles and an audit log | 2 agencies ask, and one would pay |
 
 ### SEE (R1–R3, mostly planned)
@@ -105,8 +105,8 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
 - **From outside:** Resend's paid plan, a sending domain with SPF, DKIM and DMARC, and DMARC monitoring.
   Consider a separate sending domain or Resend account per risk tier, so one creator can't shut off everyone's
   mail.
-- **Legal:** CAN-SPAM (responsibility can't be signed away); Gmail and Yahoo bulk-sender rules (Porch is a bulk
-  sender counted across all creators); GDPR and UK GDPR consent and records, with Porch as processor and the
+- **Legal:** CAN-SPAM (responsibility can't be signed away); Gmail and Yahoo bulk-sender rules (Outro is a bulk
+  sender counted across all creators); GDPR and UK GDPR consent and records, with Outro as processor and the
   creator as controller (wording for a lawyer); CASL and PECR are unverified.
 - **Cost:** sending is the only cost that grows with a creator's audience. 1,000 fans emailed four times a month
   costs about $2.80–4.30 a month, so it belongs in a paid plan with a cap.
@@ -117,7 +117,7 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
   - sign in to Instagram, TikTok and YouTube to read their numbers;
   - a nightly pull;
   - each number stamped "from YouTube, 3 Jan";
-  - Porch's own measured numbers (visits, which post);
+  - Outro's own measured numbers (visits, which post);
   - typed-in numbers labelled "self-reported";
   - a share link for brands that can't be edited.
 - **From outside:** Meta app review (advanced access), TikTok app review, Google OAuth verification. Each takes
@@ -139,7 +139,7 @@ Kept as a record of what it would take.
   creators who want it.
 - **Legal:** who owes sales tax and VAT on digital goods is unresolved (lawyer and accountant); refund rules;
   content rules (no adult content).
-- **Money:** no Porch fee costs us nothing with creators' own accounts. It's the wedge against 9–12% fees.
+- **Money:** no Outro fee costs us nothing with creators' own accounts. It's the wedge against 9–12% fees.
 - **Watch out:** Stan and Beacons already fight over this. Building it makes us a store, and every store needs
   support.
 
@@ -194,7 +194,7 @@ The owner's order from §0; `docs/app/stories.md` follows it (renumbered 2026-12
 |---|---|---|
 | **Free** | $0 | Your page, links per post and stats by post (30 days), which app, country and device, the Polaroid look and five more themes, the QR code, full download |
 | **Plus** | **$39–48 a year listed; $29 founding** for early creators, locked while they stay | Which post sent them for 12 months, compare posts side by side, own domain, no logo, scheduled links |
-| **Pro** (from R6) | About **$90 a year** (yearly first: $90/yr nets $86, $9/mo nets $8.33) | Plus, email your fans (contacts capped), a media kit backed by per-post numbers, selling with no Porch fee. Not on the plans page until it ships |
+| **Pro** (from R6) | About **$90 a year** (yearly first: $90/yr nets $86, $9/mo nets $8.33) | Plus, email your fans (contacts capped), a media kit backed by per-post numbers, selling with no Outro fee. Not on the plans page until it ships |
 | **Teams** | Per creator managed, to set later | Roles, audit log, many pages |
 
 **Why not cheaper:** the owner's own reaction, that a $29 page "looks like a scam", and the economics both say a

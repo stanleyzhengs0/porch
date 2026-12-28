@@ -23,8 +23,8 @@ Users tied to profiles, the page taken from the session, `handles`, `link_id`, t
 Needs: R1. Covers: SYS-1, SYS-2
 
 ### R2.2 Stand-ins and settings · M
-`e2e/fakes.ts`, `PORCH_FAKES`, the new env checks and the production refusal.
-Needs: R2.1. Covers: SYS-9
+`e2e/fakes.ts`, `PORCH_FAKES`, the new env checks and the production refusal, and `src/lib/brand.ts` with the name and address taken out of every screen.
+Needs: R2.1. Covers: SYS-9, BRAND-1
 
 ### R2.3 The email sender · M
 One file that sends, records and never repeats; bounces and the banner. Each later story adds its own emails.
@@ -140,7 +140,7 @@ Needs: R3.1. Covers: POST-2, POST-4, POST-5
 Which app, where they came from, devices, and 12 months, for every page.
 Needs: R3.1. Covers: STAT-3, STAT-4
 
-### R3.4 Home, and the switch that opens Porch · M
+### R3.4 Home, and the switch that opens Outro · M
 S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step. The owner's bios already point at `/stanleyzheng`, the page's canonical address since R1.
 Needs: R3.3. Covers: HOME-1, HOME-2, HOME-3
 

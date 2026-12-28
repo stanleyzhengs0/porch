@@ -1,4 +1,4 @@
-# Porch: the plan
+# Outro: the plan
 
 Decided with the owner on 2026-12-19; releases R2 onward decided again on 2026-12-21. Everything the team builds traces to this page.
 `SPEC.md` holds R1's acceptance criteria; **[`docs/app/`](app/) holds the whole app after R1**:
@@ -9,10 +9,10 @@ the rules. For R2 onward, `docs/app/` wins over `SPEC.md`'s decisions table and 
 ## 1. The goal
 
 **Now:** one link for every bio that opens the owner's page in the style of the owner's portfolio, with private stats on who visits and
-what they tap. **Next:** Porch as a product, **the link you own**. Anyone claims `porch.link/<handle>`, builds a page on a
+what they tap. **Next:** Outro as a product, **the link you own**. Anyone claims `outro.link/<handle>`, builds a page on a
 phone and reads its stats. It answers what people complain about in other tools:
 
-| Complaint | Porch's answer | Release |
+| Complaint | Outro's answer | Release |
 |---|---|---|
 | The product shut down and took my page with it | Download the whole page and its data at any time; your own domain | R2, R6 |
 | A renewal surprised me | A reminder 30 and 7 days before, one-tap cancel, money back for 14 days | R6 |
@@ -24,7 +24,7 @@ New, beyond answering complaints: a separate link per post or video that shows w
 
 **Out:** selling products, courses, AI tools, any cut of sales.
 
-**Money:** a free plan, and one paid plan at $29 a year. Which post sent people, with a link per post, is free and ships in R2 (the owner, 2026-12-22). The $29 plan holds what is left: own domain, no Porch logo, and full stats (which app sent people, where they came from, 12 months instead of 30 days). No price on the home page.
+**Money:** a free plan, and one paid plan at $29 a year. Which post sent people, with a link per post, is free and ships in R2 (the owner, 2026-12-22). The $29 plan holds what is left: own domain, no Outro logo, and full stats (which app sent people, where they came from, 12 months instead of 30 days). No price on the home page.
 **Open question for the creator conversations:** with post links free, the plan's strongest reason to pay is gone. Ask whether an own domain, no logo and fuller stats are worth $29 a year to them; the answer decides whether the payment check and R6 go ahead as they are. No new paid features are added until then.
 
 **The look:** the settled public page's paper style (#38) for the whole app. The owner approves a mock of every screen before any R2 story is built.
@@ -36,12 +36,12 @@ New, beyond answering complaints: a separate link per post or video that shows w
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
 | **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; the owner's page at `/` and `/stanleyzheng`, where the owner's bios point; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
-| **Gate: would anyone switch?** | No code and no money. The owner shows the mock to 15 to 20 creators and asks for early access sign-ups. Half see the headline "A beautiful page for your links, free"; half see "See which post sent them" (the review research found no one asking for per-post stats, docs/research/competitor-reviews.md §5), and which half signs up more decides what S1 leads with and how much of R3 is built first | 5 creators say they would put a Porch link in their bio and leave an email for early access: R2 starts. Nobody does: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
+| **Gate: would anyone switch?** | No code and no money. The owner shows the mock to 15 to 20 creators and asks for early access sign-ups. Half see the headline "A beautiful page for your links, free"; half see "See which post sent them" (the review research found no one asking for per-post stats, docs/research/competitor-reviews.md §5), and which half signs up more decides what S1 leads with and how much of R3 is built first | 5 creators say they would put a Outro link in their bio and leave an email for early access: R2 starts. Nobody does: Outro stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
 | **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, the Look screen (profile: Polaroid or circle, edge, background, banner; links: shape, fill, colour, icons), each account's page, a link per post, the QR code, full download, account deletion, reports and the desk. Visits and post links are counted from the start, with no stats screen yet | A creator signs up, styles the profile and links, shares the QR code; every visit is counted | Nothing new |
 | **R3 Analytics** | The stats screen for every page: totals, views by day, stats by post, which app and where they came from, devices, 12 months; then the home page and the switch that opens sign-up | A creator sees which post sent people, with the history counted since R2 | Turning on `PORCH_OPEN` |
 | **R4 Easy to switch, easy to keep** | Scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within a week | Nothing new |
 | **R5 Grow** | A YouTube video on the page; email sign-ups with export | Sign-ups are confirmed by email, stored, exported as CSV, and people can leave | The data-processing terms read by a lawyer |
-| **R6 Pricing, last** | The payment check first (ask early creators to prepay), then a paid plan: checkout, reminders, cancel, refund, failed and disputed payments, own domain, no Porch logo. What it costs and what it holds are decided then (the owner, 2026-12-28) | A creator pays, connects a domain and can cancel in one tap | A Stripe account, live keys, a Vercel API token, the tax answer |
+| **R6 Pricing, last** | The payment check first (ask early creators to prepay), then a paid plan: checkout, reminders, cancel, refund, failed and disputed payments, own domain, no Outro logo. What it costs and what it holds are decided then (the owner, 2026-12-28) | A creator pays, connects a domain and can cancel in one tap | A Stripe account, live keys, a Vercel API token, the tax answer |
 
 **R2 waits for the gate** (the owner, 2026-12-21): the owner runs it as soon as the mock is approved, so a "no" saves R2's build too.
 R1 doesn't wait for it.
@@ -107,7 +107,7 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 **Progress.** Every agent comments on its issue as it starts and ends each step. The board shows where everything is, and
 pull requests show the checks. The owner gets a push notification at each release's approval and at every stop.
 
-**The finish line (the owner, 2026-12-28).** The MVP is done when R3 is live on the real domain with sign-up open. R2 and R3 are built now, sign-up off, while the owner runs the creator conversations (the gate) alongside; their answers may change R3's words before `PORCH_OPEN` turns on, not the order of work. R4 to R6 are later runs.
+**The finish line (the owner, 2026-12-28).** The MVP is done when R2 and R3 run complete on the owner's Mac (a production build, the stand-ins, sign-up on) and pass **MVP acceptance** below, so the owner can open it, go through every screen and test everything. Going live (Vercel, Neon, the domain) comes after, as its own step. R2 and R3 are built now, sign-up off, while the owner runs the creator conversations (the gate) alongside; their answers may change R3's words before `PORCH_OPEN` turns on, not the order of work. R4 to R6 are later runs.
 
 **Stop rules.** The loop stops and asks only when:
 - a production deploy needs the owner's approval
@@ -116,9 +116,11 @@ pull requests show the checks. The owner gets a push notification at each releas
 
 Until the owner's accounts exist, nothing waits on them: services run as the local stand-ins in `docs/app/local-proof.md`, and release acceptance runs on a production build on the Mac instead of a Vercel preview.
 
+**MVP acceptance** (after R3's release acceptance): a fresh `acceptance: MVP` agent walks every journey in `docs/app/requirements.md` (J1 onward) end to end as a visitor, a new creator and the owner, on a phone, a tablet and a desktop width, light and dark, keyboard only, and tries each of `docs/qa.md`'s standing breaks on every screen (long text, empty, slow and failing services, two tabs, a reload mid-change, a bad address). Every failure becomes a `bug` issue that goes through the same build, QA and review as a story. Then a new acceptance agent walks it all again; the MVP is done on the first full walk that finds nothing, with the gates green.
+
 **When the spec and the mock disagree,** the spec wins: QA grades against `docs/app/`, and the loop changes the design canvas to match. A change the owner asks for on the canvas goes into the spec first.
 
-**The name.** "Porch" and `porch.link` are placeholders: the name, the domain and the logo come from one file (`src/lib/brand.ts`), so a rename is that file. The owner picks the name before the domain story (#24).
+**The name.** The product is **Outro**, at `outro.link` (the owner, 2026-12-28), until the owner settles it; the repo, the board and internal names (`PORCH_*`, the test databases) stay "porch". The name, the domain and the logo come from one file (`src/lib/brand.ts`, BRAND-1), so a rename is that file. The owner picks the name before the domain story (#24).
 
 **Memory.** The loop's state is GitHub (issues, pull requests, comments), not the conversation, so a compacted or new
 session picks up exactly where the last one stopped: the first `In progress` card, else the next `To do`.
@@ -140,9 +142,9 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 5. **GitHub OAuth app:** GitHub Settings, then Developer settings, then OAuth Apps, then New. The callback is
    `https://<domain>/api/auth/callback/github`. Paste the ID and secret into Vercel's env vars (I'll give you the exact
    list), and a second app for `localhost:3000` into `.env.local`.
-6. **The domain:** check `porch.link` (or your pick) at a registrar, buy it, and add it in Vercel's Domains. Not needed until
+6. **The domain:** check `outro.link` (or your pick) at a registrar, buy it, and add it in Vercel's Domains. Not needed until
    R1's last story.
-7. **Your handles and bio:** done 2026-12-21 (#38). Once R1 is live, point your TikTok and Instagram bios at `porch.link/stanleyzheng`.
+7. **Your handles and bio:** done 2026-12-21 (#38). Once R1 is live, point your TikTok and Instagram bios at `outro.link/stanleyzheng`.
 8. **Permissions for the loop:**
    - I widen `.claude/settings.json` to allow `git push` to branches, `gh issue`, `gh pr`, `gh project` and `gh run`.
    - I deny pushing to `master`, `vercel --prod`, and changing repo settings.
@@ -150,7 +152,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
    ```
    cd ~/Developer/porch
    claude
-   /loop run the Porch loop on R1
+   /loop run the Outro loop on R1
    ```
 
 **Later, one release at a time** (nothing here blocks R1 or any local build):
@@ -177,4 +179,4 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 | Someone else's domain or handle | Ownership proved by a DNS record and re-checked daily; reserved and held names; handles are never handed to someone else (DOM, HAN) |
 | A server that fetches users' addresses | One guarded fetcher, used only by link checks (CHK) |
 | Law we got wrong | Each legal rule links its source and is marked "lawyer" (`docs/app/requirements.md` §5) |
-| Linktree look-alike | Porch's own name, look and copy; no Linktree branding or wording; its name appears only to say where an import comes from |
+| Linktree look-alike | Outro's own name, look and copy; no Linktree branding or wording; its name appears only to say where an import comes from |

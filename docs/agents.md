@@ -46,3 +46,12 @@ light, dark, keyboard only) and as the owner (whatever the release's stories let
 show `/qr`; later, edit, reorder, hide and schedule links, change the theme, export emails), through the driver in `e2e/`, saving a screenshot at each step to `e2e/shots/acceptance/`. Grade
 every story's acceptance list again. Report: what works, what fails (each sent back as a new card), and the list of stand-ins
 and stub copy the owner must swap before going live.
+
+## `acceptance: MVP` (after R3, again after every round of fixes)
+
+The same as `acceptance: R<n>`, for the whole MVP at once, on a production build on the Mac with the stand-ins and sign-up on.
+Walk every journey in `docs/app/requirements.md` (J1 onward) as a visitor, a new creator and the owner, at 390, 768 and
+1440 px, light and dark, keyboard only, saving a screenshot at each step to `e2e/shots/mvp/`. On every screen try
+`docs/qa.md`'s standing breaks: long text, empty, a slow or failing stand-in, two tabs, a reload in the middle of a change,
+a bad address. Re-grade every requirement row R2 and R3 cover. Each failure is a new `bug` issue with the steps, the
+screenshot and the row it breaks. You never see an earlier round's report. Say "nothing found" only if nothing was.

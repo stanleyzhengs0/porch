@@ -75,7 +75,7 @@ The state lives in GitHub, so a new or compacted session resumes from the board.
 4. **Land**: when CI is green (`gh pr checks --watch`), QA passed and review is clean: `gh pr merge --squash --delete-branch`.
    The issue closes itself. Never push to `master`, never merge with `--admin`.
 5. **Release**: when a release's stories are Done, spawn `acceptance: R<n>` on the latest Vercel preview (a production build on the Mac, `npm run build && npm start` with the stand-ins, until the owner sets Vercel up); anything it fails
-   becomes a `bug` issue and the loop goes on. When it passes, close the epic and start the next release. Stop only when a production deploy is next.
+   becomes a `bug` issue and the loop goes on. When it passes, close the epic and start the next release. After R3, run `acceptance: MVP` (`docs/plan.md` §5) until a full walk finds nothing; then stop and tell the owner the MVP is ready to try on the Mac (`npm run build && npm start`).
 
 **Show progress.** At every step, move the card and say so on the issue in one command:
 `node tools/card.mjs <issue> "<status>" "<agent>: <what happened>"`
