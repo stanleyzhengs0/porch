@@ -21,6 +21,7 @@ earn from those fans.** Every layer grows from that one advantage, in that order
 | **No competitor tells a creator which post sent each visitor.** Later counts taps on a post's tile; Campsite Pro+ ($24/mo) has an Instagram report by post; the rest stop at "Instagram" (competitors.md) | The gap is real. Keep it free and lead with it |
 | **No in-app browser documents what it sends about where a visitor came from** (Instagram, TikTok, X). A distinct link per post is the only reliable signal, and it counts taps, not people (obligations.md) | "Which post" works only where the creator puts that post's own link. See §3 |
 | **Instagram and TikTok posts can't carry their own clickable link**; the bio has one (competitors.md) | The biggest product question. §3 offers three ways round it |
+| **A verified media kit is not new**: Linktree has one (numbers can't be edited, PDF on Pro+) and Beacons' is free. Beacons and Komi also show which app sent visitors on their free plans, and Beacons sends 50 fan emails a month free (competitors.md) | PROVE leads with per-post proof, which no kit has, not with "verified". "Which app" moves to Free. Emailing fans is catching up, not an edge |
 | **Linktree has no own domain at any price**; Stan only at $299/mo; stats export is Premium-only at Linktree (competitors.md) | The $29/year plan already beats them on domain, logo and history |
 | **Brands rank content performance high and follower count last**; 67% of marketers call measuring results the hardest part (demand-and-economics.md) | A media kit built from Porch's own measured numbers is worth building (PROVE) |
 | **Free plans take 9–12% of sales**; 0% costs $14–30/mo (competitors.md) | Selling with no platform fee is a real wedge, if we ever sell |
@@ -152,7 +153,7 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
 | Gate | 15–20 creator conversations | New questions (§7) |
 | R2 Anyone can have a page | Sign-up, editor, a link per post, free stats | Bio-swap helper and story links (§3); the scaling story; DMCA agent; age line |
 | Payment check | 5 creators prepay | At the founding price |
-| R3 Worth paying for | Paid plan: domain, no logo, which app, 12 months | Founding $29, listed $39–48 (§6) |
+| R3 Worth paying for | Paid plan: 12 months of per-post history, compare posts, domain, no logo | Founding $29, listed $39–48 (§6) |
 | R4 Easy to switch | Themes, scheduled links, Linktree import, broken-link alerts | — |
 | R5 Grow | YouTube video, fan sign-ups | — |
 | **R6 Keep** | Email your fans | New: the KEEP layer, behind its gate |
@@ -164,9 +165,9 @@ Each layer is a release with a gate in front, like the R2 gate (5 creators say y
 
 | Plan | Price | Includes |
 |---|---|---|
-| **Free** | $0 | Your page, links per post and stats by post (30 days), the QR code, full download |
-| **Plus** | **$39–48 a year listed; $29 founding** for early creators, locked while they stay | Own domain, no logo, which app sent people, 12 months of history |
-| **Pro** (from R6) | About **$90 a year** (yearly first: $90/yr nets $86, $9/mo nets $8.33) | Plus, email your fans (contacts capped), the verified media kit, selling with no Porch fee |
+| **Free** | $0 | Your page, links per post and stats by post (30 days), which app, country and device, the Polaroid look and five more themes, the QR code, full download |
+| **Plus** | **$39–48 a year listed; $29 founding** for early creators, locked while they stay | Which post sent them for 12 months, compare posts side by side, own domain, no logo, scheduled links |
+| **Pro** (from R6) | About **$90 a year** (yearly first: $90/yr nets $86, $9/mo nets $8.33) | Plus, email your fans (contacts capped), a media kit backed by per-post numbers, selling with no Porch fee. Not on the plans page until it ships |
 | **Teams** | Per creator managed, to set later | Roles, audit log, many pages |
 
 **Why not cheaper:** the owner's own reaction, that a $29 page "looks like a scam", and the economics both say a
