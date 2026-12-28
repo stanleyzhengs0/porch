@@ -66,9 +66,9 @@ Needs: R2.9, R2.10. Covers: SYS-3, SYS-4, EDIT-1, EDIT-3, EDIT-4, EDIT-8
 S11, S12, `/{handle}/qr`, `/qr`.
 Needs: R2.11. Covers: SHARE-1, SHARE-3, SHARE-4
 
-### R2.13 The editor: order · M
+### R2.13 The editor: order and headings · M
 M5, M6.
-Needs: R2.11. Covers: EDIT-2
+Needs: R2.11. Covers: EDIT-2, EDIT-9
 
 ### R2.14 Profile and photo · L
 S10, `images`.
@@ -79,7 +79,7 @@ Needs: R2.14. Covers: EDIT-5
 
 ### R2.16 Your look: the profile · M
 S31's Profile part: the photo as a Polaroid or a circle, a sharp or soft circle edge, a background colour, a banner behind the photo; M12.
-Needs: R2.15. Covers: LOOK-1, LOOK-3, LOOK-4
+Needs: R2.15. Covers: LOOK-1, LOOK-3, LOOK-4, LOOK-6
 
 ### R2.17 A link for each post · L
 S29, "Posts" on S13. Free on every plan.
@@ -122,7 +122,7 @@ Needs: R2.25. Covers: PAGE-7, LAW-1, LAW-2, LAW-5
 
 ### R2.27 Your look: the links · M
 S31's Links part and S9's own colour for one link: shape, fill, colour, app icons.
-Needs: R2.16. Covers: LOOK-2
+Needs: R2.16. Covers: LOOK-2, LOOK-5
 
 ## R3 Analytics
 

@@ -12,7 +12,7 @@ Straight quotes here; the app uses curly ones.
 ## 1. The frame every screen shares
 
 - **Look.** The settled public page (#38): paper ground, Geist, pills and circles, the owner's Polaroid with the hand-drawn "About me" and arrow; each creator picks a Polaroid or a circle (S31). Tokens
-  from `src/app/globals.css`. No cards with shadows, no gradients, no icons without a word beside them, except Share and the drag handle (both labelled for VoiceOver).
+  from `src/app/globals.css`. No cards with shadows, no gradients, no icons without a word beside them, except Share, the drag handle and the accounts row on S2 (each labelled for VoiceOver).
 - **Widths.** Phone (390) first; works at 320 with no sideways scroll. Admin is one 640px column; from 1100px Page and Look add the live preview beside it, and Stats and Share use two columns.
 - **Admin navigation**, in this order: **Page · Look · Stats · Share · Settings**. A pill bar fixed to the bottom on a phone (above the safe area),
   the same pill at the top from 768px. "Look" appears with R2 and "Stats" with R3. The current one is ink on paper, as the stats range toggle is today.
@@ -63,7 +63,7 @@ States: signed in (the claim fields are replaced by **"Go to your page"**); clos
 #### S2. A public page, `/{handle}`, `/{handle}/{post}` and, on R6, an own domain
 Who: everyone. Purpose: get a visitor to the right link.
 
-In order: Share (top right, as today) · the photo as the creator set it on S31 (a Polaroid with "About me" and its arrow, or a circle), over the banner if there is one · name · bio · the video (R5) · the links · the
+In order: Share (top right, as today) · the photo as the creator set it on S31 (a Polaroid with "About me" and its arrow, or a circle), over the banner if there is one · name · bio · the accounts row, if S31 has it on (one round mark per account link, in the links' order, each named for VoiceOver: **"Instagram, @maya.clay"**; those links then leave the list) · the video (R5) · the links, with any headings between them · the
 email sign-up (R5) · footer: **"Made with Porch"** (free plan only, to S1), **"Report"** (to S19), **"Privacy"** (to S23).
 
 States:
@@ -115,7 +115,7 @@ GitHub gave no confirmed email: an extra field first, **"Your email"**, **"We us
 
 #### S8. Page (the editor), `/admin`
 Purpose: change the page and see it at once. In order: title **"Page"** and the saving word · the address `porch.link/{handle}` with **"Copy"** and **"Open"** ·
-the profile row (small Polaroid, name, bio, **"Edit"** → S10) · **"Add a link"** (ink pill) · the links as rows · on a phone, a floating **"Preview"** pill above the navigation. From 1100px the live preview sits on the right, in a phone-width frame of paper.
+the profile row (the photo as framed, name, bio, **"Edit"** → S10) · **"Add a link"** (ink pill) and **"Add heading"** (paper pill) · the links and headings as rows (a heading row: handle, its words in small capitals, switch) · on a phone, a floating **"Preview"** pill above the navigation. From 1100px the live preview sits on the right, in a phone-width frame of paper.
 
 A link row, left to right: drag handle · platform mark · name and address · on/off switch · the row opens S9. Pressing the handle without dragging shows **"Move up"** and **"Move down"** (EDIT-2). Under the name, when it applies: **"Hidden"**, **"Shows {Fri 3 Jan, 9:00 am}"**, **"Ended {4 Jan}"**, **"Held. See why"**, **"Looks broken: {reason}"**.
 
@@ -227,8 +227,8 @@ Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check t
 
 #### S31. Look, `/admin/look`
 Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Above the parts, **"Start from a look"**: six small pages drawn with your own photo and name (Paper, Cream, Sage, Sky, Blush, Night), each setting the photo frame, background and link style in one tap; the parts below then fine-tune it. Under the parts, line **"Every look here is free, and stays free."** Text on every background and link fill takes ink or white, whichever reads better.
-- **Profile:** **"Photo"**: **"Polaroid"** or **"Circle"** (circle first) · **"Circle edge"**: **"Sharp"** or **"Soft"** (a blurred rim; off while Polaroid is picked) · **"Background"**: Paper ("Light by day, dark by night."), Cream, Sage, Sky, Blush, Night · **"Banner behind your photo"**: **"Off"** or **"On"** (a photo, uploaded as S10's is, or the background's darker shade).
-- **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: **"Show"** or **"Hide"** · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
+- **Profile:** **"Photo"**: **"Polaroid"** or **"Circle"** (circle first) · **"Circle edge"**: **"Sharp"** or **"Soft"** (a blurred rim; off while Polaroid is picked) · **"Background"**: Paper ("Light by day, dark by night."), Cream, Sage, Sky, Blush, Night, **"From my photo"** (your photo, blurred and darkened behind everything; its text takes white or ink by the photo's brightness; greyed out with **"Add a photo first"** while there is none) · **"Banner behind your photo"**: **"Off"** or **"On"** (a photo, uploaded as S10's is, or the background's darker shade).
+- **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: **"Show"** or **"Hide"** · **"Accounts as icons"**: **"Off"** or **"On"** (off at first; on, links to Instagram, TikTok, YouTube, X, Threads, Facebook, Snapchat, Pinterest, Twitch, Spotify and email become a row of marks under the bio) · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
 
 States: failed: the old pick returns with "That didn't save. Try again." · suspended: can't change · no photo: the preview uses the empty slot.
 
@@ -411,6 +411,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | EDIT-5 | The live preview is the real page's own components and follows each keystroke | Preview and public page hold the same text and order; no visit is counted; links in it don't open | e2e, shot |
 | EDIT-6 | The profile sheet changes name, bio, photo (cropped to its frame, small ones warned), its description, "About me" and the time zone | Each shows on the public page; limits and errors match S10 | e2e, shot |
 | EDIT-7 | Pasting an address names the platform | 12 platforms by host, look-alike hosts (`youtube.com.evil.test`) get the plain mark | unit |
+| EDIT-9 | A person adds, renames, hides, moves and deletes a heading between links | S8's **"Add heading"** puts **"New heading"** (40 letters at most) at the top of the list; it moves like a link; S2 shows it between the links in order; a hidden one shows nothing; a heading with nothing under it still shows; headings count toward the 100 | e2e |
 | EDIT-8 | A page holds up to 100 links; text limits are S9's and S10's | The 101st is refused on the server too; over-long text is refused, not cut | unit, e2e |
 | URL-1 | A link's address is `https`, `http`, `mailto` or `tel`, public, with no username or password | A table with `javascript:`, `JaVa\tscript:`, `data:`, `file:`, `vbscript:`, `intent:`, `//host`, localhost, private and link-local addresses in every notation, `user@host`; bare `example.com` becomes `https://example.com` | unit |
 
@@ -506,6 +507,8 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | LOOK-1 | A person starts from one of six looks, then styles the profile: Polaroid or circle, a sharp or soft circle edge, one of six backgrounds, a banner or none; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
 | LOOK-2 | A person styles the links: shape, fill, colour and app icons for all, and an own colour for one | S31's Links and S9's colour; each on S2, and one link in its own colour among the rest | e2e, shot |
 | LOOK-4 | A look a person has is never taken away or put behind a plan later | S31 says **"Every look here is free, and stays free."**; S22 says the same; a seeded account using every choice keeps its page unchanged across a plan change | e2e |
+| LOOK-5 | Accounts as icons turns account links into a row of marks | On: those links leave the list and show in the row in their order, each a 44px target named "{Platform}, {handle}" for VoiceOver; off: they are links again; a link the platform list doesn't know stays a link | e2e, shot |
+| LOOK-6 | "From my photo" draws the page over the creator's own photo, blurred | The photo at 640px is blurred and darkened by the server, and served like the photo (PAGE-6); text on it meets LOOK-3 on its brightest part; removing the photo moves the page to Paper | e2e, shot, unit |
 | LOOK-3 | Every background and link colour is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, link text on each fill (ink or white, picked by contrast) for all six link colours on all six backgrounds, computed from the tokens in §6 | unit |
 | TIME-1 | A link shows from and until the times set, in the page's time zone | The second before and after each edge; the spring hour that doesn't exist moves forward; the autumn hour that happens twice takes the first; a tap on an ended link still open in a tab counts | unit, e2e |
 | TIME-2 | S8 and S9 say when a link will show or ended | Their words, in the page's zone | e2e, shot |
