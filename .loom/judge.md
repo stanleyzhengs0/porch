@@ -11,7 +11,10 @@ starts with its requirement ID (SYS-1, LOOK-3, …). Before writing notes:
 3. **Grade against `docs/qa.md`**: its rubric and its standing breaks.
 4. **Weigh what a visitor can send** (forms, `/api/*`, the address bar, uploads): validation, the owner gate, one page's
    data never reaching another (the isolation test), no cookie or third-party request on public pages.
-5. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
+5. **Every line earns its place** (`ponytail:ponytail-review`): note code the story didn't need, a new dependency doing what a
+   few lines or an installed one would, an abstraction, option or wrapper with one caller, or something rebuilt that
+   `src/` already has. Never ask to cut validation, security, accessibility or error handling.
+6. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
    person sees.
 
 Only note what the owner would want fixed before this merges. Silence means you found nothing.

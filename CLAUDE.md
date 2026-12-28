@@ -8,6 +8,7 @@ going live (#23, #24) waits on the owner.
 **The plan is [`docs/plan.md`](docs/plan.md)** (releases, architecture, the loop). **The product requirements are [`SPEC.md`](SPEC.md)**: the page, the backlog (P-n) with each item's done-when, and the gates.
 Don't ask the owner for requirements the spec answers; where it is silent, do what Linktree does, and say so in the PR.
 **The look is [`mocks/a/index.html`](mocks/a/index.html)**, in the portfolio's style; nothing ships that drifts from it.
+**Code: load `ponytail:ponytail` (full) before writing any code, and `ponytail:ponytail-review` before handing a change off.** The smallest complete change: reuse what `src/` has, no dependency for a few lines, no option or abstraction nobody asked for; never cut validation, security, accessibility or error handling.
 
 ## Code map
 
