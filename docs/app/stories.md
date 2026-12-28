@@ -12,7 +12,7 @@ The motion rows a story adds (M1 to M13) are in [motion.md](motion.md) and are p
 
 ## Gate: would anyone switch?
 
-The owner's, not a story (plan §2). R2 starts after five early access sign-ups, or on the owner's word. No money is asked for until the payment check before R3, which is on hold.
+The owner's, not a story (plan §2). R2 starts after five early access sign-ups, or on the owner's word. No money is asked for until the payment check before R6, the last release (the owner, 2026-12-28).
 
 ## R2 Anyone can have a page
 
@@ -77,13 +77,13 @@ Needs: R2.11. Covers: EDIT-6, PAGE-6
 ### R2.15 Live preview · M
 Needs: R2.14. Covers: EDIT-5
 
-### R2.16 Stats for every account · S
-S13's free state.
-Needs: R2.11. Covers: STAT-2, STAT-5
+### R2.16 Your look: the profile · M
+S31's Profile part: the photo as a Polaroid or a circle, a sharp or soft circle edge, a background colour, a banner behind the photo; M12.
+Needs: R2.15. Covers: LOOK-1, LOOK-3
 
 ### R2.17 A link for each post · L
 S29, "Posts" on S13. Free on every plan.
-Needs: R2.16. Covers: POST-1, POST-2, POST-3
+Needs: R2.11. Covers: POST-1, POST-3
 
 ### R2.18 Change your handle · M
 S14, S15, old addresses.
@@ -94,7 +94,7 @@ S16, E2, E3.
 Needs: R2.18. Covers: ACC-9
 
 ### R2.20 Download everything · L
-Needs: R2.14, R2.16. Covers: DATA-1, DATA-3
+Needs: R2.14, R2.17. Covers: DATA-1, DATA-3
 
 ### R2.21 Delete an account · M
 S17, E17, names never reused.
@@ -120,84 +120,98 @@ Needs: R2.24. Covers: OPS-2, SAFE-4, SAFE-5, SAFE-6, SAFE-7, SAFE-8, DATA-2
 S22, S23, drafted for the lawyer, and the public page's footer that leads to them.
 Needs: R2.25. Covers: PAGE-7, LAW-1, LAW-2
 
-### R2.27 Home, and the switch that opens Porch · M
-S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step. The owner's bios already point at `/stanleyzheng`, the page's canonical address since R1.
-Needs: R2.26. Covers: HOME-1, HOME-2, HOME-3
+### R2.27 Your look: the links · M
+S31's Links part and S9's own colour for one link: shape, fill, colour, app icons.
+Needs: R2.16. Covers: LOOK-2
 
-## R3 Worth paying for
+## R3 Analytics
 
-### R3.1 Who is paid · M
-`subscriptions` and the one rule. The operator's own page gets a given plan.
-Needs: R2.27. Covers: PLAN-1
+The main selling point (the owner, 2026-12-28). Visits and post links are counted from R2, so these screens open with a history. Nothing here is behind a plan.
 
-### R3.2 Pay · L
-S26, S27, E9, Stripe's messages.
-Needs: R3.1. Covers: PLAN-2, PLAN-3, PLAN-4
+### R3.1 Stats for every account · S
+S13: the totals, views by day, links and devices, for every account.
+Needs: R2.27. Covers: STAT-2, STAT-5
 
-### R3.3 Cancel, and money back · M
-S28, E10, E13.
-Needs: R3.2. Covers: PLAN-6, PLAN-7
+### R3.2 Stats by post · M
+S13's "Posts", right under the totals.
+Needs: R3.1. Covers: POST-2
 
-### R3.4 Reminders · S
-E8.
-Needs: R3.3. Covers: PLAN-5
-
-### R3.5 Failed and disputed payments · M
-E11.
-Needs: R3.3. Covers: PLAN-8, PLAN-9
-
-### R3.6 Full stats · M
-Source app, where they came from, 12 months, the row that sells the plan.
+### R3.3 Where they came from · M
+Which app, where they came from, devices, and 12 months, for every page.
 Needs: R3.1. Covers: STAT-3, STAT-4
 
-### R3.7 Connect a domain · L
-S30 up to "Working", E15.
-Needs: R3.1. Covers: DOM-1, DOM-2, DOM-3, DOM-7
-
-### R3.8 Serve a domain · M
-Needs: R3.7. Covers: DOM-5, DOM-6
-
-### R3.9 Watch and disconnect a domain · M
-Needs: R3.8. Covers: DOM-4, DOM-8
-
-### R3.10 When a plan ends, a page is paused, or an account goes · M
-E12, plans given by the operator, the logo, a domain that sends people on, Stripe and Vercel clean-up.
-Needs: R3.5, R3.9. Covers: OPS-4, PLAN-10, PLAN-11, PLAN-12, DATA-5
-
-### R3.11 Ready to take money · S
-The lawyer's and accountant's answers put in the words; the sandbox pass in local-proof.md.
-Needs: R3.4, R3.10. Covers: LAW-3
+### R3.4 Home, and the switch that opens Porch · M
+S1 and `PORCH_OPEN`. Merged switched off; turning it on is the owner's step. The owner's bios already point at `/stanleyzheng`, the page's canonical address since R1.
+Needs: R3.3. Covers: HOME-1, HOME-2, HOME-3
 
 ## R4 Easy to switch, easy to keep
 
-### R4.1 Five themes · M
-S31, M12.
-Needs: R3.11. Covers: LOOK-1, LOOK-2
+### R4.1 Scheduled links · M
+Needs: R3.4. Covers: TIME-1, TIME-2
 
-### R4.2 Scheduled links · M
-Needs: R3.11. Covers: TIME-1, TIME-2
+### R4.2 The guarded fetcher · M
+Needs: R3.4. Covers: CHK-1, CHK-2
 
-### R4.3 The guarded fetcher · M
-Needs: R3.11. Covers: CHK-1, CHK-2
-
-### R4.4 Broken-link alerts · M
+### R4.3 Broken-link alerts · M
 E14.
-Needs: R4.3. Covers: CHK-3, CHK-4
+Needs: R4.2. Covers: CHK-3, CHK-4
 
-### R4.5 Bring your links from Linktree · L
+### R4.4 Bring your links from Linktree · L
 S32.
-Needs: R3.11. Covers: IMP-1, IMP-2, IMP-3, IMP-4
+Needs: R3.4. Covers: IMP-1, IMP-2, IMP-3, IMP-4
 
 ## R5 Grow
 
 ### R5.1 A video on the page · M
 S33, M13.
-Needs: R4.5. Covers: VID-1, VID-2
+Needs: R4.4. Covers: VID-1, VID-2
 
 ### R5.2 The email form · L
 S2's form, S35, E16, what was agreed.
-Needs: R4.5. Covers: SIGN-1, SIGN-2, SIGN-3, MAIL-4
+Needs: R4.4. Covers: SIGN-1, SIGN-2, SIGN-3, MAIL-4
 
 ### R5.3 The list, the CSV and leaving · M
 S34, S36.
 Needs: R5.2. Covers: SIGN-4, SIGN-5, LAW-4
+
+## R6 Pricing, last
+
+The owner, 2026-12-28: pricing and payment come at the very end. These stories are kept as written for then; the owner decides the plan first, and the payment check runs before R6.1.
+
+### R6.1 Who is paid · M
+`subscriptions` and the one rule. The operator's own page gets a given plan.
+Needs: R5.3. Covers: PLAN-1
+
+### R6.2 Pay · L
+S26, S27, E9, Stripe's messages.
+Needs: R6.1. Covers: PLAN-2, PLAN-3, PLAN-4
+
+### R6.3 Cancel, and money back · M
+S28, E10, E13.
+Needs: R6.2. Covers: PLAN-6, PLAN-7
+
+### R6.4 Reminders · S
+E8.
+Needs: R6.3. Covers: PLAN-5
+
+### R6.5 Failed and disputed payments · M
+E11.
+Needs: R6.3. Covers: PLAN-8, PLAN-9
+
+### R6.6 Connect a domain · L
+S30 up to "Working", E15.
+Needs: R6.1. Covers: DOM-1, DOM-2, DOM-3, DOM-7
+
+### R6.7 Serve a domain · M
+Needs: R6.6. Covers: DOM-5, DOM-6
+
+### R6.8 Watch and disconnect a domain · M
+Needs: R6.7. Covers: DOM-4, DOM-8
+
+### R6.9 When a plan ends, a page is paused, or an account goes · M
+E12, plans given by the operator, the logo, a domain that sends people on, Stripe and Vercel clean-up.
+Needs: R6.5, R6.8. Covers: OPS-4, PLAN-10, PLAN-11, PLAN-12, DATA-5
+
+### R6.10 Ready to take money · S
+The lawyer's and accountant's answers put in the words; the sandbox pass in local-proof.md.
+Needs: R6.4, R6.9. Covers: LAW-3

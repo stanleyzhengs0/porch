@@ -22,7 +22,7 @@ to finish: a tap, a key or a save works at any moment.
 | M9 | S9, S10, S33 (phone) | Opening or closing a sheet | The sheet, and the page behind it dims | The sheet's height | .2s `--ease` in and out | Dragging it down follows the finger; letting go under a third returns it | It appears; the dim fades .2s |
 | M10 | S8, S9, S10 | A switch | Its dot | 20px | .2s `--ease` | Turns back from where it is | The dot jumps; the colour fades .2s |
 | M11 | All | "Copied", "Saved", Undo toast | The pill | 4px down, fading in | .2s `--ease`, as `.said` today; stays 2 s (6 s with Undo) | A new message replaces the words in place; the time restarts | Fades only |
-| M12 | S31 | Picking a theme | The preview's colours | none | .2s on colours | The next pick takes over | Colours change at once |
+| M12 | S31 | Picking a look | The preview's colours and shapes | none | .2s on colours | The next pick takes over | Colours change at once |
 | M13 | S2 | Tap on the video | The card fades to YouTube's player in the same box | none | .2s | — | The player is there |
 
 **No motion at all:** numbers and bars on S13 (they are read, not performed); saving words beside a title; every error and banner; anything about

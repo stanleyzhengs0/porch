@@ -14,8 +14,8 @@ phone and reads its stats. It answers what people complain about in other tools:
 
 | Complaint | Porch's answer | Release |
 |---|---|---|
-| The product shut down and took my page with it | Download the whole page and its data at any time; your own domain | R2, R3 |
-| A renewal surprised me | A reminder 30 and 7 days before, one-tap cancel, money back for 14 days | R3 |
+| The product shut down and took my page with it | Download the whole page and its data at any time; your own domain | R2, R6 |
+| A renewal surprised me | A reminder 30 and 7 days before, one-tap cancel, money back for 14 days | R6 |
 | My page was suspended without warning | A warning with 7 days to fix it, an appeal a person answers, and the download stays open | R2 |
 | Basic features cost money | The free plan has the page, themes, scheduling, stats, a link per post, QR code, video and email sign-ups | R2 to R5 |
 | Switching is hard | Import from Linktree | R4 |
@@ -31,24 +31,24 @@ New, beyond answering complaints: a separate link per post or video that shows w
 
 ## 2. Releases
 
-**Changing (the owner, 2026-12-28):** the first version is the page plus profile and link customization; analytics comes next; selling is cut; pricing and payment come last. The new order is in [`docs/app/growth.md`](app/growth.md) §0 and §5. The table below is the old order until the stories are re-planned.
+**Changing (the owner, 2026-12-28):** the first version is the page plus profile and link customization; analytics comes next; selling is cut; pricing and payment come last. The new order is in [`docs/app/growth.md`](app/growth.md) §0 and §5. The table below and `docs/app/stories.md` follow it (renumbered 2026-12-28).
 
 | Release | Ships | Done when | Needs from the owner |
 |---|---|---|---|
 | **R1 Go live** | The page and analytics on Vercel, Postgres (Neon), the product domain, owner login with GitHub; the owner's page at `/` and `/stanleyzheng`, where the owner's bios point; built SaaS-shaped (§3) | The bio link works on a phone from Instagram, TikTok and YouTube; /admin/stats shows real visits; every gate green in CI; the owner approved the production deploy | Setup list (§6) |
-| **Gate: would anyone switch?** | No code and no money. The owner shows the mock, price included, to 15 to 20 creators and asks for early access sign-ups | 5 creators say they would put a Porch link in their bio and leave an email for early access: R2 starts. Nobody does: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
-| **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, each account's page and free stats, a link per post, the QR code, full download, account deletion; reports, holds, warnings, suspension and appeals; terms, privacy, the product's home | On a phone, a new account goes from sign-up to a live page; no account can reach another's data (isolation tests); a suspended account can still download everything; the acceptance run passes with sign-up closed in production | The mock approved; Vercel Pro and a Neon paid plan before sign-up opens; Resend with the domain verified; a Web Risk key; terms, rules and privacy text read by a lawyer |
-| **Payment check** | On hold (the owner, 2026-12-21). Before R3 is built, ask the early creators to prepay $29 | 5 have paid: R3 starts. Fewer: the owner decides | A Stripe account and one Payment Link; the promise to refund if R3 doesn't ship |
-| **R3 Worth paying for** | The $29 plan (checkout, reminders, cancel, refund, failed and disputed payments), own domain, no Porch logo, full stats | A creator pays, connects a domain, sees which app sent people, cancels in one tap, and the page never goes dark at any step | Stripe live keys and settings; a Vercel API token; tax and consumer-law answers (a lawyer and an accountant) |
-| **R4 Easy to switch, easy to keep** | Five themes, scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within two weeks | — (see the import note in `docs/app/requirements.md` §5) |
+| **Gate: would anyone switch?** | No code and no money. The owner shows the mock to 15 to 20 creators and asks for early access sign-ups | 5 creators say they would put a Porch link in their bio and leave an email for early access: R2 starts. Nobody does: Porch stays the owner's own page (`/` and sign-up stay as they are). One to four: the owner decides | The conversations |
+| **R2 Anyone can have a page** | Sign-up (GitHub and email), claiming a handle, the editor with live preview, the Look screen (profile: Polaroid or circle, edge, background, banner; links: shape, fill, colour, icons), each account's page, a link per post, the QR code, full download, account deletion, reports and the desk. Visits and post links are counted from the start, with no stats screen yet | A creator signs up, styles the profile and links, shares the QR code; every visit is counted | Nothing new |
+| **R3 Analytics** | The stats screen for every page: totals, views by day, stats by post, which app and where they came from, devices, 12 months; then the home page and the switch that opens sign-up | A creator sees which post sent people, with the history counted since R2 | Turning on `PORCH_OPEN` |
+| **R4 Easy to switch, easy to keep** | Scheduled links, import from Linktree, broken-link checks with alerts | A creator moves a Linktree page in under five minutes and hears about a dead link within a week | Nothing new |
 | **R5 Grow** | A YouTube video on the page; email sign-ups with export | Sign-ups are confirmed by email, stored, exported as CSV, and people can leave | The data-processing terms read by a lawyer |
+| **R6 Pricing, last** | The payment check first (ask early creators to prepay), then a paid plan: checkout, reminders, cancel, refund, failed and disputed payments, own domain, no Porch logo. What it costs and what it holds are decided then (the owner, 2026-12-28) | A creator pays, connects a domain and can cancel in one tap | A Stripe account, live keys, a Vercel API token, the tax answer |
 
 **R2 waits for the gate** (the owner, 2026-12-21): the owner runs it as soon as the mock is approved, so a "no" saves R2's build too.
 R1 doesn't wait for it.
 
 Each release: its stories from `docs/app/stories.md` become issues, then the loop, then the acceptance run, then the owner's
 approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3 to P-8 are replaced by this table
-(R6 Pro is now R3; accent colours are cut, five themes replace them).
+(R6 Pro became R3, and on 2026-12-28 pricing moved to R6 and analytics to R3; five themes became the Look screen's choices).
 
 ## 3. How it's built to scale (all in R1)
 
@@ -64,7 +64,7 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 | Config and secrets | Env vars only (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID/SECRET`, `OWNER_GITHUB_ID`), validated at startup; R2 onward adds one key per outside service (`docs/app/local-proof.md`); Vercel holds production's; `.env.local` for development, never committed | One switch per environment |
 | Privacy | No cookies for visitors, no IP stored, no third parties (P-2's rules, kept) | It's the product's promise, and simpler law |
 | Errors | Vercel's logs and a `/api/health` check; an error tracker is decided at R2's acceptance run, since it would be a new third party | Enough for one owner |
-| Not in R1 | Billing, plans and own domains (R3); analytics rollups, a CMS, caching layers (when traffic asks for them) | Each is a table or a service later (`docs/app/data.md`); none changes what R1 builds |
+| Not in R1 | Billing, plans and own domains (R6); analytics rollups, a CMS, caching layers (when traffic asks for them) | Each is a table or a service later (`docs/app/data.md`); none changes what R1 builds |
 
 ## 4. How the work runs
 
@@ -149,9 +149,9 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 
 | Before | The owner sets up |
 |---|---|
-| The payment check, before R3 | A Stripe account and a $29 Payment Link |
+| The payment check, before R6 | A Stripe account and a $29 Payment Link |
 | R2 opens to the public | Vercel Pro; a Neon paid plan (free keeps 6 hours of history); Resend with the domain's DNS records; a Google Cloud project with a Web Risk key; a support address people can write to; the DMCA agent registration; terms and privacy read by a lawyer |
-| R3 opens | Stripe live keys, webhook and settings (3-week retries, receipts on); a Vercel API token for domains; the tax answer |
+| R6 opens | Stripe live keys, webhook and settings (3-week retries, receipts on); a Vercel API token for domains; the tax answer |
 | R5 opens | The data-processing terms |
 
 ## 7. Risks and how they're handled
@@ -164,7 +164,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
 | A production mistake | Only `master` deploys, only after approval; Vercel's instant rollback |
 | Secrets leak | Env vars only; `.env*` git-ignored; review checks every diff for secrets |
 | Costs | Free at one owner's traffic. Once sign-up opens, Vercel Pro ($20 a month) alone needs about nine paying creators; Resend's free plan sends 100 emails a day, Web Risk's first 100,000 checks a month are free. Re-check at each release |
-| Nobody pays | The gate comes before R2 is built, and the payment check before R3 |
+| Nobody pays | The gate comes before R2 is built, and the payment check before R6 |
 | Phishing and spam pages | Every address is checked before it shows, one bad part is held at once while the page stays up, anyone can report a page (`docs/app/requirements.md`, SAFE) |
 | Someone else's domain or handle | Ownership proved by a DNS record and re-checked daily; reserved and held names; handles are never handed to someone else (DOM, HAN) |
 | A server that fetches users' addresses | One guarded fetcher, used only by link checks (CHK) |

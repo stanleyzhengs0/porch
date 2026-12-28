@@ -67,7 +67,7 @@ Three ways to cover the bio, which can work together:
 3. **Story stickers.** On Instagram a story can carry a link. Each story gets a post link, and that's exact.
 
 **Decision for the owner** (and a question for the creator conversations): is a guess from timing good enough, or
-will creators swap bio links? R2.17 should ship (1) and (3). (2) is an R6 candidate.
+will creators swap bio links? R2.17 should ship (1) and (3). (2) is a candidate for later.
 
 ## 4. The layers
 
@@ -164,7 +164,7 @@ Kept as a record of what it would take.
 
 ## 5. Releases, updated
 
-The owner's order from §0. Release numbers here replace the ones in `docs/plan.md` §2 once the stories are re-planned.
+The owner's order from §0; `docs/app/stories.md` follows it (renumbered 2026-12-28).
 
 | Release | Adds | Notes |
 |---|---|---|
@@ -175,7 +175,7 @@ The owner's order from §0. Release numbers here replace the ones in `docs/plan.
 | R4 Easy to switch | Scheduled links, Linktree import, broken-link alerts | — |
 | R5 Grow | YouTube video, fan sign-ups | — |
 | Later | Email your fans, the media kit, teams; Europe; a phone app | Each behind its gate (§4) |
-| Last | Pricing and payment | The payment check, then a paid plan (§6) |
+| R6 Pricing, last | Pricing and payment | The payment check, then a paid plan (§6) |
 
 ## 6. Pricing
 

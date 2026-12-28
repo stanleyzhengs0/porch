@@ -24,4 +24,4 @@ while `PORCH_FAKES` is set (SYS-9). Unit tests need no server: each service file
 
 **Env added after R1**, all named in `.env.example` and checked at start: `PORCH_OPEN`, `SUPPORT_EMAIL`, `POSTAL_ADDRESS`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`,
 `MAIL_DAILY_CAP`, `WEB_RISK_KEY`, `CRON_SECRET`, `HANDLE_HASH_KEY` (R2); `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `VERCEL_API_TOKEN`,
-`VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` (R3). `HANDLE_HASH_KEY` must never change: deleted names would become claimable again.
+`VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` (R6). `HANDLE_HASH_KEY` must never change: deleted names would become claimable again.

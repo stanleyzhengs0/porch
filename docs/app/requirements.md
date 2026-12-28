@@ -11,11 +11,11 @@ Straight quotes here; the app uses curly ones.
 
 ## 1. The frame every screen shares
 
-- **Look.** The settled public page (#38): paper ground, Geist, pills and circles, the Polaroid, the hand-drawn "About me" and arrow. Tokens
+- **Look.** The settled public page (#38): paper ground, Geist, pills and circles, the owner's Polaroid with the hand-drawn "About me" and arrow; each creator picks a Polaroid or a circle (S31). Tokens
   from `src/app/globals.css`. No cards with shadows, no gradients, no icons without a word beside them, except Share and the drag handle (both labelled for VoiceOver).
 - **Widths.** Phone (390) first; works at 320 with no sideways scroll. Admin is one 640px column; from 1100px Page and Look add the live preview beside it, and Stats and Share use two columns.
 - **Admin navigation**, in this order: **Page · Look · Stats · Share · Settings**. A pill bar fixed to the bottom on a phone (above the safe area),
-  the same pill at the top from 768px. "Look" appears with R4. The current one is ink on paper, as the stats range toggle is today.
+  the same pill at the top from 768px. "Look" appears with R2 and "Stats" with R3. The current one is ink on paper, as the stats range toggle is today.
 - **Banners** sit above an admin screen's title, one at a time, the most serious first: suspended, warning, held part, payment failed,
   email bouncing, domain problem, broken links, offline. Suspended and offline are worded below; the others are links:
   **"Fix this by {date}"** and **"We turned off one part of your page"** (→ S18) · **"We couldn't take your $29"** (→ S26) ·
@@ -43,7 +43,7 @@ Straight quotes here; the app uses curly ones.
 Who: everyone, once sign-up is open (HOME-1). Purpose: say what Porch is and claim a handle. The design is home A in
 `mocks/home/` ("See which post sent them", the owner's pick on 2026-12-22 over B, which stays there for comparison). **No price
 anywhere on S1**: the owner found "$29" beside a page of links looked like a scam. The price is shown on S26, before anyone pays.
-Post links (S29) ship in R2 with S1 and are free, so S1's promise is live the day sign-up opens (HOME-3).
+Post links (S29) ship in R2 and stats by post in R3; S1 and the switch that opens sign-up come with R3, so S1's promise is live the day sign-up opens (HOME-3, the owner's order of 2026-12-28).
 
 In order:
 1. Beside each other from 1100px: heading **"See which post sent them"**; line **"A free page for the link in your bio. Give each
@@ -60,10 +60,10 @@ In order:
 
 States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7); before R4 (HOME-3): no import line, since S32 doesn't exist yet.
 
-#### S2. A public page, `/{handle}`, `/{handle}/{post}` and, on R3, an own domain
+#### S2. A public page, `/{handle}`, `/{handle}/{post}` and, on R6, an own domain
 Who: everyone. Purpose: get a visitor to the right link.
 
-In order: Share (top right, as today) · the Polaroid with the photo, "About me" and its arrow · name · bio · the video (R5) · the links · the
+In order: Share (top right, as today) · the photo as the creator set it on S31 (a Polaroid with "About me" and its arrow, or a circle), over the banner if there is one · name · bio · the video (R5) · the links · the
 email sign-up (R5) · footer: **"Made with Porch"** (free plan only, to S1), **"Report"** (to S19), **"Privacy"** (to S23).
 
 States:
@@ -128,7 +128,7 @@ A link row, left to right: drag handle · platform mark · name and address · o
 | Preview open (phone) | The page fills the screen with **"Close"**; links in it don't open and nothing is counted |
 
 #### S9. A link, a sheet over S8 (`/admin?link={id}`, or `new`)
-A bottom sheet on a phone, a panel in the column on wider screens. In order: heading **"New link"** or the link's name · **"Address"** · **"Name"** (prefilled from the platform) · **"Small line under it"** (optional, prefilled with the @handle when the address has one) · **"Show on my page"** switch · schedule (R4): **"Show from"**, **"Hide after"**, line **"Times are in {New York} time."** · **"Done"** · **"Delete link"**.
+A bottom sheet on a phone, a panel in the column on wider screens. In order: heading **"New link"** or the link's name · **"Address"** · **"Name"** (prefilled from the platform) · **"Small line under it"** (optional, prefilled with the @handle when the address has one) · **"Colour"** (R2: **"Same as my other links"** or one of S31's colours) · **"Show on my page"** switch · schedule (R4): **"Show from"**, **"Hide after"**, line **"Times are in {New York} time."** · **"Done"** · **"Delete link"**.
 
 | State | Words |
 |---|---|
@@ -144,7 +144,7 @@ A bottom sheet on a phone, a panel in the column on wider screens. In order: hea
 | Nothing typed and closed | No link is made |
 
 #### S10. Profile, a sheet over S8 (`/admin?profile`)
-Heading **"Your photo, name and bio"** · photo in the Polaroid with **"Change photo"** / **"Remove"** · **"Describe the photo"** (help: "Read aloud to people who can't see it.") · **"Name"** (60) · **"Bio"** (160, in the last 20, **"{n} letters left"**) · switch **"Show 'About me' by the photo"** · **"Time zone"** · **"Done"**.
+Heading **"Your photo, name and bio"** · the photo, framed as S31 says, with **"Change photo"** / **"Remove"** · **"Describe the photo"** (help: "Read aloud to people who can't see it.") · **"Name"** (60) · **"Bio"** (160, in the last 20, **"{n} letters left"**) · switch **"Show 'About me' by the photo"** · **"Time zone"** · **"Done"**.
 
 States: uploading (the photo at 60% until saved) · too big **"That photo is over 10 MB. Pick a smaller one."** · not a photo **"Use a JPEG, PNG, WebP or HEIC photo."** · can't read it **"We couldn't open that photo. Try another."** · no name **"Your page needs a name."** · no photo: **"Add a photo"** · removed: toast **"Photo removed"**, **"Undo"**.
 
@@ -156,7 +156,7 @@ States: copied **"Copied"** · suspended: the code stays, the banner explains.
 For showing a phone in person (#13). The code large on white, the name, the address, **"Close"**. Fits 320×568 without scrolling; dark mode keeps the white ground.
 
 #### S13. Stats, `/admin/stats`
-Today's screen, for each account. In order: range toggle **"7 days" "30 days"** (paid adds **"12 months"**) · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"** (paid).
+Today's screen, for each account. In order: range toggle **"7 days" "30 days" "12 months"** · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"**. All of it for every page, from R3; nothing is behind a plan until pricing (R6) is decided.
 Every page opens with **"Posts"**, right under the totals, since it answers the question S1 asks: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29).
 
 | State | What it shows |
@@ -164,7 +164,6 @@ Every page opens with **"Posts"**, right under the totals, since it answers the 
 | No views yet | Zeros, and **"No visits yet. Put porch.link/{handle} in a bio and they'll show here."** |
 | 12 months | Twelve bars, headed **"Views by month"**; 365 don't fit a phone |
 | No post links | S29's empty words and **"Make link"** (→ S29) |
-| Free plan (from R3) | In place of "Where they came from", one row: **"See which app sent people"**, **"Part of the $29 plan"** (→ S26). No blurred numbers, no teasing counts |
 | Deleted links with clicks | One row, **"Deleted links"** |
 | Suspended | Past numbers stay |
 
@@ -179,7 +178,7 @@ Every page opens with **"Posts"**, right under the totals, since it answers the 
 | Deleted | Toast **"Deleted. The link still opens your page."**, **"Undo"** |
 
 #### S14. Settings, `/admin/settings`
-Rows, each opening its screen: **"Name on Porch"** porch.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R3) · **"Own domain"** (R3) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Sign out"** · **"Delete my page"** (→ S17).
+Rows, each opening its screen: **"Name on Porch"** porch.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R6) · **"Own domain"** (R6) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Sign out"** · **"Delete my page"** (→ S17).
 
 Download everything: a tap starts `porch-{handle}-{date}.zip`; line **"Your page as a web page you can host anywhere, your links, your stats and your email sign-ups."** States: making it **"Getting it ready"** · failed **"The download didn't finish. Try again."**
 
@@ -226,7 +225,43 @@ Plain text pages in the page column, each with **"Last changed {date}"**. Terms 
 #### S24. Error · S25. Not found
 Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check the spelling, or make this one yours."**, **"Claim {handle}"** when the name is free (never for a deleted or held one), else **"Go to Porch"**.
 
-### Release 3
+#### S31. Look, `/admin/look`
+Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**.
+- **Profile:** **"Photo"**: **"Polaroid"** or **"Circle"** (circle first) · **"Circle edge"**: **"Sharp"** or **"Soft"** (a blurred rim; off while Polaroid is picked) · **"Background"**: Paper ("Light by day, dark by night."), Cream, Sage, Sky, Blush, Night · **"Banner behind your photo"**: **"Off"** or **"On"** (a photo, uploaded as S10's is, or the background's darker shade).
+- **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: **"Show"** or **"Hide"** · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
+
+States: failed: the old pick returns with "That didn't save. Try again." · suspended: can't change · no photo: the preview uses the empty slot.
+
+### Release 4
+
+#### S32. Bring your links, `/admin/import`
+1. Heading **"Bring your links from Linktree"** · **"Your Linktree address"** · **"Next"**.
+2. **"Linktree doesn't let other sites read its pages, so you do the copying. It takes a minute."** · **"1. Open linktr.ee/{name}"** (a link) · **"2. Select the whole page and copy it."** · **"3. Paste it here."** (a large box) · **"On a phone, it can be easier to paste one address per line."**
+3. **"We found {8} links"**: rows with a tick, name, address · **"These are my links, or I'm allowed to use them."** (tick) · **"Add {8} links"**.
+
+States: not a Linktree address **"That isn't a Linktree address. It looks like linktr.ee/yourname. You can also paste your links below."** (the box opens) · nothing found **"We didn't find any links in that. Try copying the whole page, or paste one address per line."** · some refused **"Left out {2}: they aren't web, email or phone links."** (one: **"Left out 1: it isn't a web, email or phone link."**) · flagged **"Left out {1}: Google lists it as dangerous."** · already there **"Already on your page"** (unticked) · over the limit **"Your page has room for {12}. Pick which."** · done: S8, **"Added {8} links. They're at the bottom of your page."**
+
+### Release 5
+
+#### S33. Video, a sheet over S8 (`/admin?video`)
+S8 gains **"Add a video"** under "Add a link"; once there is one, a row above the links instead (mark, title, address, switch, no handle, since the video is always first). **"YouTube address"** (help: "A video, or your channel's address to always show your newest.") · **"Title"** (prefilled **"Watch"**) · **"Show on my page"** · **"Done"** · **"Remove"**.
+States: not YouTube **"Porch can show YouTube videos. For anything else, add a link."** · an @name address **"We need your channel's long address. In YouTube, open Settings, then Advanced settings, and copy your Channel ID."**
+
+On S2, before a tap: a 16:9 paper card with the title, a play mark and **"Plays from YouTube, which may set cookies."** After a tap: YouTube's own player in the same box. States: script off, a plain link to the video · video gone or not embeddable: YouTube's own message.
+
+#### S34. Email sign-ups, `/admin/signups`
+Switch **"Collect email addresses on my page"** · **"What are people signing up for?"** (100, prefilled "News from {name}") · preview of the form · **"{124} people"** · **"Download CSV"** · the latest 50: email, date, **"Remove"** (toast **"{email} removed"**, **"Undo"**) · line **"You're responsible for what you send them. Include your postal address and a way to leave; the CSV has a leave link for each person."**
+States: empty **"Nobody yet. People confirm by email before they show here."** · limit (5,000) **"That's 5,000 people, the most Porch keeps. Download them, then remove some."** and the form leaves the page · suspended: download works, collecting is off.
+
+On S2, the form: the text · **"Your email"** · **"Sign up"** · **"{Name} will get your address and can email you. You can leave any time."** with a link to S23. States: sent **"Check your email to finish."** (always the same words) · bad address, as S3 · too many or the day's emails used up **"Sign-ups are busy. Try again tomorrow."** · offline **"That didn't send. Try again."**
+
+#### S35. Confirm a sign-up, `/signups/confirm` · S36. Leave, `/signups/leave`
+Confirm: **"Get emails from {name}?"** · {the text} · **"Yes, sign me up"**; done **"You're on the list."** with a link to the page; expired **"That link has expired. Sign up again on the page."**
+Leave: **"Stop emails from {name}?"** · **"Leave the list"**; done **"You're off the list. If {name} already downloaded it, they have been told to remove you."**; already off: the same done words.
+
+### Pricing, last (R6)
+
+The owner, 2026-12-28: pricing and payment come at the very end. These screens are kept as written for then.
 
 #### S26. Plan, `/admin/plan`
 On the free plan: heading **"$29 a year"** · **"Your own domain"**, **"No Porch logo"**, **"Which app sent people, for the last 12 months"** · **"Everything you have now stays free."** · the terms, right above the button: **"$29 today, then $29 on {21 December} each year until you cancel. We'll email you 30 days and 7 days before. Cancel any time in one tap. Changed your mind? Your money back within 14 days."** · button **"Pay $29"** (→ Stripe's page).
@@ -265,37 +300,6 @@ States: done **"Done. Your $29 is on its way; banks take 5 to 10 days."** · mor
 | Not a domain | **"That isn't a domain. It should look like example.com."** |
 | Already used on Porch | **"{domain} is on another Porch page. If it's yours, add the record below and we'll move it."** and the TXT record |
 | Porch's own or a shared one | **"You can only connect a domain you own."** |
-
-### Release 4
-
-#### S31. Look, `/admin/look`
-Heading **"Look"** · five small pages to pick from, each drawn with your photo and first two links: **Paper** ("Light by day, dark by night."), **Cream**, **Sage**, **Sky**, **Night** · the preview, as on S8. A pick shows on your page at once; **"Saved"**.
-States: failed: the old pick returns with "That didn't save. Try again." · suspended: can't change.
-
-#### S32. Bring your links, `/admin/import`
-1. Heading **"Bring your links from Linktree"** · **"Your Linktree address"** · **"Next"**.
-2. **"Linktree doesn't let other sites read its pages, so you do the copying. It takes a minute."** · **"1. Open linktr.ee/{name}"** (a link) · **"2. Select the whole page and copy it."** · **"3. Paste it here."** (a large box) · **"On a phone, it can be easier to paste one address per line."**
-3. **"We found {8} links"**: rows with a tick, name, address · **"These are my links, or I'm allowed to use them."** (tick) · **"Add {8} links"**.
-
-States: not a Linktree address **"That isn't a Linktree address. It looks like linktr.ee/yourname. You can also paste your links below."** (the box opens) · nothing found **"We didn't find any links in that. Try copying the whole page, or paste one address per line."** · some refused **"Left out {2}: they aren't web, email or phone links."** (one: **"Left out 1: it isn't a web, email or phone link."**) · flagged **"Left out {1}: Google lists it as dangerous."** · already there **"Already on your page"** (unticked) · over the limit **"Your page has room for {12}. Pick which."** · done: S8, **"Added {8} links. They're at the bottom of your page."**
-
-### Release 5
-
-#### S33. Video, a sheet over S8 (`/admin?video`)
-S8 gains **"Add a video"** under "Add a link"; once there is one, a row above the links instead (mark, title, address, switch, no handle, since the video is always first). **"YouTube address"** (help: "A video, or your channel's address to always show your newest.") · **"Title"** (prefilled **"Watch"**) · **"Show on my page"** · **"Done"** · **"Remove"**.
-States: not YouTube **"Porch can show YouTube videos. For anything else, add a link."** · an @name address **"We need your channel's long address. In YouTube, open Settings, then Advanced settings, and copy your Channel ID."**
-
-On S2, before a tap: a 16:9 paper card with the title, a play mark and **"Plays from YouTube, which may set cookies."** After a tap: YouTube's own player in the same box. States: script off, a plain link to the video · video gone or not embeddable: YouTube's own message.
-
-#### S34. Email sign-ups, `/admin/signups`
-Switch **"Collect email addresses on my page"** · **"What are people signing up for?"** (100, prefilled "News from {name}") · preview of the form · **"{124} people"** · **"Download CSV"** · the latest 50: email, date, **"Remove"** (toast **"{email} removed"**, **"Undo"**) · line **"You're responsible for what you send them. Include your postal address and a way to leave; the CSV has a leave link for each person."**
-States: empty **"Nobody yet. People confirm by email before they show here."** · limit (5,000) **"That's 5,000 people, the most Porch keeps. Download them, then remove some."** and the form leaves the page · suspended: download works, collecting is off.
-
-On S2, the form: the text · **"Your email"** · **"Sign up"** · **"{Name} will get your address and can email you. You can leave any time."** with a link to S23. States: sent **"Check your email to finish."** (always the same words) · bad address, as S3 · too many or the day's emails used up **"Sign-ups are busy. Try again tomorrow."** · offline **"That didn't send. Try again."**
-
-#### S35. Confirm a sign-up, `/signups/confirm` · S36. Leave, `/signups/leave`
-Confirm: **"Get emails from {name}?"** · {the text} · **"Yes, sign me up"**; done **"You're on the list."** with a link to the page; expired **"That link has expired. Sign up again on the page."**
-Leave: **"Stop emails from {name}?"** · **"Leave the list"**; done **"You're off the list. If {name} already downloaded it, they have been told to remove you."**; already off: the same done words.
 
 ### Emails
 
@@ -414,14 +418,14 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
 | STAT-1 | Each visit and tap counts for the page it happened on | Two pages and a QR code's address: each hit lands on the right one; a tap naming another page's link stores nothing | e2e, unit |
-| STAT-2 | The free plan shows views, clicks, click rate, views by day, clicks per link, posts and devices, for 7 and 30 days | S13's words and empty state. "Where they came from" shows only on the operator's own page until R3, so no account is given a list that is later taken away; the row that sells the plan arrives with R3 | e2e, shot |
-| STAT-3 | The paid plan adds which app sent people, where they came from, and 12 months | A free account asking for `?days=365` gets 30; after paying, visits from before paying are there | unit, e2e |
+| STAT-2 | Every page shows views, clicks, click rate, views by day, clicks per link and devices, for 7 and 30 days | S13's words and empty state, for an account that isn't the operator's | e2e, shot |
+| STAT-3 | Every page also shows which app sent people, where they came from, and 12 months | `?days=365` gives twelve months by month; visits counted since R2 are there | unit, e2e |
 | STAT-4 | The source app is named from the browser's own label or the referring site, and only the name is stored | A table of real in-app user agents (Instagram, TikTok, YouTube, Facebook, X, LinkedIn, Snapchat, Pinterest); an unknown one is "Direct"; no user agent, IP or full referrer in any row | unit |
 | STAT-5 | A flood of false visits can't take the page or another account's stats down | The hit endpoint refuses bodies over 2 KB and bots, as today; the per-network limit is set in Vercel's firewall | unit, owner |
 | SHARE-1 | S11 copies the address and offers the QR code as PNG and SVG | Both files decode to `/{handle}/qr` on Porch's address | unit, e2e |
 | SHARE-2 | A QR code keeps working after a handle change | The old file's address still reaches the page, and counts | e2e, one project |
 | SHARE-3 | S12 shows the code full screen, readable by a phone in light and dark | A decoder reads the screenshots; the owner scans it once | e2e, owner |
-| SHARE-4 | A scan counts as "QR code" | S13 lists it under "Where they came from" (the operator's page in R2, paid pages from R3) | e2e, one project |
+| SHARE-4 | A scan counts as "QR code" | S13 lists it under "Where they came from" (the operator's page in R2, every page from R3) | e2e, one project |
 | POST-1 | Anyone makes, copies and deletes a link per post | S29's words; `posts.csv` joins the download; the address part is made from the name, unique on the page, never a reserved name, and can't be edited after | e2e, unit |
 | POST-2 | A post link shows the page itself and counts the visit and its taps to that post, with no cookie | S13's "Posts" lists views and clicks per post; the page's canonical address is the plain one | e2e |
 | POST-3 | A post link never breaks | Deleted or mistyped: it still opens the page | e2e, one project |
@@ -493,12 +497,13 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | DOM-7 | Names that aren't yours to connect are refused | Porch's own domain and its subdomains, `vercel.app`, IP addresses, a bare public suffix (`co.uk`), non-ASCII (stored as punycode and shown both ways) | unit |
 | DOM-8 | Disconnecting tells the person to delete the records first, then removes it from Vercel | S30's words; gone at the stand-in; a failed removal is retried by the daily job | e2e, one project |
 
-### LOOK, TIME, CHK, IMP: release 4
+### LOOK (release 2), TIME, CHK, IMP (release 4)
 
 | ID | Requirement | Passes when | Proof |
 |---|---|---|---|
-| LOOK-1 | A person picks one of five themes and the page changes on the next load | S31; each theme on S2 with long text, no photo and the footer | e2e, shot |
-| LOOK-2 | Every theme is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, computed from the tokens in §6 | unit |
+| LOOK-1 | A person styles the profile: Polaroid or circle, a sharp or soft circle edge, one of six backgrounds, a banner or none; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
+| LOOK-2 | A person styles the links: shape, fill, colour and app icons for all, and an own colour for one | S31's Links and S9's colour; each on S2, and one link in its own colour among the rest | e2e, shot |
+| LOOK-3 | Every background and link colour is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, link text on each fill, computed from the tokens in §6 | unit |
 | TIME-1 | A link shows from and until the times set, in the page's time zone | The second before and after each edge; the spring hour that doesn't exist moves forward; the autumn hour that happens twice takes the first; a tap on an ended link still open in a tab counts | unit, e2e |
 | TIME-2 | S8 and S9 say when a link will show or ended | Their words, in the page's zone | e2e, shot |
 | CHK-1 | The server fetches a user's address only through one guarded function | Refused: any port but 80 and 443; private, loopback, link-local (169.254.169.254), carrier, reserved and multicast addresses, v4 and v6, mapped and in odd notations; a public name resolving to one; a name that changes between the check and the connection; the same on each of at most 5 redirects. It sends no cookie, stops at 10 s, reads no body and never shows what came back | unit |
@@ -539,7 +544,7 @@ Walked against §2 for missing screens and states. Each is one Playwright test i
 | J9 | A renewal | E8 at 30 and 7 days → S26 → cancel → E10 → plan ends → E12 → S2 still up, domain sends people there |
 | J10 | A renewal they regret | E9 → S26 → S28 → E13 → free |
 | J11 | A card that fails | E11 → S26 → Stripe → paid; or 21 days → E12 → free |
-| J12 | Coming from Linktree | S8 empty → S32 → S8 with links → S31 (theme) |
+| J12 | Coming from Linktree | S8 empty → S32 → S8 with links → S31 (look) |
 | J13 | A link dies | Weekly check → E14 → S8 → S9 → fixed, or "It's fine" |
 | J14 | A bad link | S9 refuses it; or later held → E4 → S18 → S9 → lifted |
 | J15 | A page that breaks the rules | S19 → S20 → S21 (warn) → E5 → S18 "I've fixed it" → S20 → closed; or 7 days → pause → E6 → S2 paused → S18 appeal → S21 → E7 |
@@ -579,31 +584,31 @@ Checked 2026-12-21 against the sources linked. **"Lawyer"** means Porch's readin
 | Choice | Why |
 |---|---|
 | A **hold** on one part, at once; the 7-day warning before pausing a **page** | The owner decided nobody is paused without warning. A phishing link can't wait 7 days, but the link can go while the page stays |
-| Themes, scheduling, video, email sign-ups, import and link checks are free | Only the three paid things were named |
+| Looks, stats, scheduling, video, email sign-ups, import and link checks are free | Pricing is decided last (the owner, 2026-12-28); until then nothing is behind a plan |
 | Email **links**, not passwords or codes | No password to leak; Auth.js does it already. S6's button protects links from mail scanners |
 | Old handles redirect as long as the account lives; names are never reused | Linktree says only to [update the link wherever you shared it](https://linktr.ee/help/articles/5434119-change-linktree-username). A reused name would inherit someone's old bio links |
 | One handle change every 7 days | As Linktree |
-| Stats history: 30 days free, 12 months paid, visits kept 13 months | Linktree's free plan shows [28 days, Pro 365](https://linktr.ee/help/en/articles/5434178-understanding-your-insights) |
+| Stats history: 12 months for every page until pricing is decided, visits kept 13 months | Linktree's free plan shows [28 days, Pro 365](https://linktr.ee/help/en/articles/5434178-understanding-your-insights) |
 | Visits by app and post are in every download, even on the free plan | "Full download of page and data at any time" is a promise; the paid plan sells the screen, not the data |
 | "Report" stays on paid pages | "No Porch logo" is kept; a way to report a page can't be sold away |
 | The QR code always holds Porch's address, never the own domain | Printed codes must outlive a lapsed domain |
 | Porch checks its own TXT record as well as Vercel's | Vercel asks for one only [when another Vercel account uses the domain](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains), which wouldn't stop one Porch account taking another's |
 | "About me" has an off switch | It suits a person, not every shop or band |
 | Photos live in Postgres, 640px, under 150 KB | No extra account, and they are in the same backup and isolation test. Move them out if the database passes 5 GB |
-| The accent colour (old R4) is cut; five themes stay | Not in the decided list |
-| Paper follows the visitor's light or dark setting; the other four look the same for everyone | The creator picked that look |
+| Five themes became S31's choices: two photo styles, two edges, six backgrounds, a banner, and link shape, fill and colour | The owner, 2026-12-28: basic choices for the profile and the links, the Polaroid not the default |
+| Paper follows the visitor's light or dark setting; the other five look the same for everyone | The creator picked that look |
 
-**The themes' tokens** (contrast computed 2026-12-21; the lowest text ratio on any ground is 5.18). Paper and Night use `globals.css`'s two existing sets.
+**The backgrounds' tokens** (contrast computed 2026-12-21; the lowest text ratio on any ground is 5.18. Blush added 2026-12-28: its lowest is 4.84, the accent on `--press`). Paper and Night use `globals.css`'s two existing sets.
 
-| Token | Cream | Sage | Sky |
-|---|---|---|---|
-| `--paper` | #f6efe2 | #e6ebe1 | #e3eaf2 |
-| `--raised` | #fffaf0 | #f7faf4 | #f7fafd |
-| `--press` | #ece3d2 | #d9e0d2 | #d4deea |
-| `--track` | #ddd2bd | #c6cfbd | #bfccdb |
-| `--ink` | #2a1f16 | #18211a | #131c28 |
-| `--soft` | #6b5a49 | #4c5a4c | #465468 |
-| `--accent`, `--bar` | #a8401c | #2f6b3f | #1f55c4 |
-| `--frame` | #fffdf7 | #f9fbf6 | #fbfcfe |
-| `--slot` | #e0d5c2 | #cdd6c6 | #c9d5e3 |
-| `--scribble` | #b84a12 | #2f6b3f | #1f55c4 |
+| Token | Cream | Sage | Sky | Blush |
+|---|---|---|---|---|
+| `--paper` | #f6efe2 | #e6ebe1 | #e3eaf2 | #f4e4e1 |
+| `--raised` | #fffaf0 | #f7faf4 | #f7fafd | #fff7f5 |
+| `--press` | #ece3d2 | #d9e0d2 | #d4deea | #ebd6d2 |
+| `--track` | #ddd2bd | #c6cfbd | #bfccdb | #dcc3be |
+| `--ink` | #2a1f16 | #18211a | #131c28 | #2b1714 |
+| `--soft` | #6b5a49 | #4c5a4c | #465468 | #6e4f4a |
+| `--accent`, `--bar` | #a8401c | #2f6b3f | #1f55c4 | #9e3b2a |
+| `--frame` | #fffdf7 | #f9fbf6 | #fbfcfe | #fffaf9 |
+| `--slot` | #e0d5c2 | #cdd6c6 | #c9d5e3 | #e2c9c4 |
+| `--scribble` | #b84a12 | #2f6b3f | #1f55c4 | #9e3b2a |
