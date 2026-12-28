@@ -58,8 +58,8 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 | Database | Postgres on Neon (project `gentle-math-75007294`, linked 2026-12-19 with `neon init`; `neon.ts` holds its branch policy), Drizzle for the schema and migrations in `drizzle/` | Migrations from the first table; the SQLite stand-in goes |
 | Tenancy | Every table has `profile_id`. Every read and write goes through `src/db/` functions that take a profile; no query elsewhere | Going from one profile to many is adding rows, not migrating |
 | Isolation test | A test makes two profiles and proves neither can read, count or edit the other's data, through every `src/db/` function | The SaaS bug that costs the most, caught before user two |
-| Data model (R1) | `profiles` (handle, name, bio, portrait, time zone, theme), `links` (profile, platform, label, line, url, position, visible), `hits` (profile, ts, kind, link, source, device), `users` and `sessions` from the auth library | The config file becomes the first profile's rows |
-| URLs | In R1 the owner's page is served at both `/` and `/stanleyzheng` (no redirect), with the canonical URL at `/stanleyzheng`, until R2's sign-up makes `/` the product home (`PORCH_OPEN`); the owner's bios point at `/stanleyzheng`; private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
+| Data model (R1) | `profiles` (handle, name, bio, portrait, time zone, theme), `links` (profile, platform, label, handle, url, position, visible), `hits` (profile, ts, kind, link, source, device), `users` and `sessions` from the auth library | The config file becomes the first profile's rows |
+| URLs | In R1 the owner's page is served at both `/` and `/stanleyzheng` (no redirect, #52), with the canonical URL at `/stanleyzheng`, where the owner's bios and the QR code point, until R2's sign-up makes `/` the product home (`PORCH_OPEN`); private pages under `/admin/…` (`/admin/stats` now); `/api/…`; a reserved-names list (admin, api, login, signup, stats, settings, help, …) that handles can't take | Moving routes after people share links breaks them |
 | Login | Auth.js with GitHub; R1 lets exactly one GitHub account in (the owner); R2 adds email links and opens sign-up | Sign-up becomes a setting, not a rewrite |
 | Config and secrets | Env vars only (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID/SECRET`, `OWNER_GITHUB_ID`), validated at startup; R2 onward adds one key per outside service (`docs/app/local-proof.md`); Vercel holds production's; `.env.local` for development, never committed | One switch per environment |
 | Privacy | No cookies for visitors, no IP stored, no third parties (P-2's rules, kept) | It's the product's promise, and simpler law |
@@ -142,7 +142,7 @@ Each item blocks the loop until it's done; the agents can't do these for you.
    list), and a second app for `localhost:3000` into `.env.local`.
 6. **The domain:** check `porch.link` (or your pick) at a registrar, buy it, and add it in Vercel's Domains. Not needed until
    R1's last story.
-7. **Your real TikTok and Instagram handles,** and a yes or rewrite on the bio and the three link lines. Once R1 is live, point those bios at `porch.link/stanleyzheng`.
+7. **Your handles and bio:** done 2026-12-21 (#38). Once R1 is live, point your TikTok and Instagram bios at `porch.link/stanleyzheng`.
 8. **Permissions for the loop:**
    - I widen `.claude/settings.json` to allow `git push` to branches, `gh issue`, `gh pr`, `gh project` and `gh run`.
    - I deny pushing to `master`, `vercel --prod`, and changing repo settings.

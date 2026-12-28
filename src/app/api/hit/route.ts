@@ -1,4 +1,4 @@
-import { deviceOf, isBot, parseHit, refHost } from "@/lib/stats";
+import { deviceOf, fromQr, isBot, parseHit, qrSource, refHost } from "@/lib/stats";
 import { addHit, firstProfileId, readLinks } from "@/db";
 
 // One view or click from the page's beacon. No cookies, no IP kept: only the time, what, which link, the sender's host, the device kind.
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     // A click counts only for a link the page shows: a hidden link's id, or another profile's, is refused.
     if (id && click) hit = parseHit(raw, (await readLinks(id)).map((l) => String(l.id)));
     if (!id || !hit) return new Response(null, { status: 400 });
-    await addHit(id, { ts: Date.now(), kind: hit.kind, link: hit.link, ref: refHost(hit.ref, new URL(req.url).hostname), device: deviceOf(ua, hit.touch) });
+    await addHit(id, { ts: Date.now(), kind: hit.kind, link: hit.link, ref: fromQr(raw) ? qrSource : refHost(hit.ref, new URL(req.url).hostname), device: deviceOf(ua, hit.touch) });
   } catch (e) {
     console.error("hit not stored:", e);
     return new Response(null, { status: 503 }); // the database is down

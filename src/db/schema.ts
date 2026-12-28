@@ -9,7 +9,6 @@ export const profiles = pgTable("profiles", {
   bio: text().notNull(),
   portrait: text().notNull(),
   portraitAlt: text("portrait_alt").notNull(),
-  signature: text().notNull(),
   timeZone: text("time_zone").notNull(),
   theme: text().notNull().default("default"),
 }, (t) => [uniqueIndex("profiles_handle_lower").on(sql`lower(${t.handle})`)]);
@@ -22,7 +21,6 @@ export const links = pgTable("links", {
   platform: text().notNull(),
   label: text().notNull(),
   handle: text().notNull(),
-  line: text().notNull(),
   url: text().notNull(),
   position: integer().notNull(),
   visible: boolean().notNull().default(true),

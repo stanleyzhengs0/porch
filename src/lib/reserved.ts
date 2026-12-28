@@ -3,7 +3,7 @@
 // and what Next serves beside them.
 const reserved = new Set([
   "admin", "api", "login", "logout", "signup", "signin", "stats", "settings", "help", "about", "pricing", "terms", "privacy",
-  "account", "dashboard", "www", "static", "assets",
+  "account", "dashboard", "www", "static", "assets", "qr",
   "_next", "favicon", "favicon.ico", "icon", "icon.svg", "opengraph-image", "twitter-image", "page", "layout", "error", "not-found", "globals",
   "robots", "robots.txt", "sitemap", "sitemap.xml", "manifest", "manifest.webmanifest", "default", "loading", "template", "route",
 ]);

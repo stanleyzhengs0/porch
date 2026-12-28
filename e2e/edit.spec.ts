@@ -21,7 +21,7 @@ test("a renamed link moved to the top shows on the next load, no rebuild", async
   await updateLink(id, ig.id, { label: "Insta, renamed", position: -1 });
   try {
     await page.reload();
-    await expect(shown(page).first()).toHaveAccessibleName(`Insta, renamed, ${ig.handle}, ${ig.line}`);
+    await expect(shown(page).first()).toHaveAccessibleName(`Insta, renamed, ${ig.handle}`);
     await expect(shown(page)).toHaveCount(3);
   } finally {
     await updateLink(id, ig.id, { label: ig.label, position: 2 });

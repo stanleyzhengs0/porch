@@ -8,21 +8,21 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* The portfolio's tokens (web_portfolio/src/app/globals.css), with a dark set */
   :root {
     --paper: #f3f3f2; --raised: #ffffff; --press: #e9e9e6;
     --ink: #161616; --soft: #5c5c5a; --accent: #c8301f;
-    --dot: #2a4fd6; --frame: #e8eaed; --slot: #d4d7db; --light: #ff6a00; --off: #a3a3a0;
-    --sans: "Geist", system-ui, sans-serif; --sig: "Mrs Saint Delafield", cursive;
+    --frame: #e8eaed; --slot: #d4d7db; --scribble: #ec5300;
+    --sans: "Geist", system-ui, sans-serif;
     --ease: cubic-bezier(.2, .7, .2, 1);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --paper: #121212; --raised: #1e1e1d; --press: #2a2a29;
       --ink: #f3f3f2; --soft: #a3a3a0; --accent: #ff5a45;
-      --dot: #5b7cff; --frame: #2a2a2a; --slot: #333; --off: #6a6a68;
+      --frame: #2a2a2a; --slot: #333; --scribble: #ff6a00;
     }
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -39,25 +39,27 @@
   .share:hover { background: var(--press); }
   .share:active { scale: .92; }
   .share svg { width: 20px; height: 20px; }
-  .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; }
+  .said { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); right: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; opacity: 0; translate: 0 -4px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; z-index: 1; }
   .said.on { opacity: 1; translate: none; }
 
-  /* The Polaroid, as on the portfolio's first tab */
+  /* The Polaroid, as on the portfolio's first tab, its bottom strip in the padding */
   .pin { --w: clamp(210px, 58vw, 280px); position: relative; margin-top: 18px; }
-  .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) 0; background: var(--frame); }
+  .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) calc(var(--w) * .22); background: var(--frame); }
   .slot { position: relative; aspect-ratio: 1; background: var(--slot); overflow: hidden; }
   .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .sig { height: calc(var(--w) * .22); display: flex; align-items: center; justify-content: flex-end; padding-right: 16%; font: 400 calc(var(--w) * .15)/1 var(--sig); color: var(--accent); }
-  .dot { position: absolute; width: calc(var(--w) * .17); aspect-ratio: 1; border-radius: 50%; background: var(--dot); translate: -50% -50%; }
-  .dot.tl { left: 1%; top: 1%; }
-  .dot.br { left: 98%; top: 96%; }
+  /* "About me" (src/components/about-me.tsx): beside the Polaroid, or in its bottom strip on a phone; its em sizes the words */
+  .scribble { position: absolute; left: 97%; top: 56%; font-size: calc(var(--w) * .17); color: var(--scribble); rotate: -14deg; }
+  .words { height: 1em; fill: currentColor; overflow: visible; }
+  .arrow { position: absolute; left: 34%; top: 100%; width: calc(var(--w) * .2); rotate: 40deg; overflow: visible; }
+  .arrow path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  @media (max-width: 699px) {
+    .scribble { left: 9%; top: auto; bottom: 2.5%; font-size: calc(var(--w) * .15); rotate: -4deg; }
+    .arrow { left: calc(100% + 6px); top: 18%; width: calc(var(--w) * .13); rotate: 0deg; }
+  }
 
-  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; }
+  .who { margin-top: 26px; text-align: center; display: grid; gap: 6px; overflow-wrap: anywhere; }
   h1 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
   .bio { color: var(--ink); max-width: 32ch; }
-  .lightline { margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--soft); }
-  .lightline i { width: 8px; height: 8px; border-radius: 50%; background: var(--light); }
-  .lightline.off i { background: var(--off); }
 
   /* The links: one row each, the whole row is the target */
   .links { list-style: none; margin: 30px 0 0; padding: 0; width: 100%; display: grid; gap: 10px; }
@@ -68,26 +70,28 @@
   .mark svg { width: 22px; height: 22px; }
   .yt { background: #ff0033; } .tt { background: #111; } .ig { background: #d62976; }
   @media (prefers-color-scheme: dark) { .tt { background: #f3f3f2; color: #111; } }
-  .name { display: grid; line-height: 1.3; }
+  .name { display: grid; line-height: 1.3; overflow-wrap: anywhere; } /* a long handle has no space to break at */
   .name b { font-weight: 500; font-size: 17px; }
   .name span { color: var(--soft); font-size: 14px; }
   .go { width: 18px; height: 18px; color: var(--soft); transition: translate .2s var(--ease); }
   .links a:hover .go { translate: 2px -2px; }
 
 
-  /* One entrance: the Polaroid, its dots, then the rows */
-  .js .pin, .js .who, .js .links li { opacity: 0; translate: 0 18px; transition: opacity .6s var(--ease), translate .6s var(--ease); }
-  .js .dot { scale: 0; transition: scale .6s cubic-bezier(.3, 1.4, .5, 1); }
-  .js.in .pin, .js.in .who, .js.in .links li { opacity: 1; translate: none; }
-  .js.in .dot { scale: 1; }
-  .js.in .who { transition-delay: .12s; }
-  .js.in .dot.tl { transition-delay: .3s; } .js.in .dot.br { transition-delay: .42s; }
-  .js.in .links li:nth-child(1) { transition-delay: .2s; }
-  .js.in .links li:nth-child(2) { transition-delay: .28s; }
-  .js.in .links li:nth-child(3) { transition-delay: .36s; }
-  @media (prefers-reduced-motion: reduce) { .js .pin, .js .who, .js .links li, .js .dot { opacity: 1; translate: none; scale: 1; transition: none; } }
+  /* One entrance: the Polaroid, the rows, then "About me" and its arrow drawing itself in. Animations, not transitions a script
+     starts: they run from each element's first frame, so a load can't skip them, and nothing waits on JavaScript to show. */
+  @keyframes rise { from { opacity: 0; translate: 0 18px; } }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pin, .who, .links li { animation: rise .6s var(--ease) backwards; }
+    .who { animation-delay: .12s; }
+    .links li:nth-child(1) { animation-delay: .2s; }
+    .links li:nth-child(2) { animation-delay: .28s; }
+    .links li:nth-child(3) { animation-delay: .36s; }
+    .scribble { animation: appear .6s var(--ease) .5s backwards; }
+    .arrow path { animation: draw 1s var(--ease) .7s backwards; }
+  }
 </style>
-<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <button class="share" type="button" aria-label="Share this page">
@@ -98,33 +102,33 @@
 <main>
   <div class="pin">
     <figure class="polaroid">
-      <div class="slot"><img src="assets/me.jpg" alt="Stanley drinking a coffee under a magnolia tree" width="640" height="640"></div>
-      <div class="sig" aria-hidden="true">Stanley</div>
+      <div class="slot"><img src="assets/me.jpg" alt="Stanley drinking an espresso by a sunny window" width="640" height="640"></div>
     </figure>
-    <span class="dot tl" aria-hidden="true"></span>
-    <span class="dot br" aria-hidden="true"></span>
+    <span class="scribble" aria-hidden="true">
+      <svg class="words" viewBox="0 0 322.2 100"><path d="M19 56q.2-.2 2.4-.5t5-1.7l-.1-2.4-.5-6-.4-3.4q0-1.9-1.5-7.9L19.5 49q-1.4 6.2-1.1 7.6ZM5.5 58.9l.6-4.4q0-1.3.4-2.6 0-1.7 1.7-5.1l.9-2.6 1.9-5.9 1.2-2.9q0-.4.5-1.6.5-1.1.8-2.3l.6-2.2 2.5-4.6q2.1-4 7.8-3.6l3.2.3q3 .8 4.6 1.7 2.3.9 3.1 1.9.8 1.1.7 3.5l.6 10.4.5 9.3.5 4.3 2.2 14.4 2.2 7 2.2 5.9.8 2.1q1.1 3.3-1.9 4.4-2.7.4-4-.5-.5 0-2.3-.9-.2-.5-1.1-.9l-1.3-.8q-1.1-.3-2-3.1-.3-.2-1.1-1.6-.7-1.4-.4-2.3-.7-.9-.7-3.7-.9-1.5-.9-4.7t-1-5q-5.1 2.3-10.9 2.5-1.1 0-1.1.4 0 .9-.6 3.2l-1.7 11q1 7.4-1.8 7.8-.8 0-2.6.4t-3.1-.7q-2.3-1.3-3.3-2.6t-.8-3.1l.5-6q.2-.2.1-2.2 0-2.1.3-3.2l1.6-6.2q.3-.2.8-3l-.1-1Zm68.3-7.3-.3-.1zM61.2 77.2v.9l2.4 3.1q.5 0 2.3-.6l1.1-.9 1.3-1.3 1.6-.9q0-.8.7-1.7l1.3-1.6.7-1.3q.6-.8.4-.8l.6-1.7 1-2.3 1.1-5q.2-.7-.5-4.4v-.9l-.2-.6v-.1l-.1-1-.3-1.7q-.2-.9-1.2-2.9h-1.1q-1.8.9-2.7 1.9-1.1 1.4-2.8 5t-2.3 6.5l-.6 2.4q-1.3 2.7-1.7 6.2l-.5 1.4ZM84 48.5q2 4.3 2 7.2 0 5.8-1 8.8 0 1.1-.2 1.7-.9 6.6-2.3 9.8-.5.7-1.1 2.2-.6 1.7-3 3.9 0 .3-1.5 1.9t-4.7 2.5q-3.7 1.2-4.8 1.2-5.7.9-8.3-1.7l-.1.1q-2 3.5-4.8 2.1-1.7-.9-2-1.2-.2-.3-.3-1.3-.7-1.8-.5-4.2l.5-3.3q-.3-1.7-.1-3v-.7q.2-2 .3-7.7.1-5.6.4-6.8l.2-2.4q1.2-13.7 1.4-14.6l.1-6.5v-7.9q-.1-.8.3-1.1-.8-2.3-.3-5.2v-1.2q-.2-1.9.8-3.6.7-.9 2.8-1.7t3.5-.9h.5q1.3 0 2.3.7 1.2.5 1.2 2.4.2.6 0 1.3.1.7-.9 14.2l-1.1 14.6-.1 1.7v.4q.5-.2.6-.7t.4-.7q1.7-1.2 1.7-1.7l.5-.5.6-.4q.2-.3.7-.4l1.8-.9q.1-.6 2.9-.6 2.8.1 3.4.5l1.4.7.6.1 2.8.9q1.1 0 1.1.3l.6.2q1.7 1 1.7 1.5m28.7 5q-.7-4-3.9-3.7-1.8.1-3.1 2.4-1.8 3.5-1.5 9 .2 5.6.8 8 .5 2.5 1.9 4.3.8 1.4 2.4 1.3 2.8 0 4.1-4.7l.8-2.4q.5-.5.2-1 1-2.5 1.1-5.9-1-.7-1.2-1.3-.6-1.7-.6-2.3-.7-.5-.8-1.9zm-18.3 9.4.4-5.1q.7-6.9 4.2-11.8 3.4-4.1 9.6-4.2h.6q5.8 0 8.4 2.5 2.8 2.2 4.2 4.8 1.3 2.6 1.7 3.8t.5 3.5q.2 4.3-1.7 4.9 1.4 9.5-1.7 15.1-1 2.3-2.9 5-1.4 1.8-5 2-3.6 0-6.2-.4-2.7-.4-5.9-2.6-3.2-2.1-4.5-7-1.4-4.7-1.7-10.5m51-20.9q1.5 1.3 1.7 3.6t-.1 3.2-.9 6.2q-.3.7-.3 1.9l-1 8.9.1 6.2q.1.9.4 1.4.1.4.9.6t1.1-.4q0-.9.6-1.4l1.3-2.8q0-.4.4-1.1l.5-1.3.2-.7q.4-.3 1-2.2 0-1.1 1.2-2.3 0-.3 1-2.4l.2-.9q1.8-3.8 1.7-5.3l.5-4.9 1-4q1.4-3.2 4-3.9 1.2-.5 3.3.4t2.6 1.7.5 1.7V46l-.1 1.1v5.4q0 6 .2 9.1.6 9 3.5 15.4 1.4 3.2-1.2 4.9-1.5 1-3.5 1-3.4 0-4.7-2.6-.7-1-1.3-2.7l-.8-2.2q-.6-2-.8-2.2l-.8-1.9q-1.6 5.1-5.5 12-.8 1.3-2.8 2.2-1.8-.4-3.9-1.1l-4.3-1.4q-2-.2-2.3-.7l-.4-.5-.2-.3q-.3-.5-1-.5-.4-.9-1.2-1.5l-.3-1q-1.1-.7-1.8-4.2-.5-.5-.7-6.5-.3-5.9-.2-7.4l.2-2.5q-.2-.4.1-1.8t.2-1.9l.4-4.2.8-3.6q0-1.5 1-3.1t1.4-1.9q.4-.8 2.8-1.3l1.3.1 1.5.2q.7.2 2.5 1.6m51.2-13.4v2.6l-.1.7V34l-.1 1.8 3.5-.7 2.9-.5q2.5-.5 4.6-.5 2 .1 2.8.9t.7 2.3q.2 1.2-.7 2.3l-.4.6q-.8 1.3-2.3 1.7l-3.5.5-4.5 1.1-2.7 1 .4 5.5.2 4.2.3 3.7q1.3 8.8 3.4 18 .6.9 1.3 4.1l.8 2.1q.4 3.4-4.2 3.4l-4-.4q-.9-.1-2.6-1.8 0-.2-1.1-1.3l-1.9-4.6q-.2-.3-.5-1.9-1.1-1.1-1.8-5l-.2-1v-1.4q-.7-.7-1-3.9l-.7-6q0-3.9-.6-7.5l-.2-2.2v-1.9h-1.2q-1.5.2-2.5 0-4.4 0-6.1-2.5-1.2-2.7-.1-3.5t5.4-1.6q1.9 0 4.9-1.3 0-2.5.3-2.8.3-2.3.7-3 .3-.6.4-1.3.1-2.4 1.7-7.1.6-2.3 1.1-3.1 1.3-1.9 5.4-1.2 1.7.3 2.5 1.3.3-.1.1 2.4l-.3 3.6zM238.1 55l1.1-5.1.1-2.2q.2-.1.5-1.3.5-3.7 4.1-3.7 1.9.1 4.1 1.1.8 0 1.2.7.5.1.9.6t.1 1.4q-.3.8-.3 1.3l-.6 3.6q-1.4 7.5-1.2 10.1l5.4-8.2 2-3.6q1.7-.9 3.1-1.2.7 0 1.6.3 2.9.4 2.9.8l1.2.8q1.2 1.4 1.3 2.3 0 .9-.2 1.7l-.7 2.2-2.1 11.4 4-8.6 1-1.3q0-.9 2-3.8l1-1.8q0-.3.7-1 .3 0 .6-.9 1.3-2 2.4-2.5 1.7-.6 4.2-.2l1.3.6q.4.8.6.9h.3q1.2 1.1.9 2.5l-.4 2.5-1.1 7.8q-.2.2-.2.6-.2.2-.5 5.4-.4 5.2-.4 10.2l.1 1.2.5 1.7.7 1.6q.2 1.2-.5 2-.8.9-1.9.9-6.8-.2-7.4-4.3-.3-.5-.3-1.1t-.4-1.8v-1.1l.2-1.5q-.3 0-.3-3.2t.2-3.8q.4-1.7.4-3.6l-1 1.2q-1.4 1.6-1.8 2.4l-1.9 4q-2.2 5-3.3 6.4t-3.6 1.3-3.1-.7l-1.2-.7q-.5-.2-.4-2.2v-1l1.3-8.2.6-2.6.4-2.4V61l-1 1.4-.9 1.8q-.4.4-.4 1-.5.3-.8 1.1l-3.9 7.9q-1.7 3.5-1.9 5.3l-1.4 2.3q-.9 1.3-1.8 1.1t-1.4-.4-.3-.8q-1.2.5-1.9-.8l-2.4-3.1q-.4-.3-.4-1.1.3-1.2 0-2t-.2-1.3q-.2-.9-.2-2.5 0-1.9-.3-2.8l.2-1.6v-1q-.2-4.4.6-5.2-.6-.9.1-4.1Zm72.2-4v-1.1l-.1-1.1-.6-.2q-.7 0-1.1-.2-.7.2-1.1.6-1.3.8-1.8 1.9l-2.2 4.4q-1.5 3.1-1.7 8 2.6 1.1 3.8-.1.7-.6 1.2-1.4.2-.7.8-1.4t1.2-3.2q1.6-2.5 1.6-6.2m8.9 1.4v1.1q-.2 6.1-3.6 11l-1.4 1.6-2.2 2.2q-.7.7-1.8 1.3l-2.2.6q-.3-.2-1.7-.4-1.1.4-1.9-.2l-1-.4q-1-.4-2.4-.5.2 1.6.2 3.5l1.2 4.6q1.1 2.1 2.1 2.7 1.1.5 2.3.5 1.3.1 2-.2l2.2-.9 2-1q2.1-1.2 3.6.6.8.9.7 2.3-.1 1.5-1.2 2.7-.6 1.4-3.1 2.6l-.9.4q-4.5 2.2-10 .6l-1.9-.9q-.3 0-.6-.3-1.2-.3-2.6-1.5t-2-2l-.7-1.1-.7-1.3q-1.7-3.2-2.5-6.1l-.6-2.9q.2-.4.1-2.3v-1.6q-.9-1.6 1.1-7.3 1.6-7.6 2.6-8.9l1.3-2.6 1.2-1.5q.2-.5 2.3-2 .4-.6 1.2-.7.4-.4 1.3-.7.8-.7 2.4-.9 1.5-.5 4.6-.3 7.1.6 9.7 6l.7 2.2q0 .5.3 1.2z"/></svg>
+      <svg class="arrow" viewBox="0 0 60 120"><path pathLength="1" d="M14 4c26 22 38 56 30 82-4 12-12 22-24 30m-1-19c-1 7 0 13 1 19 7-2 13-4 18-6"/></svg>
+    </span>
   </div>
 
   <div class="who">
     <h1>Stanley Zheng</h1>
-    <p class="bio">Full-stack engineer, building with AI and filming what I make.</p>
-    <p class="lightline" id="light"><i aria-hidden="true"></i><span>Porch light’s on</span></p>
+    <p class="bio">Software Engineer addicted to coffee and filming my life</p>
   </div>
 
   <ul class="links">
-    <li><a href="https://www.youtube.com/@stanley_zheng" target="_blank" rel="noopener" aria-label="YouTube, @stanley_zheng, long builds and breakdowns">
+    <li><a href="https://www.youtube.com/@stanley_zheng" target="_blank" rel="noopener" aria-label="YouTube, @stanley_zheng">
       <span class="mark yt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6.5v11l9-5.5z"/></svg></span>
-      <span class="name"><b>YouTube</b><span>Long builds and breakdowns</span></span>
+      <span class="name"><b>YouTube</b><span>@stanley_zheng</span></span>
       <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
     </a></li>
-    <li><a href="https://www.tiktok.com/@stanley_zheng" target="_blank" rel="noopener" aria-label="TikTok, @stanley_zheng, short clips from the desk">
+    <li><a href="https://www.tiktok.com/@stanley_zheng" target="_blank" rel="noopener" aria-label="TikTok, @stanley_zheng">
       <span class="mark tt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8a4.3 4.3 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.4-1.6z"/></svg></span>
-      <span class="name"><b>TikTok</b><span>Short clips from the desk</span></span>
+      <span class="name"><b>TikTok</b><span>@stanley_zheng</span></span>
       <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
     </a></li>
-    <li><a href="https://www.instagram.com/stanley_zheng" target="_blank" rel="noopener" aria-label="Instagram, @stanley_zheng, off work">
+    <li><a href="https://www.instagram.com/stanleyzhengss/" target="_blank" rel="noopener" aria-label="Instagram, @stanleyzhengss">
       <span class="mark ig" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.9" cy="7.1" r=".6" fill="currentColor"/></svg></span>
-      <span class="name"><b>Instagram</b><span>Off work: coffee, film, travel</span></span>
+      <span class="name"><b>Instagram</b><span>@stanleyzhengss</span></span>
       <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
     </a></li>
   </ul>
@@ -132,16 +136,6 @@
 </main>
 
 <script>
-  // The porch light: on from 7 am to 11 pm in Stanley's time zone, with his time.
-  const zone = "America/New_York";
-  const now = new Date();
-  const hour = +new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(now);
-  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone }).format(now).toLowerCase();
-  const on = hour >= 7 && hour < 23;
-  const light = document.getElementById("light");
-  light.classList.toggle("off", !on);
-  light.querySelector("span").textContent = `Porch light’s ${on ? "on" : "off"} · ${time} for me`;
-
   // Share: the system sheet where there is one, else copy the link.
   const said = document.querySelector(".said");
   document.querySelector(".share").addEventListener("click", async () => {
@@ -151,8 +145,6 @@
     said.classList.add("on");
     setTimeout(() => said.classList.remove("on"), 1600);
   });
-
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("in")));
 </script>
 </body>
 </html>

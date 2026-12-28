@@ -1,8 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { shared, signedIn } from "./owner.ts";
+import { close, firstProfileId, readHits } from "../src/db/index.ts";
+
+test.afterAll(close);
 
 // Headless Chrome says "HeadlessChrome" and is rightly dropped as a bot; these tests visit as a real Mac would.
-const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const owner = { ...signedIn, userAgent: mac };
 
 test("signed out, stats and every path under /admin go to /login, with nothing of the page", async ({ request }) => {
@@ -34,22 +37,33 @@ test("/stats is a 404, signed in or not", async ({ request }) => {
   }
 });
 
-test("no cookies and no third parties, from the page or the beacon", async ({ page }) => {
-  await page.context().route((url) => url.host !== "localhost:3100", (r) => r.abort()); // never reach the real platforms
-  const hosts = new Set<string>();
-  const cookies: string[] = [];
-  page.on("request", (r) => hosts.add(new URL(r.url()).host));
-  page.on("response", async (r) => { const c = await r.headerValue("set-cookie"); if (c) cookies.push(`${r.url()}: ${c}`); });
-  const sent = (n: number) => page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204 && n-- <= 1);
-  const both = sent(2);
-  await page.goto("/");
-  await page.getByRole("link", { name: /YouTube/ }).dispatchEvent("click"); // the click's beacon, without leaving
-  await both; // the view and the click were both sent, so the checks below see the beacon's traffic
-  await page.waitForLoadState("networkidle");
-  expect([...hosts]).toEqual(["localhost:3100"]);
-  expect(cookies).toEqual([]);
-  expect(await page.context().cookies()).toEqual([]);
-});
+// #35: as a bot (Headless Chrome's own agent) the beacon stops early, so the real visitors' path is checked too.
+const safari = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15";
+// Both Mac runs are Chrome underneath, sending each agent's words; the hits they store prove the beacon took the visitors' path.
+for (const [who, userAgent, stored] of [["a bot", undefined, 0], ["Chrome on a Mac", mac, 2], ["Safari's user agent", safari, 2]] as const)
+  test(`no cookies and no third parties, from the page or the beacon, as ${who}`, async ({ browser }, info) => {
+    const from = `https://cookie-${info.project.name}-${who.replace(/\W+/g, "-")}-${Date.now()}.test/`;
+    const since = Date.now() - 1000;
+    const context = await browser.newContext({ ...info.project.use, userAgent });
+    const page = await context.newPage();
+    await context.route((url) => url.host !== "localhost:3100", (r) => r.abort()); // never reach the real platforms
+    const hosts = new Set<string>();
+    const headers: Promise<string>[] = [];
+    page.on("request", (r) => hosts.add(new URL(r.url()).host));
+    page.on("response", (r) => headers.push(r.headerValue("set-cookie").then((c) => (c ? `${r.url()}: ${c}` : ""))));
+    const sent = (n: number) => page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204 && n-- <= 1);
+    const both = sent(2);
+    await page.goto("/", { referer: from });
+    // the click's beacon, without leaving; Instagram, since the count tests below read YouTube's and TikTok's clicks
+    await page.getByRole("link", { name: /Instagram/ }).dispatchEvent("click");
+    await both; // the view and the click were both sent, so the checks below see the beacon's traffic
+    await page.waitForLoadState("networkidle");
+    expect([...hosts]).toEqual(["localhost:3100"]);
+    expect((await Promise.all(headers)).filter(Boolean)).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    expect((await readHits((await firstProfileId())!, since)).filter((h) => h.ref === new URL(from).hostname)).toHaveLength(stored);
+    await context.close();
+  });
 
 test("the hit endpoint refuses anything but a view or a click on our links", async ({ request }) => {
   expect((await request.post("/api/hit", { data: { kind: "click", link: "evil" } })).status()).toBe(400);
@@ -119,13 +133,19 @@ test.describe(() => {
   test("screenshots of stats for QA, 7 and 30 days, a long referrer kept inside its row", async ({ page }, info) => {
     const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
     await page.request.post("/api/hit", { data: { kind: "view", ref: "https://t.co/x" }, headers: { "user-agent": iphone } });
-    await page.goto("/", { referer: "https://l.instagram.com/" });
-    await page.goto("/", { referer: "https://a-very-long-referring-site-name-for-the-overflow-check.example.org/post" });
+    // #44: this project's own long host, and each view's beacon stored (its 204) before stats is read; a project that read
+    // stats before its beacon landed passed only when another project's view of a shared host was already in the database.
+    const long = `a-very-long-referring-site-name-for-the-overflow-check.${info.project.name}.example.org`;
+    for (const referer of ["https://l.instagram.com/", `https://${long}/post`]) {
+      const stored = page.waitForResponse((r) => r.url().endsWith("/api/hit") && r.status() === 204);
+      await page.goto("/", { referer });
+      await stored;
+    }
     for (const days of [7, 30]) {
       await page.goto(`/admin/stats?days=${days}`);
       await expect(page.getByRole("link", { name: `${days} days` })).toHaveAttribute("aria-current", "page");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: "a-very-long" });
+      const row = page.getByRole("region", { name: "Where they came from" }).getByRole("listitem").filter({ hasText: long });
       const [name, count] = [await row.locator(".src").boundingBox(), await row.locator(".num").boundingBox()];
       expect(name!.x + name!.width).toBeLessThanOrEqual(count!.x);
       await page.screenshot({ path: `e2e/shots/admin-stats-${info.project.name}${days === 30 ? "-30" : ""}.png`, fullPage: true });

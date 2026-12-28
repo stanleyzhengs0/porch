@@ -6,4 +6,4 @@ is on its issue and pull request. This file keeps only what's waiting on the own
 ## Waiting on the owner
 
 Nothing blocks the local build (decisions of 2026-12-19 in `SPEC.md`). To go live later: a domain, Vercel and Neon accounts,
-a GitHub OAuth app, the real TikTok and Instagram handles, and the final bio and link lines.
+and a GitHub OAuth app.

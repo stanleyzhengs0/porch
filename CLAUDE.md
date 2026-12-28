@@ -1,6 +1,9 @@
 # Porch
 
-Stanley's own link-in-bio page, modelled on Linktree for one owner. Next.js 16, React 19, TypeScript, plain CSS.
+Stanley's own link-in-bio page, modelled on Linktree: one owner in R1, built SaaS-shaped for R2's sign-up (then `/` is the
+product's home and his page `/<handle>`, so his bios must point there). Next.js 16, React 19, TypeScript, plain CSS.
+R1's built stories are merged (the page and stats, share's copy fallback, ready to deploy, `/qr`, a steady Lighthouse gate);
+going live (#23, #24) waits on the owner.
 
 **The plan is [`docs/plan.md`](docs/plan.md)** (releases, architecture, the loop). **The product requirements are [`SPEC.md`](SPEC.md)**: the page, the backlog (P-n) with each item's done-when, and the gates.
 Don't ask the owner for requirements the spec answers; where it is silent, do what Linktree does, and say so in the PR.
@@ -10,19 +13,22 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 
 | File | Owns |
 |---|---|
-| `src/config/porch.ts` | the seed's input only (the first profile and its links); nothing else imports it |
-| `src/app/page.tsx` | the page, read from the database per request: Polaroid, name, bio, porch light, the visible links; its title and description |
-| `src/app/globals.css` | every style, ported from the mock (tokens, light and dark) |
-| `src/app/layout.tsx` | fonts, `metadataBase`, the entrance |
+| `src/config/porch.ts` | the seed's input only (the first profile, its handle and its links); no app code imports it (`portrait.test.ts`: the photo carries no metadata) |
+| `src/app/page.tsx` | the page, read from the database per request: Polaroid with "About me", name, bio, the visible links; its title and description; also at `/<handle>` (`[handle]/` re-exports it and the share card's files, #52: `ownerHandle` in `src/lib/handle.ts`, which the seed writes; another case redirects, any other handle is the 404 before any database read), whose address is its canonical, the share's and the QR code's |
+| `src/app/globals.css` | every style, ported from the mock (tokens, light and dark), and the entrance (CSS animations, no script) |
+| `src/app/layout.tsx` | the font, `metadataBase` |
 | `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line) |
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
-| `src/lib/porch-light.ts` | the porch light's rule (tested in `porch-light.test.ts`) |
-| `src/components/` | `Share`, `PorchLight` (client), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined |
+| `src/components/` | `Share` (client), `AboutMe` (the words as outlines, and the arrow), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined (tested in `beacon-script.test.ts`) |
+| `src/app/qr/`, `src/lib/qr.ts` | the QR code to show in person (#13): drawn on the server from `uqr`, `PORCH_URL/<handle>?qr` (stats' "QR code", `qrSource`), noindex; `apple-icon.tsx` its Home Screen icon; tested by decoding the drawn path (`qr.test.ts`) and the screenshots (`e2e/qr.spec.ts`) |
 | `src/lib/stats.ts` | P-2's rules (tested); `reserved.ts`: the names no handle can take (tested, with a walk of `src/app`'s top level) |
 | `src/lib/signin.ts`, `src/auth.ts`, `src/app/login/`, `src/app/api/auth/` | owner sign-in (#21): Auth.js with GitHub and database sessions; `signin.ts` is the config and its rules, `isOwner` (GitHub's numeric id equals `OWNER_GITHUB_ID`) and `landing` (`next` under `/admin`), tested in `signin.test.ts`, the whole round trip in `src/db/auth.test.ts` (GitHub's tokens never kept); `session-cookie.ts`'s `hasSession`, the proxy's cookie look (it imports nothing, so the proxy never bundles the database code); the session's `owner` flag, from `accounts` on every read; `auth.ts` hands it to NextAuth and holds `owner()`, every `/admin` page's first check; `/login` and its errors |
-| `src/db/` (`states.ts`: the long state's profile, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first except `firstProfileId` and `authAdapter`, Auth.js's tables, which have no profile; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
+| `src/db/` (`states.ts`: the long state's profile and links, unlike the config in every shown field) | the database: `schema.ts` (the tables), `index.ts` (every read and write, each taking the profile's id first except `firstProfileId` and `authAdapter`, Auth.js's tables, which have no profile; nothing outside `src/db/` imports Drizzle or the driver), `client.ts` (opened on first query), `seed.ts`, `fresh.ts` (and its e2e states: bare, empty, long, edit); tested in `db.test.ts` on a throwaway database; `isolation.test.ts` proves two profiles can't reach each other's rows through any export (a new export needs a case there) |
 | `drizzle/`, `drizzle.config.ts` | the migrations `drizzle-kit generate` wrote from `schema.ts`; never edit one by hand |
 | `src/app/api/hit/route.ts`, `src/app/admin/stats/page.tsx`, `src/proxy.ts` | the beacon's endpoint, the stats page (`admin/layout.tsx`: every `/admin` page `noindex`), the proxy sending every `/admin` path without a session cookie to `/login` |
+| `src/lib/env.ts`, `src/instrumentation.ts`, `.env.example` | the env check (#22): `envNames` and `envProblems`, pure (tested in `env.test.ts`, with `.env.example`'s list), run at server start by `instrumentation.ts`, never during `next build`; a bad env exits with `Missing or invalid env: <names>`, never a value (`tools/start-check.mjs`, a CI step) |
+| `src/app/api/health/route.ts`, `src/lib/health.ts` | `/api/health` (#22): public, `select 1` within 2 s (`ping` in `src/db/index.ts`), the commit from `VERCEL_GIT_COMMIT_SHA` or `dev`, `no-store`; tested in `health.test.ts` and `e2e/health.spec.ts` |
+| `vercel.json`, `docs/deploy.md` | Vercel's build command (`npm run db:migrate && next build`); the owner's runbook, whose names `src/lib/deploy.test.ts` checks against the code |
 | `e2e/*.spec.ts` | Playwright (`e2e/owner.ts`: the owner's session written to the database, as GitHub's round trip would) at phone, tablet, desktop × light, dark (axe in `a11y.spec.ts`); `states.spec.ts` on a server per state, `edit.spec.ts` (its own project) on one whose rows it changes, `fresh.setup.ts` first; saves `e2e/shots/` for QA |
 | `tools/lighthouse.mjs` | the Lighthouse gate and its list of pages |
 | `tools/card.mjs` | moves a card on the GitHub board and comments on its issue |
@@ -45,7 +51,8 @@ recreate `porch_e2e` and `porch_lh` on the same server each run. CI uses a `post
 (the owner's numeric id, `gh api users/<login> -q .id`; unset lets nobody in). `next start` off Vercel also needs `AUTH_TRUST_HOST=1`
 (the tests set it; Vercel and `next dev` don't need it). Tests never reach GitHub: `playwright.config.ts` and `tools/lighthouse.mjs` set stand-ins.
 
-- `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once. `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
+- Deploying: [`docs/deploy.md`](docs/deploy.md), the runbook. `node tools/start-check.mjs` (after a build) proves a missing env stops the server.
+- `npm run db:migrate` — apply `drizzle/` to `DATABASE_URL`. `npm run db:seed` — the first profile and its links from `src/config/porch.ts`, once (it does nothing once any profile exists; a local database seeded before #52 holds the handle `stanley`: rename it, `UPDATE profiles SET handle = 'stanleyzheng' WHERE handle = 'stanley'`, rather than re-seeding). `node src/db/fresh.ts` — drop, recreate, migrate and seed `DATABASE_URL`'s database.
 - A schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <what>` and commit the new migration; CI fails if the schema and `drizzle/` disagree.
 - `npm run gates` — everything a story must pass: `npm run check` (unit tests, types, build, Playwright with axe), then `npm run lighthouse`. CI runs it on every pull request.
 - `npm run check` — the fast gates, before every commit.

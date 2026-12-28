@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deviceOf, isBot, refHost, parseHit, summarize, sourceName, rangeWords, type Hit } from "./stats.ts";
+import { deviceOf, isBot, refHost, parseHit, summarize, sourceName, rangeWords, qrSource, fromQr, type Hit } from "./stats.ts";
 
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0";
 const ipad = "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
@@ -135,4 +135,14 @@ test("a month of a busy page summarizes fast", () => {
   const t = performance.now();
   summarize(hits, ["youtube"], 30, now, "America/New_York");
   assert.ok(performance.now() - t < 300, `took ${Math.round(performance.now() - t)} ms`);
+});
+
+test("a view from the QR code (#13): the beacon's qr flag, and the source named \"QR code\"", () => {
+  assert.equal(fromQr({ kind: "view", qr: true }), true);
+  for (const body of [{ kind: "view", qr: "yes" }, { kind: "view" }, { kind: "click", link: "4", qr: true }, null, "qr"]) assert.equal(fromQr(body), false, JSON.stringify(body));
+  assert.equal(sourceName(qrSource), "QR code");
+  assert.equal(refHost(`https://${qrSource}/`, "porch.example"), null); // no referrer's host can pass for it
+  const now = new Date("2026-12-18T12:00:00Z").getTime();
+  const s = summarize([{ ts: now, kind: "view", link: null, ref: qrSource, device: "phone" }], [], 7, now, "UTC");
+  assert.deepEqual(s.referrers.map((r) => r.name), ["QR code"]);
 });
