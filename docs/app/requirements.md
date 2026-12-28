@@ -56,7 +56,7 @@ In order:
    Made-up creators only: no real person, no quotes, no counts of users.
 4. **"Free, and yours to take with you."**, the download line, from R4 **"Moving from another page?"** **"Paste it in."** (→ S32);
    **"Pick the name people will type to find you."** and the claim field again.
-5. Footer: **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**
+5. Footer: **"Sign in"**, **"Terms"**, **"Privacy"**, **"Report a page"**, **"Every page shown here is made up."**, **"We don't train AI on your page."** (→ S23)
 
 States: signed in (the claim fields are replaced by **"Go to your page"**); closed (`PORCH_OPEN` off: `/` is the owner's page, as in R1); no script (the button still works, the check happens on S7); before R4 (HOME-3): no import line, since S32 doesn't exist yet.
 
@@ -178,7 +178,7 @@ Every page opens with **"Posts"**, right under the totals, since it answers the 
 | Deleted | Toast **"Deleted. The link still opens your page."**, **"Undo"** |
 
 #### S14. Settings, `/admin/settings`
-Rows, each opening its screen: **"Name on Porch"** porch.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R6) · **"Own domain"** (R6) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Sign out"** · **"Delete my page"** (→ S17).
+Rows, each opening its screen: **"Name on Porch"** porch.link/{handle} (→ S15) · **"Email"** {email} (→ S16) · **"Plan"** Free, or "$29 a year, renews 21 Dec 2027" (R6) · **"Own domain"** (R6) · **"Email sign-ups"** (R5) · **"Download everything"** · **"Help"** (opens an email to Porch's support address, line **"A person reads every message and answers within 2 working days."**) · **"Sign out"** · **"Delete my page"** (→ S17).
 
 Download everything: a tap starts `porch-{handle}-{date}.zip`; line **"Your page as a web page you can host anywhere, your links, your stats and your email sign-ups."** States: making it **"Getting it ready"** · failed **"The download didn't finish. Try again."**
 
@@ -213,7 +213,7 @@ Who: anyone, no account. Heading **"Report a page"** · **"Which page?"** (prefi
 States: no reason picked **"Pick what's wrong."** · nothing more said **"Tell us a little more."** · done **"Thanks. A person will look at it."** · unknown page **"We can't find that page. Check the name."** · too many **"Too many reports from here today. Write to {support address}."** · copyright chosen: also **"For a formal copyright notice, follow the steps in our terms."** (link to S22)
 
 #### S20. Desk, `/ops`
-Who: the operator only (R1's owner account); anyone else gets the 404. Purpose: work through what needs a person. Lists, oldest first: **"Reports"** · **"Fixes to check"** · **"Appeals"** · **"Couldn't email"** · **"Stuck jobs"**. A row: handle, what, when; opens S21. State: nothing waiting **"Nothing needs you."**
+Who: the operator only (R1's owner account); anyone else gets the 404. Purpose: work through what needs a person. Lists, oldest first: **"Reports"** · **"Questions"** · **"Fixes to check"** · **"Appeals"** · **"Couldn't email"** · **"Stuck jobs"**. A row: handle, what, when; opens S21. State: nothing waiting **"Nothing needs you."**
 
 #### S21. One page at the desk, `/ops/{handle}`
 The page's links, photo, name and bio; its reports; its history. Actions: **"Hold this part"** · **"Warn"** · **"Pause page"** (only after a warning's date has passed, OPS-2) · **"Lift"** · **"Answer appeal"** · **"Give the paid plan until {date}"** · **"Give a held name"**. Each asks for a reason from the list and a note in words, and shows the email it will send before it sends it.
@@ -226,7 +226,7 @@ Plain text pages in the page column, each with **"Last changed {date}"**. Terms 
 Error: as in §1. Not found: today's screen, with **"No page here"**, **"Check the spelling, or make this one yours."**, **"Claim {handle}"** when the name is free (never for a deleted or held one), else **"Go to Porch"**.
 
 #### S31. Look, `/admin/look`
-Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**.
+Heading **"Look"** and two parts, **"Profile"** and **"Links"**, the preview above them as on S8. Every pick shows on your page at once; **"Saved"**. Under the parts, line **"Every look here is free, and stays free."**
 - **Profile:** **"Photo"**: **"Polaroid"** or **"Circle"** (circle first) · **"Circle edge"**: **"Sharp"** or **"Soft"** (a blurred rim; off while Polaroid is picked) · **"Background"**: Paper ("Light by day, dark by night."), Cream, Sage, Sky, Blush, Night · **"Banner behind your photo"**: **"Off"** or **"On"** (a photo, uploaded as S10's is, or the background's darker shade).
 - **Links:** **"Shape"**: **"Pill"**, **"Rounded"**, **"Square"** · **"Fill"**: **"Solid"**, **"Outline"**, **"Hard shadow"** · **"Colour"**: six · **"App icon on each link"**: **"Show"** or **"Hide"** · line **"This styles every link. To make one stand out, open it on your Page and give it its own colour."**
 
@@ -395,6 +395,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | HOME-2 | S1's claim field carries the handle through sign-up to S7 | Typed on S1, still there after the email link | e2e |
 | HOME-3 | S1 promises only what is live | Everything S1 names (post links, stats, the QR code, the download) is live when `PORCH_OPEN` turns on; a line for a later release (the import, R4) is absent until it ships | e2e, shot |
 | LAW-1 | Terms (S22) hold the rules, how pages are held, warned and paused, refunds, copyright notices, the 90-day closing promise and the data-processing terms; privacy (S23) names each outside company, what it gets, and how long everything is kept | Every rule S18 and S21 can cite has an anchor; every retention time matches the code's constants; every service in local-proof.md is named | unit, owner |
+| LAW-5 | Porch says plainly that it doesn't use pages, photos or visits to train AI, and doesn't sell visitor data | S22 and S23 say so in one sentence each, and S1's footer links to it | e2e |
 | LAW-2 | A lawyer has read S18, S19, S22, S23 and E4 to E7 before sign-up opens, and the operator has the steps for child-abuse material in writing | The owner says so on the release's issue | owner |
 | LAW-3 | A lawyer has read S26, S28 and E8 to E13, and an accountant has answered on sales tax and VAT, before payment opens | The owner says so on the release's issue | owner |
 | LAW-4 | A lawyer has read S34 to S36, E16 and the data-processing terms before email sign-ups open | The owner says so on the release's issue | owner |
@@ -445,6 +446,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | SAFE-9 | Anyone can report a page without an account | S19's words; E18 if they left an email; the page's owner is never told who reported | e2e, shot |
 | OPS-1 | S20 and S21 exist only for the operator | Every other account and a signed-out visitor get the plain 404, for pages and actions | e2e |
 | OPS-2 | S21's actions do what they say and are kept as a history with the reason, note and time | Each action, then its row and email | e2e |
+| OPS-5 | A person can reach a human, and is answered within the time S14 states | S14's Help opens an email to the support address; the desk lists **"Questions"** with their age, oldest first, and one older than 2 working days is marked | e2e, owner |
 | OPS-3 | The operator can give a held name to an account | HAN-3's name lands on that account, and its old one still redirects | e2e, one project |
 | OPS-4 | The operator can give the paid plan until a date | Anyone who prepaid at the payment check gets a year this way; it never charges or renews; E12 at 30 days before | unit, e2e |
 
@@ -503,6 +505,7 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 |---|---|---|---|
 | LOOK-1 | A person styles the profile: Polaroid or circle, a sharp or soft circle edge, one of six backgrounds, a banner or none; the page changes on the next load | S31's Profile; each choice on S2 with long text, no photo, a banner and the footer | e2e, shot |
 | LOOK-2 | A person styles the links: shape, fill, colour and app icons for all, and an own colour for one | S31's Links and S9's colour; each on S2, and one link in its own colour among the rest | e2e, shot |
+| LOOK-4 | A look a person has is never taken away or put behind a plan later | S31 says **"Every look here is free, and stays free."**; S22 says the same; a seeded account using every choice keeps its page unchanged across a plan change | e2e |
 | LOOK-3 | Every background and link colour is readable | Text at least 4.5:1 and "About me" at least 3:1 on what's behind them, link text on each fill, computed from the tokens in §6 | unit |
 | TIME-1 | A link shows from and until the times set, in the page's time zone | The second before and after each edge; the spring hour that doesn't exist moves forward; the autumn hour that happens twice takes the first; a tap on an ended link still open in a tab counts | unit, e2e |
 | TIME-2 | S8 and S9 say when a link will show or ended | Their words, in the page's zone | e2e, shot |

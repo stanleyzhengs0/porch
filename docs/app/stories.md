@@ -79,7 +79,7 @@ Needs: R2.14. Covers: EDIT-5
 
 ### R2.16 Your look: the profile · M
 S31's Profile part: the photo as a Polaroid or a circle, a sharp or soft circle edge, a background colour, a banner behind the photo; M12.
-Needs: R2.15. Covers: LOOK-1, LOOK-3
+Needs: R2.15. Covers: LOOK-1, LOOK-3, LOOK-4
 
 ### R2.17 A link for each post · L
 S29, "Posts" on S13. Free on every plan.
@@ -110,7 +110,7 @@ Needs: R2.22. Covers: SAFE-1, SAFE-2, SAFE-3
 
 ### R2.24 Report a page, and the desk · L
 S19, S20, S21 (hold, lift, give a held name), E18, E19. The last form that needs a limit.
-Needs: R2.23. Covers: SAFE-9, OPS-1, OPS-3, SYS-6
+Needs: R2.23. Covers: SAFE-9, OPS-1, OPS-3, OPS-5, SYS-6
 
 ### R2.25 Warning, pause, appeal · L
 S18, S2's paused screen, S21's other actions, E5 to E7.
@@ -118,7 +118,7 @@ Needs: R2.24. Covers: OPS-2, SAFE-4, SAFE-5, SAFE-6, SAFE-7, SAFE-8, DATA-2
 
 ### R2.26 Terms, rules and privacy · M
 S22, S23, drafted for the lawyer, and the public page's footer that leads to them.
-Needs: R2.25. Covers: PAGE-7, LAW-1, LAW-2
+Needs: R2.25. Covers: PAGE-7, LAW-1, LAW-2, LAW-5
 
 ### R2.27 Your look: the links · M
 S31's Links part and S9's own colour for one link: shape, fill, colour, app icons.

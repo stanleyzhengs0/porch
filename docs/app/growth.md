@@ -206,6 +206,7 @@ its way.** Before that, it's the owner's project.
 5. Which name would you put in your bio (Porch, Outro, Postcode, Perch)?
 6. Would you pay $39–48 a year for your own domain, no logo and a year of stats?
 7. Do you work with a manager or agency?
+8. The headline test (plan §2, the gate): which of "A beautiful page for your links, free" and "See which post sent them" made you want to sign up? Count sign-ups per headline, not answers.
 
 ## 8. Still unknown
 
