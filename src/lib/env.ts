@@ -3,7 +3,7 @@ export const envNames = ["DATABASE_URL", "AUTH_SECRET", "AUTH_GITHUB_ID", "AUTH_
 
 const url = (v: string) => { try { return new URL(v); } catch { return undefined; } };
 
-// Each variable that's missing or malformed, in envNames' order. PORCH_URL may be unset off production (layout.tsx falls back to localhost).
+// Each variable that's missing or malformed, in envNames' order, then PORCH_FAKES if it is set in production. PORCH_URL may be unset off production (layout.tsx falls back to localhost).
 export function envProblems(env: Record<string, string | undefined>): string[] {
   const prod = env.VERCEL_ENV === "production";
   const ok: Record<(typeof envNames)[number], (v: string) => boolean> = {
@@ -14,11 +14,14 @@ export function envProblems(env: Record<string, string | undefined>): string[] {
     OWNER_GITHUB_ID: (v) => /^\d+$/.test(v),
     PORCH_URL: (v) => (prod ? url(v)?.protocol === "https:" && !!url(v)?.hostname : !!url(v)),
   };
-  return envNames.filter((name) => {
+  const bad: string[] = envNames.filter((name) => {
     const v = env[name]?.trim();
     if (!v) return name !== "PORCH_URL" || prod;
     return !ok[name](v);
   });
+  // SYS-9: the stand-ins (e2e/fakes.ts, docs/app/local-proof.md) are never on in production.
+  if (prod && env.PORCH_FAKES?.trim()) bad.push("PORCH_FAKES");
+  return bad;
 }
 
 export function exitOnBadEnv() {

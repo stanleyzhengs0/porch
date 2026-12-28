@@ -30,7 +30,7 @@ async function holdsOwnerAccount(userId: string) {
 // Reads AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET (Auth.js's own names) and OWNER_GITHUB_ID from the environment.
 export const authConfig = () => ({
   adapter: authAdapter(),
-  providers: [GitHub({ account: () => ({}) })], // keep none of GitHub's tokens: Porch reads GitHub only at sign-in, and they never expire
+  providers: [GitHub({ account: () => ({}) })], // keep none of GitHub's tokens: we read GitHub only at sign-in, and they never expire
   session: { strategy: "database" },
   basePath: "/api/auth",
   pages: { signIn: "/login", error: "/login" },
