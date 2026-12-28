@@ -157,7 +157,7 @@ For showing a phone in person (#13). The code large on white, the name, the addr
 
 #### S13. Stats, `/admin/stats`
 Today's screen, for each account. In order: range toggle **"7 days" "30 days" "12 months"** · Views, Clicks, Click rate · Views by day · Links · Devices · **"Where they came from"**. All of it for every page, from R3; nothing is behind a plan until pricing (R6) is decided.
-Every page opens with **"Posts"**, right under the totals, since it answers the question S1 asks: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29).
+Every page opens with **"Posts"**, right under the totals, since it answers the question S1 asks: **"{Post} sent the most people: {486} of {1,684}."**, the five best as bars, and **"Make a link for your next one"** (→ S29). A post counted through its own link draws a solid bar; one matched by the time it was posted draws a striped bar, with the legend **"Exact link"** / **"Guessed from timing"** and the reason under its name (**"Posted 6:10 pm, so we matched by time"**), so colour and pattern are never the only cue. One card, **"Porch noticed"**, gives a single plain observation from the numbers and one action (**"Make a link"**), never an upsell. From 1100px the screen is a grid of cards: totals with views by day, taps, where they came from, posts, the observation, and **"This week"**, a timeline of posts and peaks.
 
 | State | What it shows |
 |---|---|
