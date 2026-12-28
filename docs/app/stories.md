@@ -12,11 +12,11 @@ The motion rows a story adds (M1 to M13) are in [motion.md](motion.md) and are p
 
 ## Gate: would anyone switch?
 
-The owner's, not a story (plan §2). R2 starts after five early access sign-ups, or on the owner's word. No money is asked for until the payment check before R6, the last release (the owner, 2026-12-28).
+The owner's, not a story (plan §2). It runs alongside R2 and R3 (the owner, 2026-12-28): its answers can change R3's words before sign-up opens. No money is asked for until the payment check before R6, the last release (the owner, 2026-12-28).
 
 ## R2 Anyone can have a page
 
-Starts when R1 is live and the gate has passed. Built with sign-up closed.
+Starts now, alongside the gate and R1's owner steps (#23, #24). Built with sign-up closed.
 
 ### R2.1 Accounts own pages · L
 Users tied to profiles, the page taken from the session, `handles`, `link_id`, the isolation test grown to match.
