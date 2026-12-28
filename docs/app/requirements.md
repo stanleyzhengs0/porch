@@ -168,7 +168,7 @@ Every page opens with **"Posts"**, right under the totals, since it answers the 
 | Suspended | Past numbers stay |
 
 #### S29. Links for posts, on S11
-**"A link for each post"** / **"Put a different one in each video or post and see which sent people."** · **"What's it for?"** (name, 60) · **"Make link"** · rows: name, `porch.link/{handle}/{post}`, visits, **"Copy"**, **"Delete"**.
+**"A link for each post"** / **"Put a different one in each video or post and see which sent people."** · **"What's it for?"** (name, 60) · **"Make link"** · rows: name, `porch.link/{handle}/{post}`, visits, **"Copy"**, **"Delete"**. Below, **"I just posted"**: the app (Instagram, TikTok, YouTube, Other), the time (now, or changed), **"Save"**: a post with no link of its own, kept so visits through your bio can be matched to it (POST-4). Making a post link counts as posting it at that moment, unless the time is changed. Two hours after an Instagram or TikTok post saved this way, S8 and S29 show one card: **"Swap your bio link for {post}?"** · **"Make a link"** · **"Not this time"**.
 
 | State | Words |
 |---|---|
@@ -431,6 +431,8 @@ says "the words of S8" compares them exactly. Every e2e runs in the six projects
 | SHARE-4 | A scan, or phones held together, counts as "In person" | S13 lists it under "Where they came from" (the operator's page in R2, every page from R3) | e2e, one project |
 | POST-1 | Anyone makes, copies and deletes a link per post | S29's words; `posts.csv` joins the download; the address part is made from the name, unique on the page, never a reserved name, and can't be edited after | e2e, unit |
 | POST-2 | A post link shows the page itself and counts the visit and its taps to that post, with no cookie | S13's "Posts" lists views and clicks per post; the page's canonical address is the plain one | e2e |
+| POST-4 | A visit through the bio can be matched to the post before it, and says so | A visit with no post link, from an app (STAT-4) with a post saved in the 48 hours before it, counts to the newest such post as "guessed", drawn striped with **"Posted {time}, so we matched by time"**; with none, it stays "Your bio"; exact and guessed counts are never added into one number without the split; no platform is read (Instagram and TikTok reading waits for their app reviews, a later release) | unit, e2e |
+| POST-5 | The swap card shows once per post, two hours after it | Saved at 6:10 pm: no card at 8:09, the card at 8:10 on S8 and S29; "Make a link" opens S29 with the name filled; "Not this time" or a link made hides it for good | e2e |
 | POST-3 | A post link never breaks | Deleted or mistyped: it still opens the page | e2e, one project |
 
 ### SAFE and OPS: keeping bad pages out without hurting good ones

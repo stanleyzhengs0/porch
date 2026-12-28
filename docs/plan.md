@@ -77,7 +77,7 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 **Code flow.**
 - A branch per story (`R1-3-drizzle`), a pull request that says `Closes #n`.
 - GitHub Actions runs `npm run gates` on every pull request, and Vercel makes a preview link for each one.
-- The loop merges its own pull request when the gates, QA and review pass.
+- The loop merges its own pull request when the gates, QA and review pass: a normal merge, never an admin override.
 - Production deploys from `master` only after the owner approves the release (a protected `production` environment).
 
 **The gates** (`npm run gates`, the same on the Mac and in CI):
@@ -107,15 +107,23 @@ approval, then production. Old numbers: the epics #2 to #6 and backlog items P-3
 **Progress.** Every agent comments on its issue as it starts and ends each step. The board shows where everything is, and
 pull requests show the checks. The owner gets a push notification at each release's approval and at every stop.
 
+**The finish line (the owner, 2026-12-28).** The MVP is done when R3 is live on the real domain with sign-up open. R2 and R3 are built now, sign-up off, while the owner runs the creator conversations (the gate) alongside; their answers may change R3's words before `PORCH_OPEN` turns on, not the order of work. R4 to R6 are later runs.
+
 **Stop rules.** The loop stops and asks only when:
-- the release is ready for approval
+- a production deploy needs the owner's approval
 - the same criterion fails QA, or the same review finding comes back, twice in a row; or a story's third QA round fails
-- it needs something only the owner has (an account, money, a decision the plan doesn't make), or the next release waits for the gate (§2)
+- it needs something only the owner has (an account, money, a decision the plan doesn't make)
+
+Until the owner's accounts exist, nothing waits on them: services run as the local stand-ins in `docs/app/local-proof.md`, and release acceptance runs on a production build on the Mac instead of a Vercel preview.
+
+**When the spec and the mock disagree,** the spec wins: QA grades against `docs/app/`, and the loop changes the design canvas to match. A change the owner asks for on the canvas goes into the spec first.
+
+**The name.** "Porch" and `porch.link` are placeholders: the name, the domain and the logo come from one file (`src/lib/brand.ts`), so a rename is that file. The owner picks the name before the domain story (#24).
 
 **Memory.** The loop's state is GitHub (issues, pull requests, comments), not the conversation, so a compacted or new
 session picks up exactly where the last one stopped: the first `In progress` card, else the next `To do`.
 
-**Budget.** One release per `/loop` run; the owner starts the next one after approving.
+**Budget.** The loop runs release after release until the finish line, one story at a time; the owner gets a push notification at each merge and at every stop.
 
 ## 6. Setup the owner does once (about 30 minutes)
 

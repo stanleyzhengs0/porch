@@ -134,7 +134,7 @@ Needs: R2.27. Covers: STAT-2, STAT-5
 
 ### R3.2 Stats by post · M
 S13's "Posts", right under the totals.
-Needs: R3.1. Covers: POST-2
+Needs: R3.1. Covers: POST-2, POST-4, POST-5
 
 ### R3.3 Where they came from · M
 Which app, where they came from, devices, and 12 months, for every page.
