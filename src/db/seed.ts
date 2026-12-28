@@ -2,7 +2,7 @@
 // so a second run never overwrites what the owner has changed since, nor adds a second profile beside one with an older handle (#52).
 import { porch } from "../config/porch.ts";
 import { close, db } from "./client.ts";
-import { links, profiles } from "./schema.ts";
+import { handles, links, profiles } from "./schema.ts";
 import { isReserved } from "../lib/reserved.ts";
 
 // The one place a profile is made (R1); a reserved handle is refused before anything is written.
@@ -15,6 +15,7 @@ export async function seed(handle: string = porch.handle) {
       timeZone: porch.timeZone,
     }).onConflictDoNothing().returning({ id: profiles.id }); // the handle is its only unique column
     if (!p) return;
+    await tx.insert(handles).values({ name: handle.toLowerCase(), profileId: p.id });
     await tx.insert(links).values(porch.links.map((l, position) => ({
       profileId: p.id, platform: l.platform, label: l.label, handle: l.handle, url: l.href, position,
     })));

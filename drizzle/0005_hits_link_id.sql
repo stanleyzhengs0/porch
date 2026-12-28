@@ -1,0 +1,1 @@
+ALTER TABLE "hits" DROP COLUMN "link";

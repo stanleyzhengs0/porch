@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { owner, signOut } from "@/auth";
 import { marks } from "@/components/marks";
 import { rangeWords, summarize } from "@/lib/stats";
-import { firstProfileId, readHits, readLinks, readProfile } from "@/db";
+import { readHits, readLinks, readProfile } from "@/db";
 
 export const metadata: Metadata = { title: "Stats" }; // noindex from admin/layout.tsx
 export const dynamic = "force-dynamic";
@@ -13,13 +13,16 @@ const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const short = (day: string) => new Date(`${day}T00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export default async function Stats({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+export default async function Stats({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await owner())) redirect("/login?next=/admin/stats");
-  const days = (await searchParams).days === "30" ? 30 : 7;
+  const params = await searchParams;
+  const days = params.days === "30" ? 30 : 7;
+  // only ?days is read: any other parameter (an id, a handle) leaves the address, so the page never echoes the request's (SYS-2)
+  if (Object.keys(params).some((k) => k !== "days")) redirect(days === 30 ? "/admin/stats?days=30" : "/admin/stats");
   const now = Date.now();
-  const id = await firstProfileId();
-  const me = id && (await readProfile(id));
-  if (!id || !me) notFound();
+  const id = (await owner())!; // the session's page, never the request's
+  const me = await readProfile(id);
+  if (!me) notFound();
   const links = await readLinks(id, true); // hidden ones too: their clicks stay counted
   const s = summarize(await readHits(id, now - (days + 1) * 86_400_000), links.map((l) => String(l.id)), days, now, me.timeZone);
   const peak = Math.max(1, ...s.daily.map((d) => d.views));
