@@ -17,7 +17,9 @@ starts with its requirement ID (SYS-1, LOOK-3, …). Before writing notes:
 6. **`src/db/isolation.test.ts` and `src/db/db.test.ts` are add-only** (the owner's rule, 2026-12-28): a story may add
    isolation cases and exemptions with their reasons, for its new `src/db` exports. Any changed or removed line in either
    file is a note, unless the story's own rules require that exact change (a column renamed by its schema).
-7. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
+7. **`src/lib/env.test.ts` changes only to add settings the spec names** (the owner's rule, 2026-12-29;
+   `docs/app/local-proof.md` lists them): the new names in its lists and sample values. Any other edit to it is a note.
+8. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
    person sees.
 
 Only note what the owner would want fixed before this merges. Silence means you found nothing.
