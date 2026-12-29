@@ -69,8 +69,10 @@ names, with no values); Vercel's own Development environment isn't used.
 | `AUTH_GITHUB_SECRET` | the development app's client secret | the production app's client secret | the production app's client secret |
 | `OWNER_GITHUB_ID` | `98123906` (step 5) | `98123906` | `98123906` |
 | `PORCH_URL` | unset (falls back to `http://localhost:3000`) | unset | `https://<your domain>` (the domain is set in #24; until then the production `*.vercel.app` address) |
+| `RESEND_API_KEY` | unset (the email stand-in, `PORCH_FAKES`) | unset | an API key from Resend → API Keys; the server won't start without it |
+| `RESEND_WEBHOOK_SECRET` | unset | unset | the signing secret (`whsec_…`) of the Resend webhook that sends `email.bounced` to `/api/email/events`; the server won't start without it |
 
-Add `AUTH_SECRET`, `AUTH_GITHUB_SECRET` and a hand-set `DATABASE_URL` as type **Secret** (Vercel's former "Sensitive": write-only once
+Add `AUTH_SECRET`, `AUTH_GITHUB_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and a hand-set `DATABASE_URL` as type **Secret** (Vercel's former "Sensitive": write-only once
 saved; [Vercel's docs](https://vercel.com/docs/environment-variables/sensitive-environment-variables)); the rest can be
 **Config**. Nothing else needs setting:
 

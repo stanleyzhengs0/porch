@@ -2,7 +2,8 @@
 // Not exported from index.ts, so app code can't reach it; e2e imports it from ../src/db/testing.ts.
 import postgres from "postgres";
 
-const sql = postgres(process.env.DATABASE_URL!, { onnotice: () => {} });
+const open = () => postgres(process.env.DATABASE_URL!, { onnotice: () => {} }); // connects on its first query
+let sql = open();
 
 // profiles.handle and handles.name point at each other, so the two rows go in one transaction with the constraints deferred.
 // The portrait columns are filled only where the schema has them.
@@ -47,4 +48,5 @@ export async function removePage(profileId: number) {
   });
 }
 
-export const end = () => sql.end();
+// One Playwright worker runs several spec files on this module: the next file gets a fresh client, as after close() in client.ts.
+export const end = () => { const used = sql; sql = open(); return used.end(); };

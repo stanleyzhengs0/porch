@@ -123,6 +123,11 @@ main.stats { width: min(100%, 640px); display: block; justify-items: stretch; pa
 .none { color: var(--soft); }
 @media (max-width: 480px) { .totals dd { font-size: 32px; } .stats header { align-items: flex-start; } }
 
+/* MAIL-3: the banner over every admin page while the creator's address bounces, in the page column */
+.bounced { width: min(100% - 40px, 600px); margin: max(20px, env(safe-area-inset-top)) auto 0; padding: 14px 22px; border-radius: 24px; background: var(--raised); box-shadow: inset 4px 0 0 var(--accent); overflow-wrap: anywhere; }
+/* S20, the desk: the stats column, its lists as the stats' tally rows */
+.desk > .none { margin-top: 36px; }
+
 /* The not-found and error screens (components/notice.tsx): an empty Polaroid, centred */
 main.notice { min-height: 100svh; align-content: center; padding-bottom: max(56px, 12svh); }
 .notice .pin { --w: 168px; margin-top: 0; }

@@ -214,6 +214,9 @@ const noProfile: Record<string, string> = {
   profileOfUser: "finds the page a signed-in user owns, from the session's user id: the id every /admin read and write then takes",
   tieFirstProfile: "gives R1's seeded page, while it has no user, to the operator's user, once",
   profileByHandle: "finds the page an address names, from the name in the URL: only its id and current handle",
+  // R2.3 (#62)
+  markBounced: "takes the address a signed bounce names, not a page; isolation.test.ts proves it marks only that address's page",
+  bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
 };
 const authTables = { users, accounts, sessions };
 
