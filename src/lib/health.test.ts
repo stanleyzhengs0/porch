@@ -32,7 +32,8 @@ test("the limit is 2 s", async () => {
 test("/api/health is public: the proxy only gates /admin, api is reserved, and it isn't on the Lighthouse list", () => {
   assert.ok(existsSync(new URL("../app/api/health/route.ts", import.meta.url)));
   const matcher = /matcher: \[([^\]]*)\]/.exec(read("../proxy.ts"))![1].match(/"[^"]*"/g)!;
-  for (const m of matcher) assert.match(m, /^"\/admin/, m);
+  const runs = (path: string) => matcher.some((m) => new RegExp(`^${m.slice(1, -1)}$`).test(path)); // every page, for its content policy (SYS-5)
+  assert.deepEqual(["/api/health", "/", "/admin/stats"].map(runs), [false, true, true]);
   assert.ok(isReserved("api"));
   assert.ok(!read("../../tools/lighthouse.mjs").includes("/api/"));
 });

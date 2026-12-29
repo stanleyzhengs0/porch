@@ -1,6 +1,6 @@
 // The tables. Every table but profiles carries profile_id, so a second profile is rows, not a migration (plan §3).
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const profiles = pgTable("profiles", {
   // by default, not always (R2.1): a page and its first name (handles) go in one transaction, so the id can be taken from the sequence first
@@ -56,6 +56,15 @@ export const sentEmails = pgTable("sent_emails", {
   sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
   failedAt: timestamp("failed_at", { withTimezone: true }), // refused, or in the future while it is being sent (claimEmail); null once it went
 }, (t) => [primaryKey({ columns: [t.profileId, t.key] })]);
+
+// How often each address or network used a form anyone can send, by the day (UTC). No page, so no profile_id. `key` holds only a hash, salted
+// with the day's random salt, which is the row keyed "salt"; all of them go the next day (underLimit in index.ts).
+export const rateLimits = pgTable("rate_limits", {
+  day: date().notNull(),
+  key: text().notNull(),
+  count: integer().notNull().default(0),
+  salt: text(), // the "salt" row's only
+}, (t) => [primaryKey({ columns: [t.day, t.key] })]);
 
 // Auth.js's tables (its Drizzle adapter's default shape). A user is a login, not a profile, so these carry no profile_id;
 // R1 lets one GitHub account in (src/lib/signin.ts), R2 ties a user to the profile they claim.
