@@ -54,7 +54,7 @@ export const sentEmails = pgTable("sent_emails", {
   key: text().notNull(),
   kind: text().notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
-  failedAt: timestamp("failed_at", { withTimezone: true }), // the provider refused it; the next try sends it again
+  failedAt: timestamp("failed_at", { withTimezone: true }), // refused, or in the future while it is being sent (claimEmail); null once it went
 }, (t) => [primaryKey({ columns: [t.profileId, t.key] })]);
 
 // Auth.js's tables (its Drizzle adapter's default shape). A user is a login, not a profile, so these carry no profile_id;

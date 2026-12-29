@@ -15,7 +15,7 @@ export function envProblems(env: Record<string, string | undefined>): string[] {
     OWNER_GITHUB_ID: (v) => /^\d+$/.test(v),
     PORCH_URL: (v) => (prod ? url(v)?.protocol === "https:" && !!url(v)?.hostname : !!url(v)),
     RESEND_API_KEY: () => true,
-    RESEND_WEBHOOK_SECRET: (v) => v.startsWith("whsec_"),
+    RESEND_WEBHOOK_SECRET: (v) => /^whsec_[A-Za-z0-9+/]+=*$/.test(v),
   };
   const bad: string[] = envNames.filter((name) => {
     const v = env[name]?.trim();

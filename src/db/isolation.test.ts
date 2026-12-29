@@ -161,6 +161,14 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
       assert.equal(await api.claimEmail(them.id, "same", "test"), false); // theirs went
     } finally { await sql`DELETE FROM sent_emails`; }
   },
+  async emailSent(me, them) {
+    try {
+      for (const p of [me, them]) await api.claimEmail(p.id, "same", "test");
+      await leavesAlone(them, () => api.emailSent(me.id, "same"));
+      const rows = await sql`SELECT profile_id FROM sent_emails WHERE failed_at IS NULL`;
+      assert.deepEqual(rows.map((r) => r.profile_id), [me.id]); // only mine is settled
+    } finally { await sql`DELETE FROM sent_emails`; }
+  },
   async bouncedEmail(me, them) {
     const [mine, theirs] = await usersFor(me, them);
     try {

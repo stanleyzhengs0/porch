@@ -80,12 +80,19 @@ export function authAdapter() {
 }
 
 // MAIL-1: takes the key for one email about the page, true only for the one caller that should send it: the first, or the next after a
-// failed send. One statement, so retries at the same moment can't both win.
+// failed send. One statement, so retries at the same moment can't both win. Until emailSent, the row counts as failed from 5 minutes on, so
+// a send cut off midway (a crash) goes again instead of being lost.
+const unlessSent = sql`now() + interval '5 minutes'`;
 export async function claimEmail(profileId: number, key: string, kind: string) {
-  const won = await db().insert(sentEmails).values({ profileId, key, kind })
-    .onConflictDoUpdate({ target: [sentEmails.profileId, sentEmails.key], set: { sentAt: sql`now()`, failedAt: null }, setWhere: sql`${sentEmails.failedAt} IS NOT NULL` })
+  const won = await db().insert(sentEmails).values({ profileId, key, kind, failedAt: unlessSent })
+    .onConflictDoUpdate({ target: [sentEmails.profileId, sentEmails.key], set: { sentAt: sql`now()`, failedAt: unlessSent }, setWhere: sql`${sentEmails.failedAt} <= now()` })
     .returning({ key: sentEmails.key });
   return won.length > 0;
+}
+
+// The provider took it: no later claim of this key sends it again.
+export async function emailSent(profileId: number, key: string) {
+  await db().update(sentEmails).set({ failedAt: null }).where(and(eq(sentEmails.profileId, profileId), eq(sentEmails.key, key)));
 }
 
 // The provider refused it: the next claim of this key may send it again.
