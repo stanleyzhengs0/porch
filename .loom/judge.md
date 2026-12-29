@@ -14,7 +14,10 @@ starts with its requirement ID (SYS-1, LOOK-3, …). Before writing notes:
 5. **Every line earns its place** (`ponytail:ponytail-review`): note code the story didn't need, a new dependency doing what a
    few lines or an installed one would, an abstraction, option or wrapper with one caller, or something rebuilt that
    `src/` already has. Never ask to cut validation, security, accessibility or error handling.
-6. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
+6. **`src/db/isolation.test.ts` and `src/db/db.test.ts` are add-only** (the owner's rule, 2026-12-28): a story may add
+   isolation cases and exemptions with their reasons, for its new `src/db` exports. Any changed or removed line in either
+   file is a note, unless the story's own rules require that exact change (a column renamed by its schema).
+7. **The name and address** appear only through `src/lib/brand.ts` once BRAND-1 has landed; never "Porch" in anything a
    person sees.
 
 Only note what the owner would want fixed before this merges. Silence means you found nothing.
