@@ -57,6 +57,13 @@
       "when": 1798497160930,
       "tag": "0007_sent_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798584529792,
+      "tag": "0008_rate_limits",
+      "breakpoints": true
     }
   ]
 }

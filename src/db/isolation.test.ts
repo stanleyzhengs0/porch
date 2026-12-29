@@ -23,6 +23,8 @@ const exempt: Record<string, string> = {
   // R2.3 (#62)
   markBounced: "takes the address a signed bounce names, not a page; its own test below proves it marks only that address's page",
   bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
+  // R2.4 (#63)
+  underLimit: "a form's sender, an address or a network, has no page: it touches only rate_limits, which has no profile_id; its own test below",
 };
 
 type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet"; hits: number };
@@ -238,6 +240,12 @@ test("markBounced: a bounce marks only the page whose address it names", async (
     assert.equal(await api.bouncedEmail(b.id), undefined);
     assert.deepEqual((await api.bouncedPages()).map((p) => p.handle), [a.handle]);
   } finally { await untie(...ids); }
+});
+
+// R2.4 (#63): underLimit's exemption.
+test("underLimit: counting a form's sender changes no page's rows", async () => {
+  assert.ok(!owned.includes("rate_limits"));
+  await leavesAlone(a, () => leavesAlone(b, () => api.underLimit("test", "a@limit.test", 1, "day")));
 });
 
 test("A's stats, with B's hits in the same table, equal A's stats alone", async () => {

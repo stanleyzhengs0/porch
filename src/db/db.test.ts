@@ -217,6 +217,8 @@ const noProfile: Record<string, string> = {
   // R2.3 (#62)
   markBounced: "takes the address a signed bounce names, not a page; isolation.test.ts proves it marks only that address's page",
   bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
+  // R2.4 (#63)
+  underLimit: "a form's sender, an address or a network, has no page: it touches only rate_limits, which has no profile_id",
 };
 const authTables = { users, accounts, sessions };
 

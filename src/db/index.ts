@@ -1,14 +1,15 @@
 // Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
 // firstProfileId (finds R1's one profile), ping (/api/health's select 1), authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it),
 // the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle),
-// and R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages).
-import { and, asc, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
+// R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages), and underLimit (a form's sender has no page).
+import { createHmac, randomBytes } from "node:crypto";
+import { and, asc, eq, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { Hit } from "../lib/stats.ts";
 import { db } from "./client.ts";
 
 export { close } from "./client.ts";
-import { accounts, handles, hits, links, profiles, sentEmails, sessions, users } from "./schema.ts";
+import { accounts, handles, hits, links, profiles, rateLimits, sentEmails, sessions, users } from "./schema.ts";
 
 // shortcut: only seed() calls isReserved; R2's create and rename must call it too, after a [a-z0-9._-] charset check (whitespace, Unicode lookalikes, fullwidth, empty, public/ files).
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
@@ -116,4 +117,25 @@ export async function markBounced(email: string) {
 export async function bouncedPages() {
   return db().select({ handle: profiles.handle, at: users.emailBouncedAt }).from(profiles).innerJoin(users, eq(users.id, profiles.userId))
     .where(isNotNull(users.emailBouncedAt)).orderBy(asc(users.emailBouncedAt), asc(profiles.id));
+}
+
+// The limiter for forms anyone can send: counts one use of the form `what` by `who` (an email address or a network), and says whether it is
+// within `max` for this hour or day (UTC). A form asks it first, and does nothing on false. `who` is stored only as a salted hash.
+// shortcut: clock hours, not a sliding window, so a burst across the turn of the hour can reach twice `max`.
+export async function underLimit(what: string, who: string, max: number, per: "hour" | "day", now = new Date()) {
+  const day = now.toISOString().slice(0, 10);
+  const todays = () => db().select({ salt: rateLimits.salt }).from(rateLimits).where(and(eq(rateLimits.day, day), eq(rateLimits.key, "salt")));
+  let [row] = await todays();
+  if (!row) {
+    // The day's first use: the days before go, salt and all. Of two at once, whichever salt went in first is kept.
+    await db().delete(rateLimits).where(lt(rateLimits.day, day));
+    await db().insert(rateLimits).values({ day, key: "salt", salt: randomBytes(32).toString("hex") }).onConflictDoNothing();
+    [row] = await todays();
+  }
+  const hash = createHmac("sha256", row.salt!).update(who.trim().toLowerCase()).digest("hex");
+  const key = `${what}:${per === "hour" ? now.getUTCHours() : "day"}:${hash}`;
+  const [{ count }] = await db().insert(rateLimits).values({ day, key, count: 1 }) // one statement, so uses at the same moment all count
+    .onConflictDoUpdate({ target: [rateLimits.day, rateLimits.key], set: { count: sql`${rateLimits.count} + 1` } })
+    .returning({ count: rateLimits.count });
+  return count <= max;
 }

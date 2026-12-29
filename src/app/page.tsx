@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { headers } from "next/headers";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AboutMe } from "@/components/about-me";
@@ -46,7 +47,7 @@ export default async function Page({ params }: Props) {
     <>
       <Share title={me.name} path={`/${me.handle}`} />
       {/* Runs only on a full page load: React never runs a script it renders on the client, so never link to "/" with <Link>. */}
-      <script dangerouslySetInnerHTML={{ __html: beaconScript }} />
+      <script nonce={(await headers()).get("x-nonce") ?? undefined} dangerouslySetInnerHTML={{ __html: beaconScript }} />
       <main>
         <div className="pin">
           <figure className="polaroid">
