@@ -6,11 +6,12 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import { recreate, drop, migrate, withDatabase } from "../db/fresh.ts";
+import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
+import { brand } from "../lib/brand.ts";
 
 const url = withDatabase(process.env.DATABASE_URL!, `porch_mail_send_${process.pid}`);
 const sql = postgres(url, { onnotice: () => {} });
-let mail: typeof import("./mail.ts");
+let mail: typeof import("../lib/mail.ts");
 let profileId: number;
 
 type Call = { url: string; body: Record<string, unknown> };
@@ -36,10 +37,10 @@ before(async () => {
     return [{ id }];
   });
   profileId = id;
-  mail = await import("./mail.ts");
+  mail = await import("../lib/mail.ts");
 });
 after(async () => {
-  const { close } = await import("../db/client.ts");
+  const { close } = await import("./client.ts");
   await close();
   await sql.end();
   await drop(url);
@@ -48,18 +49,18 @@ after(async () => {
 test("an email goes out once, to its address, with exactly the subject and words it was given", async () => {
   const { calls, fetch } = recorder();
   const words = "Open this to sign in: https://porch.test/login/x. It works for one hour, once. Didn't ask? Ignore this; nobody gets in without it.";
-  await mail.sendEmail({ to: "maya@example.test", kind: "signin", subject: "Sign in to Outro", text: words }, fetch);
+  await mail.sendEmail({ to: "maya@example.test", kind: "signin", subject: `Sign in to ${brand.name}`, text: words }, fetch);
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /\/emails$/);
   const to = calls[0].body.to;
   assert.deepEqual(Array.isArray(to) ? to : [to], ["maya@example.test"]);
-  assert.equal(calls[0].body.subject, "Sign in to Outro");
+  assert.equal(calls[0].body.subject, `Sign in to ${brand.name}`);
   assert.equal(calls[0].body.text, words);
 });
 
 test("the same email sent again for the same page and key goes out once, and is recorded once", async () => {
   const { calls, fetch } = recorder();
-  const email = { to: "creator@example.test", kind: "renewal", subject: "Your Outro plan renews on 1 March for $29", text: "Renewal words", profileId, key: "renewal:2027-03-01:30" };
+  const email = { to: "creator@example.test", kind: "renewal", subject: `Your ${brand.name} plan renews on 1 March for $29`, text: "Renewal words", profileId, key: "renewal:2027-03-01:30" };
   await mail.sendEmail(email, fetch);
   await mail.sendEmail(email, fetch);
   assert.equal(calls.length, 1, "a retried action sent a second copy");
@@ -86,7 +87,7 @@ test("a different key for the same page is its own email", async () => {
 test("sign-in emails have no page and leave no row: their links must not sit in a table", async () => {
   const { fetch } = recorder();
   const before = (await sql`SELECT count(*)::int AS n FROM sent_emails`)[0].n;
-  await mail.sendEmail({ to: "maya@example.test", kind: "signin", subject: "Sign in to Outro", text: "Open this to sign in: https://porch.test/login/secret-token" }, fetch);
+  await mail.sendEmail({ to: "maya@example.test", kind: "signin", subject: `Sign in to ${brand.name}`, text: "Open this to sign in: https://porch.test/login/secret-token" }, fetch);
   assert.equal((await sql`SELECT count(*)::int AS n FROM sent_emails`)[0].n, before);
   const cols = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'sent_emails'`).map((c) => c.column_name);
   for (const c of ["profile_id", "key", "kind", "sent_at", "failed_at"]) assert.ok(cols.includes(c), `sent_emails.${c} is missing`);

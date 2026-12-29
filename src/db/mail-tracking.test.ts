@@ -1,21 +1,22 @@
 // R2.3 (#62), MAIL-2: no email tracks its reader. What src/lib/mail.ts posts holds no remote image and every link exactly as written.
-// sendEmail({ to, kind, subject, text }, fetch), as in src/lib/mail-send.test.ts.
+// sendEmail({ to, kind, subject, text }, fetch), as in src/db/mail-send.test.ts.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { recreate, drop, migrate, withDatabase } from "../db/fresh.ts";
+import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
+import { brand } from "../lib/brand.ts";
 
 const url = withDatabase(process.env.DATABASE_URL!, `porch_mail_tracking_${process.pid}`);
-let mail: typeof import("./mail.ts");
+let mail: typeof import("../lib/mail.ts");
 
 before(async () => {
   await recreate(url);
   migrate(url);
   process.env.DATABASE_URL = url;
   process.env.PORCH_FAKES ??= "http://127.0.0.1:3190";
-  mail = await import("./mail.ts");
+  mail = await import("../lib/mail.ts");
 });
 after(async () => {
-  const { close } = await import("../db/client.ts");
+  const { close } = await import("./client.ts");
   await close();
   await drop(url);
 });
@@ -29,7 +30,7 @@ async function posted() {
     bodies.push(JSON.parse(String(init?.body ?? "{}")));
     return new Response(JSON.stringify({ id: "email_1" }), { status: 200 });
   }) as typeof globalThis.fetch;
-  await mail.sendEmail({ to: "maya@example.test", kind: "signin", subject: "Sign in to Outro", text: words }, fetch);
+  await mail.sendEmail({ to: "maya@example.test", kind: "signin", subject: `Sign in to ${brand.name}`, text: words }, fetch);
   assert.equal(bodies.length, 1);
   return bodies[0];
 }

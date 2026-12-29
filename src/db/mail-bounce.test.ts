@@ -6,23 +6,24 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import postgres from "postgres";
-import { recreate, drop, migrate, withDatabase } from "../db/fresh.ts";
+import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
+import { brand } from "../lib/brand.ts";
 
 const url = withDatabase(process.env.DATABASE_URL!, `porch_mail_bounce_${process.pid}`);
 const sql = postgres(url, { onnotice: () => {} });
 const key = randomBytes(24);
 const secret = `whsec_${key.toString("base64")}`;
-let mail: typeof import("./mail.ts");
+let mail: typeof import("../lib/mail.ts");
 
 before(async () => {
   await recreate(url);
   migrate(url);
   process.env.DATABASE_URL = url;
   process.env.RESEND_WEBHOOK_SECRET = secret;
-  mail = await import("./mail.ts");
+  mail = await import("../lib/mail.ts");
 });
 after(async () => {
-  const { close } = await import("../db/client.ts");
+  const { close } = await import("./client.ts");
   await close();
   await sql.end();
   await drop(url);
@@ -36,7 +37,7 @@ const user = async () => {
 const bouncedAt = async (id: string) => (await sql`SELECT email_bounced_at FROM users WHERE id = ${id}`)[0].email_bounced_at;
 
 const event = (to: string, type = "email.bounced") =>
-  JSON.stringify({ type, created_at: new Date().toISOString(), data: { email_id: randomUUID(), from: "Outro <hello@porch.test>", to: [to], subject: "Sign in to Outro", bounce: { type: "Permanent", message: "mailbox does not exist" } } });
+  JSON.stringify({ type, created_at: new Date().toISOString(), data: { email_id: randomUUID(), from: `${brand.name} <hello@porch.test>`, to: [to], subject: `Sign in to ${brand.name}`, bounce: { type: "Permanent", message: "mailbox does not exist" } } });
 
 const sign = (body: string, k: Buffer = key, timestamp = Math.floor(Date.now() / 1000)) => {
   const id = `msg_${randomUUID()}`;
