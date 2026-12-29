@@ -47,6 +47,16 @@ export const hits = pgTable("hits", {
   device: text({ enum: ["phone", "tablet", "desktop"] }).notNull(),
 }, (t) => [index("hits_profile_ts").on(t.profileId, t.ts)]);
 
+// Each email about a page, once per key (what it was about, such as `renewal:{period end}:30`): a retried send finds the row and sends nothing.
+// No body: sign-in links must not sit in a table, so sign-in emails, which have no page, leave no row (src/lib/mail.ts).
+export const sentEmails = pgTable("sent_emails", {
+  profileId: profileId(),
+  key: text().notNull(),
+  kind: text().notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  failedAt: timestamp("failed_at", { withTimezone: true }), // the provider refused it; the next try sends it again
+}, (t) => [primaryKey({ columns: [t.profileId, t.key] })]);
+
 // Auth.js's tables (its Drizzle adapter's default shape). A user is a login, not a profile, so these carry no profile_id;
 // R1 lets one GitHub account in (src/lib/signin.ts), R2 ties a user to the profile they claim.
 export const users = pgTable("users", {
@@ -55,6 +65,7 @@ export const users = pgTable("users", {
   email: text().unique(),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text(),
+  emailBouncedAt: timestamp("email_bounced_at", { withTimezone: true }), // set by a signed bounce (src/lib/mail.ts): the banner on /admin, a row on /ops
 });
 
 export const accounts = pgTable("accounts", {

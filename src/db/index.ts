@@ -1,13 +1,14 @@
 // Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
 // firstProfileId (finds R1's one profile), ping (/api/health's select 1), authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it),
-// and the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle).
-import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
+// the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle),
+// and R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages).
+import { and, asc, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { Hit } from "../lib/stats.ts";
 import { db } from "./client.ts";
 
 export { close } from "./client.ts";
-import { accounts, handles, hits, links, profiles, sessions, users } from "./schema.ts";
+import { accounts, handles, hits, links, profiles, sentEmails, sessions, users } from "./schema.ts";
 
 // shortcut: only seed() calls isReserved; R2's create and rename must call it too, after a [a-z0-9._-] charset check (whitespace, Unicode lookalikes, fullwidth, empty, public/ files).
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
@@ -76,4 +77,36 @@ export async function readHits(profileId: number, since: number): Promise<Hit[]>
 // Auth.js's reads and writes of users, accounts and sessions; none touches a profile's rows. A function, so the client still opens on first query.
 export function authAdapter() {
   return DrizzleAdapter(db(), { usersTable: users, accountsTable: accounts, sessionsTable: sessions });
+}
+
+// MAIL-1: takes the key for one email about the page, true only for the one caller that should send it: the first, or the next after a
+// failed send. One statement, so retries at the same moment can't both win.
+export async function claimEmail(profileId: number, key: string, kind: string) {
+  const won = await db().insert(sentEmails).values({ profileId, key, kind })
+    .onConflictDoUpdate({ target: [sentEmails.profileId, sentEmails.key], set: { sentAt: sql`now()`, failedAt: null }, setWhere: sql`${sentEmails.failedAt} IS NOT NULL` })
+    .returning({ key: sentEmails.key });
+  return won.length > 0;
+}
+
+// The provider refused it: the next claim of this key may send it again.
+export async function emailFailed(profileId: number, key: string) {
+  await db().update(sentEmails).set({ failedAt: sql`now()` }).where(and(eq(sentEmails.profileId, profileId), eq(sentEmails.key, key)));
+}
+
+// MAIL-3: the page's user's address, while it bounces (the banner on /admin); undefined while it doesn't.
+export async function bouncedEmail(profileId: number) {
+  const [u] = await db().select({ email: users.email }).from(profiles).innerJoin(users, eq(users.id, profiles.userId))
+    .where(and(eq(profiles.id, profileId), isNotNull(users.emailBouncedAt)));
+  return u?.email ?? undefined;
+}
+
+// A signed bounce (src/lib/mail.ts) names an address, not a page: each login holding it is marked, once, keeping the first time.
+export async function markBounced(email: string) {
+  await db().update(users).set({ emailBouncedAt: sql`now()` }).where(and(sql`lower(${users.email}) = lower(${email})`, isNull(users.emailBouncedAt)));
+}
+
+// The desk's "Couldn't email" (S20), for the operator only: each page whose user's address bounces, oldest first.
+export async function bouncedPages() {
+  return db().select({ handle: profiles.handle, at: users.emailBouncedAt }).from(profiles).innerJoin(users, eq(users.id, profiles.userId))
+    .where(isNotNull(users.emailBouncedAt)).orderBy(asc(users.emailBouncedAt), asc(profiles.id));
 }

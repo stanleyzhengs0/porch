@@ -20,6 +20,9 @@ const exempt: Record<string, string> = {
   ping: "/api/health's select 1; reads no table",
   // R2.1 (#60): profileOfUser and tieFirstProfile take a user and have cases below; this one takes the name in the address
   profileByHandle: "finds the page an address names: only its id and current handle, both public on the page itself; its own test below",
+  // R2.3 (#62)
+  markBounced: "takes the address a signed bounce names, not a page; its own test below proves it marks only that address's page",
+  bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
 };
 
 type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet"; hits: number };
@@ -143,6 +146,29 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
       assert.equal(await profileOfUser(two), undefined);
     } finally { await untie(one, two); }
   },
+  // R2.3 (#62): both pages use the same key, so a claim or a failure that drops the profile reaches the other's email.
+  async claimEmail(me, them) {
+    try {
+      assert.equal(await api.claimEmail(them.id, "same", "test"), true);
+      for (const won of [true, false]) await leavesAlone(them, async () => assert.equal(await api.claimEmail(me.id, "same", "test"), won));
+    } finally { await sql`DELETE FROM sent_emails`; }
+  },
+  async emailFailed(me, them) {
+    try {
+      for (const p of [me, them]) await api.claimEmail(p.id, "same", "test");
+      await leavesAlone(them, () => api.emailFailed(me.id, "same"));
+      assert.equal(await api.claimEmail(me.id, "same", "test"), true); // mine failed, so it may go again
+      assert.equal(await api.claimEmail(them.id, "same", "test"), false); // theirs went
+    } finally { await sql`DELETE FROM sent_emails`; }
+  },
+  async bouncedEmail(me, them) {
+    const [mine, theirs] = await usersFor(me, them);
+    try {
+      await sql`UPDATE users SET email = id || '@bounce.test', email_bounced_at = now() WHERE id = ${theirs}`;
+      await leavesAlone(them, async () => assert.equal(await api.bouncedEmail(me.id), undefined));
+      assert.equal(await api.bouncedEmail(them.id), `${theirs}@bounce.test`);
+    } finally { await untie(mine, theirs); }
+  },
 };
 
 // A user for each page, tied to it; untie puts the pages back as they were and removes the users.
@@ -192,6 +218,18 @@ test("profileByHandle: each page's names find that page and no other", async () 
   for (const p of [a, b]) for (const name of [p.handle, p.handle.toUpperCase(), p.handle + "-old"])
     assert.deepEqual(await profileByHandle(name), { id: p.id, handle: p.handle }, name);
   assert.equal(await profileByHandle("nobody"), undefined);
+});
+
+// R2.3 (#62): the exemptions of markBounced and bouncedPages.
+test("markBounced: a bounce marks only the page whose address it names", async () => {
+  const ids = await usersFor(a, b);
+  try {
+    await sql`UPDATE users SET email = id || '@bounce.test' WHERE id IN ${sql(ids)}`;
+    await leavesAlone(b, () => api.markBounced(`${ids[0]}@bounce.test`));
+    assert.equal(await api.bouncedEmail(a.id), `${ids[0]}@bounce.test`);
+    assert.equal(await api.bouncedEmail(b.id), undefined);
+    assert.deepEqual((await api.bouncedPages()).map((p) => p.handle), [a.handle]);
+  } finally { await untie(...ids); }
 });
 
 test("A's stats, with B's hits in the same table, equal A's stats alone", async () => {
