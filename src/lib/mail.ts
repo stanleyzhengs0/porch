@@ -16,7 +16,8 @@ export async function sendEmail(email: Email, fetch: typeof globalThis.fetch = g
   if (once && !(await claimEmail(profileId, key, kind))) return; // already sent, or another try is sending it now
   const res = await fetch(`${api()}/emails`, {
     method: "POST",
-    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY ?? ""}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY ?? ""}`, "content-type": "application/json",
+      ...(once && { "idempotency-key": `${profileId}/${key}` }) }, // a reply lost on the way: Resend sends the retry no second time (kept 24 h)
     body: JSON.stringify({ from: `${brand.name} <hello@${brand.address}>`, to: [to], subject, text }),
   }).catch(() => undefined);
   if (res?.ok) return;
