@@ -7,7 +7,7 @@ import { envNames, envProblems } from "./env.ts";
 const good = {
   DATABASE_URL: "postgres://localhost:5432/porch", AUTH_SECRET: "s".repeat(32), AUTH_GITHUB_ID: "id", AUTH_GITHUB_SECRET: "gh-secret-value",
   OWNER_GITHUB_ID: "98123906", PORCH_URL: "https://porch.test",
-  RESEND_API_KEY: "re_key", RESEND_WEBHOOK_SECRET: "whsec_c2VjcmV0",
+  RESEND_API_KEY: "re_key", RESEND_WEBHOOK_SECRET: "whsec_c2VjcmV0", SUPPORT_EMAIL: "help@support.test", HANDLE_HASH_KEY: "k".repeat(32),
 };
 
 test(".env.example lists every variable the check reads, each with a one-line comment above it and no value", () => {
@@ -20,7 +20,7 @@ test(".env.example lists every variable the check reads, each with a one-line co
     return [m[1]];
   });
   assert.deepEqual(named.sort(), [...envNames].sort());
-  assert.deepEqual([...envNames].sort(), ["AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET", "AUTH_SECRET", "DATABASE_URL", "OWNER_GITHUB_ID", "PORCH_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET"]);
+  assert.deepEqual([...envNames].sort(), ["AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET", "AUTH_SECRET", "DATABASE_URL", "HANDLE_HASH_KEY", "OWNER_GITHUB_ID", "PORCH_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "SUPPORT_EMAIL"]);
 });
 
 test("a full, well-formed env passes, on Vercel's production too", () => {
@@ -30,7 +30,7 @@ test("a full, well-formed env passes, on Vercel's production too", () => {
 });
 
 test("each missing variable is named", () => {
-  for (const name of envNames.filter((n) => n !== "PORCH_URL" && !n.startsWith("RESEND_"))) {
+  for (const name of envNames.filter((n) => n !== "PORCH_URL" && !n.startsWith("RESEND_") && n !== "SUPPORT_EMAIL" && n !== "HANDLE_HASH_KEY")) {
     assert.deepEqual(envProblems({ ...good, [name]: undefined }), [name], `${name} unset`);
     assert.deepEqual(envProblems({ ...good, [name]: "  " }), [name], `${name} blank`);
   }
@@ -55,6 +55,6 @@ test("PORCH_URL must be an https:// URL in production, and may be unset elsewher
 test("the problems are names only: no value ever appears in them", () => {
   const bad = { DATABASE_URL: "mysql://root:hunter2@db/porch", AUTH_SECRET: "short-secret", AUTH_GITHUB_ID: "", OWNER_GITHUB_ID: "owner-login", PORCH_URL: "http://leak.test", VERCEL_ENV: "production" };
   const out = envProblems(bad).join(", ");
-  assert.equal(out, "DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET, OWNER_GITHUB_ID, PORCH_URL, RESEND_API_KEY, RESEND_WEBHOOK_SECRET");
+  assert.equal(out, "DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET, OWNER_GITHUB_ID, PORCH_URL, RESEND_API_KEY, RESEND_WEBHOOK_SECRET, SUPPORT_EMAIL, HANDLE_HASH_KEY");
   for (const v of ["hunter2", "short-secret", "owner-login", "leak.test", "mysql"]) assert.ok(!out.includes(v), v);
 });

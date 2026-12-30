@@ -6,12 +6,12 @@ import { createHmac, randomBytes } from "node:crypto";
 import { and, asc, eq, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { Hit } from "../lib/stats.ts";
+import { handleProblem, takenWords } from "../lib/handle.ts";
 import { db } from "./client.ts";
 
 export { close } from "./client.ts";
-import { accounts, handles, hits, links, profiles, rateLimits, sentEmails, sessions, users } from "./schema.ts";
+import { accounts, handles, hits, links, profiles, rateLimits, retiredHandles, sentEmails, sessions, users } from "./schema.ts";
 
-// shortcut: only seed() calls isReserved; R2's create and rename must call it too, after a [a-z0-9._-] charset check (whitespace, Unicode lookalikes, fullwidth, empty, public/ files).
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
 let first: number | undefined;
 export async function firstProfileId() {
@@ -42,6 +42,25 @@ export async function profileByHandle(name: string) {
   const [p] = await db().select({ id: profiles.id, handle: profiles.handle })
     .from(handles).innerJoin(profiles, eq(profiles.id, handles.profileId)).where(eq(handles.name, name.toLowerCase()));
   return p;
+}
+
+// HAN-1 to HAN-4: gives the page the name, stored lowercase, and returns undefined; or writes nothing and returns S7's words.
+// The primary key settles a race: one insert wins. A name the page already has is still its own.
+export async function claimHandle(profileId: number, typed: string) {
+  const problem = handleProblem(typed);
+  if (problem) return problem;
+  const name = typed.toLowerCase();
+  return db().transaction(async (tx) => {
+    const won = await tx.insert(handles).values({ name, profileId })
+      .onConflictDoUpdate({ target: handles.name, set: { profileId }, setWhere: eq(handles.profileId, profileId) }).returning({ name: handles.name });
+    if (!won.length) return `Someone just took ${name}. Try another.`;
+    // After the insert, which waits for an account being deleted to let go of the name: by now its hash is there to see.
+    const hash = createHmac("sha256", process.env.HANDLE_HASH_KEY ?? "").update(name).digest("hex"); // set in production (env.ts)
+    const retired = await tx.select().from(retiredHandles).where(eq(retiredHandles.hash, hash));
+    if (!retired.length) return;
+    await tx.delete(handles).where(and(eq(handles.profileId, profileId), eq(handles.name, name)));
+    return takenWords(name);
+  });
 }
 
 export async function readProfile(profileId: number) {

@@ -26,6 +26,13 @@ export const handles = pgTable("handles", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Names of deleted accounts, which nobody can claim again: only an HMAC of each, with HANDLE_HASH_KEY, so no page and no profile_id.
+// Deleting an account writes them (R2.21); claimHandle looks here.
+export const retiredHandles = pgTable("retired_handles", {
+  hash: text().primaryKey(),
+  retiredAt: timestamp("retired_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const links = pgTable("links", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   profileId: profileId(),

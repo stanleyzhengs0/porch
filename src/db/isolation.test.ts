@@ -179,6 +179,17 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
       assert.equal(await api.bouncedEmail(them.id), `${theirs}@bounce.test`);
     } finally { await untie(mine, theirs); }
   },
+  // R2.5 (#64): a claim adds a name to my page only; their name, claimed through my page, stays theirs, and mine stays mine.
+  async claimHandle(me, them) {
+    const name = `${me.handle}-new`;
+    try {
+      for (const typed of [name, name]) await leavesAlone(them, async () => assert.equal(await api.claimHandle(me.id, typed), undefined));
+      assert.equal((await profileByHandle(name))?.id, me.id);
+      const myWas = await snapshot(me);
+      await leavesAlone(them, async () => assert.equal(await api.claimHandle(me.id, `${them.handle}-old`), `Someone just took ${them.handle}-old. Try another.`));
+      assert.equal(await snapshot(me), myWas, `${me.name}'s rows changed`);
+    } finally { await sql`DELETE FROM handles WHERE name = ${name}`; }
+  },
 };
 
 // A user for each page, tied to it; untie puts the pages back as they were and removes the users.
