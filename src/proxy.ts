@@ -31,7 +31,7 @@ const decoded = (path: string) => { try { return decodeURIComponent(path); } cat
 
 export function proxy(req: NextRequest) {
   const path = decoded(req.nextUrl.pathname);
-  const closed = /^\/(admin|login|signup|ops|api\/auth)(\/|\.|$)/.test(path); // admin, sign-in and sign-up (Auth.js's own sign-out page too) and the desk
+  const closed = /^\/(admin|login|signup|welcome|ops|api\/auth)(\/|\.|$)/.test(path); // admin, sign-in (Auth.js's own sign-out page too), sign-up, S7 and the desk
   const nonce = btoa(crypto.randomUUID());
   const csp = policy(nonce, path === "/login" || path === "/signup", closed);
   const headers = new Headers(req.headers);

@@ -3,27 +3,26 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EmailLink } from "@/components/email-link";
 import { GitHubButton } from "@/components/github-button";
-import { owner } from "@/auth";
+import { signedIn } from "@/auth";
+import { Closed } from "@/components/closed";
+import { handleFree } from "@/db";
 import { brand } from "@/lib/brand";
-import { landing, signUpOpen } from "@/lib/signin";
+import { signUpOpen } from "@/lib/signin";
 
 export const dynamic = "force-dynamic"; // PORCH_OPEN is read at request time, not baked in at build
 export const generateMetadata = (): Metadata => ({ title: signUpOpen() ? "Make your page" : `${brand.name} isn’t open yet`, robots: { index: false } });
 
-// S3
-export default async function SignUp() {
-  if (!signUpOpen())
-    return (
-      <main className="door">
-        <h1>{brand.name} isn’t open yet</h1>
-        <p>Only its owner can sign in for now.</p>
-      </main>
-    );
-  const to = landing(undefined);
-  if (await owner()) redirect(to);
+// S3. A name brought along (S25's button) goes in the emailed link's `next`, so it is on S7 in whichever browser opens it.
+export default async function SignUp({ searchParams }: { searchParams: Promise<{ handle?: string | string[] }> }) {
+  if (!signUpOpen()) return <Closed />;
+  const { handle } = await searchParams;
+  const name = typeof handle === "string" && (await handleFree(handle.toLowerCase())) ? handle.toLowerCase() : undefined;
+  const to = name ? `/welcome?handle=${name}` : "/welcome";
+  if (await signedIn()) redirect(to);
   return (
     <main className="door">
       <h1>Make your page</h1>
+      {name && <p className="wrap">{brand.address}/{name} is next.</p>}
       <EmailLink next={to} />
       <p className="or">or</p>
       <GitHubButton next={to} className="pill" />

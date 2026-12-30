@@ -195,6 +195,35 @@ const cases: Record<string, (me: Side, them: Side) => Promise<void>> = {
       assert.equal(await snapshot(me), myWas, `${me.name}'s rows changed`);
     } finally { await sql`DELETE FROM handles WHERE name = ${name}`; }
   },
+  // R2.8 (#67): a user's page is new, and only theirs: a taken name makes none, five submits at once make one, and a user with a page gets no other.
+  async makePage(me, them) {
+    const [mine] = await usersFor(me);
+    const user = crypto.randomUUID();
+    await sql`INSERT INTO users (id) VALUES (${user})`;
+    const count = async () => ({ ...(await sql`SELECT (SELECT count(*) FROM profiles)::int AS pages, (SELECT count(*) FROM handles)::int AS names`)[0] });
+    const was = await count();
+    try {
+      await leavesAlone(me, () => leavesAlone(them, async () => {
+        assert.equal(await api.makePage(mine, "second-page", "Second"), undefined);
+        assert.equal(await api.makePage(user, `${them.handle}-old`, "New"), `Someone just took ${them.handle}-old. Try another.`);
+        assert.deepEqual(await count(), was);
+        for (const said of await Promise.all([1, 2, 3, 4, 5].map((n) => api.makePage(user, `New.Page${n}`, "New")))) assert.equal(said, undefined);
+      }));
+      assert.deepEqual(await count(), { pages: was.pages + 1, names: was.names + 1 });
+      const id = (await profileOfUser(user))!;
+      const { handle, name } = await readProfile(id);
+      assert.match(handle, /^new\.page[1-5]$/);
+      assert.equal(name, "New");
+      assert.deepEqual(await profileByHandle(handle), { id, handle });
+    } finally {
+      const id = await profileOfUser(user);
+      if (id) {
+        await sql`DELETE FROM handles WHERE profile_id = ${id}`;
+        await sql`DELETE FROM profiles WHERE id = ${id}`;
+      }
+      await untie(mine, user);
+    }
+  },
 };
 
 // A user for each page, tied to it; untie puts the pages back as they were and removes the users.

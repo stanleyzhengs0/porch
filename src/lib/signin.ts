@@ -18,12 +18,12 @@ export function isOwner(provider: string | undefined, githubId: unknown, owner =
   return !!owner && provider === "github" && (typeof githubId === "number" || typeof githubId === "string") && String(githubId) === owner;
 }
 
-// `next` from /login's query: a path under /admin on this site, else the stats page.
+// `next` from /login's query: a path under /admin on this site, or S7 with the name brought to S3, else the stats page.
 export function landing(next: string | undefined) {
   const base = "http://porch.invalid";
   try {
     const u = new URL(next ?? "", base);
-    if (next?.startsWith("/") && u.origin === base && /^\/admin(\/|$)/.test(u.pathname)) return u.pathname + u.search;
+    if (next?.startsWith("/") && u.origin === base && /^\/(admin(\/|$)|welcome$)/.test(u.pathname)) return u.pathname + u.search;
   } catch {}
   return "/admin/stats";
 }

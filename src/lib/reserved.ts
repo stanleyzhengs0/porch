@@ -9,8 +9,8 @@ const reserved = new Set([
   "404", "500", // Next's own error pages
 ]);
 
-// Addresses answered before a page is: the proxy takes "/admin.anything" for admin (and sign-in, the desk), and Next takes "x.rsc" for x's data.
-const answered = /^(admin|login|signup|ops)\.|\.rsc$/;
+// Addresses answered before a page is: the proxy takes "/admin.anything" for admin (and sign-in, S7, the desk), and Next takes "x.rsc" for x's data.
+const answered = /^(admin|login|signup|welcome|ops)\.|\.rsc$/;
 
 // `Admin`, `ADMIN` and `admin.` are all /admin to a visitor's eye.
 export const isReserved = (handle: string) => {

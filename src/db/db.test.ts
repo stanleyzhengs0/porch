@@ -223,6 +223,8 @@ const noProfile: Record<string, string> = {
   signInLinkLive: "a sign-in link belongs to an address, not a page: it reads only verification_tokens, which has no profile_id (the test below)",
   // R2.7 (#66)
   handleFree: "takes the name in the address, not a page: whether anyone may claim it, yes or no",
+  // R2.8 (#67)
+  makePage: "makes a signed-in user's page, which has no id until then; isolation.test.ts proves it touches no other page",
 };
 const authTables = { users, accounts, sessions };
 

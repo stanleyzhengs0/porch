@@ -13,6 +13,7 @@ const pages = [
   { path: "/signup", public: false },
   { path: "/login/sent?email=you%40example.com", public: false },
   { path: "/login/confirm", public: false },
+  { path: "/welcome", public: false }, // signed in, with no page yet
   { path: "/admin/stats", public: false }, // signed in: the seeded session's cookie
   { path: "/qr", public: false }, // noindex on purpose: the code is for showing in person (#13)
   // add each new page here: { path: "/edit", public: false }
@@ -25,7 +26,7 @@ execFileSync("node", ["src/db/fresh.ts"], { env, stdio: "inherit" }); // a fresh
 process.env.DATABASE_URL = env.DATABASE_URL; // the session goes in porch_lh
 const { ownerSession } = await import("../e2e/owner.ts");
 const { close } = await import("../src/db/index.ts");
-const session = await ownerSession();
+const session = await ownerSession(), newcomer = await ownerSession(undefined, "7");
 await close();
 const server = spawn("npx", ["next", "start", "-p", String(port)], { env, stdio: "ignore", detached: true });
 const stop = () => { try { process.kill(-server.pid); } catch {} };
@@ -38,7 +39,7 @@ for (let i = 0; ; i++) {
 const audit = (path, form) => {
   const out = join(dir, "r.json");
   execFileSync("npx", ["-y", "lighthouse@12", `http://localhost:${port}${path}`, ...(form === "desktop" ? ["--preset=desktop"] : []), "--quiet",
-    ...(/^\/(login|signup)/.test(path) ? [] : [`--extra-headers=${JSON.stringify({ Cookie: `authjs.session-token=${session}` })}`]), // signed in, those send you on
+    ...(/^\/(login|signup)/.test(path) ? [] : [`--extra-headers=${JSON.stringify({ Cookie: `authjs.session-token=${path === "/welcome" ? newcomer : session}` })}`]), // signed in, those send you on
     "--chrome-flags=--headless=new", "--output=json", `--output-path=${out}`], { stdio: "ignore" });
   return JSON.parse(readFileSync(out, "utf8"));
 };

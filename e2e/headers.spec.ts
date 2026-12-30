@@ -19,6 +19,7 @@ const pages = [
   { file: "signup/page.tsx", path: "/signup", closed: true },
   { file: "login/sent/page.tsx", path: "/login/sent?email=you@example.com", closed: true },
   { file: "login/confirm/page.tsx", path: "/login/confirm", closed: true },
+  { file: "welcome/page.tsx", path: "/welcome", closed: true },
 ];
 
 const player = "https://www.youtube-nocookie.com";

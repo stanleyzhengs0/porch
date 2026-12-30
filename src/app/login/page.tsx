@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { EmailLink } from "@/components/email-link";
 import { GitHubButton } from "@/components/github-button";
 import { Notice } from "@/components/notice";
-import { owner } from "@/auth";
+import { signedIn } from "@/auth";
 import { landing, signUpOpen } from "@/lib/signin";
 import { brand } from "@/lib/brand";
 
@@ -29,7 +29,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <GitHubButton next={to} className="continue" />
       </Notice>
     );
-  if (await owner()) redirect(to);
+  if (await signedIn()) redirect(to); // with no page yet, the stats page sends them on to S7
   return (
     <main className="door">
       <h1>Sign in</h1>
