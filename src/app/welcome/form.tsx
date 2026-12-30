@@ -4,11 +4,12 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { brand } from "@/lib/brand";
 import { make, type Said } from "./actions";
 
-export function MakePage({ asked }: { asked: string }) {
+// `answer`: about the handle brought here, so it is said without a script too. `called`: the name to start from (GitHub's). `noEmail`: GitHub gave no confirmed address, so S7 asks for one first (ACC-6; make() enforces it).
+export function MakePage({ asked, answer, called, noEmail }: { asked: string; answer: Said; called: string; noEmail: boolean }) {
   const [first, action] = useActionState<Said, FormData>(make, {}); // without a script, the form's answer is a new page
   const [said, setSaid] = useState(first);
   const [handle, setHandle] = useState(said.handle ?? asked);
-  const [live, setLive] = useState<Said>(said);
+  const [live, setLive] = useState<Said>(said.handle === undefined ? answer : said);
   const [making, start] = useTransition();
   useEffect(() => {
     if (!handle) return;
@@ -34,6 +35,15 @@ export function MakePage({ asked }: { asked: string }) {
   }
   return (
     <form className="stack" noValidate action={action} onSubmit={submit}>
+      {noEmail && (
+        <div className="field">
+          <label htmlFor="email">Your email</label>
+          <input id="email" name="email" type="email" autoComplete="email" defaultValue={said.email}
+            aria-invalid={said.badEmail ? true : undefined} aria-describedby={said.badEmail ? "bad-email why-email" : "why-email"} />
+          <p className="soft" id="why-email">We use it to warn you before anything happens to your page.</p>
+          {said.badEmail && <p className="err" id="bad-email" role="alert">{said.badEmail}</p>}
+        </div>
+      )}
       <div className="field">
         <label htmlFor="handle">Your name on {brand.name}</label>
         <div className="addr">
@@ -45,7 +55,7 @@ export function MakePage({ asked }: { asked: string }) {
       </div>
       <div className="field">
         <label htmlFor="name">What should we call you?</label>
-        <input id="name" name="name" maxLength={60} autoComplete="name" defaultValue={said.name}
+        <input id="name" name="name" maxLength={60} autoComplete="name" defaultValue={said.name ?? called}
           aria-invalid={said.noName ? true : undefined} aria-describedby={said.noName ? "no-name" : undefined} />
         {said.noName && <p className="err" id="no-name" role="alert">{said.noName}</p>}
       </div>

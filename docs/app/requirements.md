@@ -112,6 +112,7 @@ Who: signed in, no page yet (every other admin path comes here). In order: headi
 | Lost the race on submit | **"Someone just took {handle}. Try another."** |
 
 GitHub gave no confirmed email: an extra field first, **"Your email"**, **"We use it to warn you before anything happens to your page."**; the page is made after the link in that email (E2, with S5 as the waiting screen) is used.
+That link opens S6's screen with its own words: heading **"Confirm your email"** · **"{email}, for outro.link/{handle}"** · button **"Confirm"**. It works only for the account that asked, signed in there; anywhere else there is no button: **"Open this link in the browser where you signed in with GitHub."** · **"Didn't ask for this? Close this page."**
 
 #### S8. Page (the editor), `/admin`
 Purpose: change the page and see it at once. In order: title **"Page"** and the saving word · the address `outro.link/{handle}` with **"Copy"** and **"Open"** ·

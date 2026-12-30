@@ -30,6 +30,9 @@ createServer(async (req, res) => {
     const res = await fetch(target, { method: "POST", body: event, headers: { "content-type": "application/json", "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${sig}` } });
     return json(res.ok ? 200 : 502, { status: res.status });
   }
+  // GitHub's own screen: handed on to GitHub's address, which the browser test answers (signin.spec.ts); github.spec.ts has a stand-in of its own for the round trip.
+  if (url.pathname === "/login/oauth/authorize")
+    return res.writeHead(200, { "content-type": "text/html" }).end(`<script>location.replace("https://github.com" + location.pathname + location.search)</script>`);
   sent.push({ method: req.method ?? "GET", path: url.pathname, body, at: new Date().toISOString() });
   if (req.method === "POST" && url.pathname === "/emails") return json(200, { id: `email_${randomUUID()}` });
   json(404, { error: `no stand-in answers ${req.method} ${url.pathname} yet` });

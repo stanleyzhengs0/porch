@@ -6,3 +6,6 @@ export function firstLetter(name: string) {
   const capital = first.segment.toUpperCase();
   return capital.length > first.segment.length ? first.segment : capital; // ß stays ß, not SS
 }
+
+// A page's name as it is kept, typed on S7 or given by GitHub: no control character, 60 at most, never half an emoji.
+export const cleanName = (name: string) => name.replace(/\p{Cc}/gu, " ").trim().slice(0, 60).replace(/[\ud800-\udbff]$/, "");
