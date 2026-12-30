@@ -46,5 +46,5 @@ export function proxy(req: NextRequest) {
   return res;
 }
 
-// Every page, 404s included; not Next's own files or the endpoints only machines call (/api/health never waits on the proxy).
-export const config = { matcher: ["/((?!_next/|api/(?:hit|health|email)(?:/|$)).*)"] };
+// Every page, 404s included; not Next's own files or the three endpoints only machines call (/api/health never waits on the proxy).
+export const config = { matcher: ["/((?!_next/static/|_next/image$|api/(?:hit|health|email/events)$).*)"] };

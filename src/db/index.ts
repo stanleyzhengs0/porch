@@ -123,19 +123,22 @@ export async function bouncedPages() {
 // within `max` for this hour or day (UTC). A form asks it first, and does nothing on false. `who` is stored only as a salted hash.
 // shortcut: clock hours, not a sliding window, so a burst across the turn of the hour can reach twice `max`.
 export async function underLimit(what: string, who: string, max: number, per: "hour" | "day", now = new Date()) {
-  const day = now.toISOString().slice(0, 10);
-  const todays = () => db().select({ salt: rateLimits.salt }).from(rateLimits).where(and(eq(rateLimits.day, day), eq(rateLimits.key, "salt")));
-  let [row] = await todays();
-  if (!row) {
-    // The day's first use: the days before go, salt and all. Of two at once, whichever salt went in first is kept.
-    await db().delete(rateLimits).where(lt(rateLimits.day, day));
-    await db().insert(rateLimits).values({ day, key: "salt", salt: randomBytes(32).toString("hex") }).onConflictDoNothing();
-    [row] = await todays();
-  }
-  const hash = createHmac("sha256", row.salt!).update(who.trim().toLowerCase()).digest("hex");
-  const key = `${what}:${per === "hour" ? now.getUTCHours() : "day"}:${hash}`;
-  const [{ count }] = await db().insert(rateLimits).values({ day, key, count: 1 }) // one statement, so uses at the same moment all count
-    .onConflictDoUpdate({ target: [rateLimits.day, rateLimits.key], set: { count: sql`${rateLimits.count} + 1` } })
-    .returning({ count: rateLimits.count });
-  return count <= max;
+  const today = now.toISOString().slice(0, 10);
+  return db().transaction(async (tx) => {
+    // One at a time, so a day changes once, whatever each server's clock says; held for a few quick statements.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('rate_limits'))`);
+    let [row] = await tx.select().from(rateLimits).where(and(gte(rateLimits.day, today), eq(rateLimits.key, "salt")));
+    if (!row) {
+      // The day's first use: the days before go, salt and all.
+      await tx.delete(rateLimits).where(lt(rateLimits.day, today));
+      [row] = await tx.insert(rateLimits).values({ day: today, key: "salt", salt: randomBytes(32).toString("hex") }).returning();
+    }
+    // A call from a day already over counts in the new day's first hour: nothing brings the old day's rows back.
+    const hour = row.day === today ? now.getUTCHours() : 0;
+    const key = `${what}:${per === "hour" ? hour : "day"}:${createHmac("sha256", row.salt!).update(who.trim().toLowerCase()).digest("hex")}`;
+    const [{ count }] = await tx.insert(rateLimits).values({ day: row.day, key, count: 1 })
+      .onConflictDoUpdate({ target: [rateLimits.day, rateLimits.key], set: { count: sql`${rateLimits.count} + 1` } })
+      .returning({ count: rateLimits.count });
+    return count <= max;
+  });
 }
