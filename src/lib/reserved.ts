@@ -3,7 +3,7 @@
 // what Next serves beside them, every file in public/, and every route planned in docs/app/requirements.md §2 (handle-reserved.test.ts).
 const reserved = new Set([
   "admin", "api", "login", "logout", "signup", "signin", "stats", "settings", "help", "about", "pricing", "terms", "privacy",
-  "account", "dashboard", "www", "static", "assets", "qr", "ops", "welcome", "report", "signups", "me.jpg",
+  "account", "dashboard", "www", "static", "assets", "qr", "ops", "welcome", "report", "signups", "me.jpg", "hand.woff2", "hand.ofl.txt",
   "_next", "favicon", "favicon.ico", "icon", "icon.svg", "opengraph-image", "twitter-image", "page", "layout", "error", "not-found", "globals",
   "robots", "robots.txt", "sitemap", "sitemap.xml", "manifest", "manifest.webmanifest", "default", "loading", "template", "route",
   "404", "500", // Next's own error pages

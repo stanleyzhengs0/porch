@@ -1,6 +1,6 @@
 // Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
 // firstProfileId (finds R1's one profile), ping (/api/health's select 1), authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it),
-// the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle),
+// the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle), handleFree (a name no page has),
 // R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages), underLimit (a form's sender has no page), and signInLinkLive (a sign-in link has none yet).
 import { createHmac, randomBytes } from "node:crypto";
 import { and, asc, eq, gt, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
@@ -39,9 +39,19 @@ export async function tieFirstProfile(userId: string) {
 
 // The page a name in the address names, by any name it has or had: its id and its current handle, nothing else.
 export async function profileByHandle(name: string) {
+  if (!/^[\w.-]+$/.test(name)) return; // from anyone's address bar or beacon: no name has another character, and Postgres throws on a NUL
   const [p] = await db().select({ id: profiles.id, handle: profiles.handle })
     .from(handles).innerJoin(profiles, eq(profiles.id, handles.profileId)).where(eq(handles.name, name.toLowerCase()));
   return p;
+}
+
+// Only a hash of a deleted account's name is kept (retired_handles). The key is set in production (env.ts).
+const retiredHash = (name: string) => createHmac("sha256", process.env.HANDLE_HASH_KEY ?? "").update(name).digest("hex");
+
+// S25: whether to offer a lowercase name. claimHandle still has the last word.
+export async function handleFree(name: string) {
+  if (handleProblem(name) || (await profileByHandle(name))) return false;
+  return !(await db().select().from(retiredHandles).where(eq(retiredHandles.hash, retiredHash(name)))).length;
 }
 
 // HAN-1 to HAN-4: gives the page the name, stored lowercase, and returns undefined; or writes nothing and returns S7's words.
@@ -55,8 +65,7 @@ export async function claimHandle(profileId: number, typed: string) {
       .onConflictDoUpdate({ target: handles.name, set: { profileId }, setWhere: eq(handles.profileId, profileId) }).returning({ name: handles.name });
     if (!won.length) return `Someone just took ${name}. Try another.`;
     // After the insert, which waits for an account being deleted to let go of the name: by now its hash is there to see.
-    const hash = createHmac("sha256", process.env.HANDLE_HASH_KEY ?? "").update(name).digest("hex"); // set in production (env.ts)
-    const retired = await tx.select().from(retiredHandles).where(eq(retiredHandles.hash, hash));
+    const retired = await tx.select().from(retiredHandles).where(eq(retiredHandles.hash, retiredHash(name)));
     if (!retired.length) return;
     await tx.delete(handles).where(and(eq(handles.profileId, profileId), eq(handles.name, name)));
     return takenWords(name);

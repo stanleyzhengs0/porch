@@ -44,6 +44,7 @@
   .polaroid { width: var(--w); margin: 0; padding: calc(var(--w) * .075) calc(var(--w) * .072) calc(var(--w) * .22); background: var(--frame); }
   .slot { position: relative; aspect-ratio: 1; background: var(--slot); overflow: hidden; }
   .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .letter { position: absolute; inset: 0; display: grid; place-items: center; font: 400 calc(var(--w) * .5)/1 Hand, cursive; } /* no photo: the name's first */
   /* "About me" (components/about-me.tsx): beside the Polaroid, or in its bottom strip on a phone; its em sizes the words */
   .scribble { position: absolute; left: 97%; top: 56%; font-size: calc(var(--w) * .17); color: var(--scribble); rotate: -14deg; }
   .words { height: 1em; fill: currentColor; overflow: visible; }
@@ -85,6 +86,9 @@
     .links li:nth-child(1) { animation-delay: .2s; }
     .links li:nth-child(2) { animation-delay: .28s; }
     .links li:nth-child(3) { animation-delay: .36s; }
+    .links li:nth-child(4) { animation-delay: .44s; }
+    .links li:nth-child(5) { animation-delay: .52s; }
+    .links li:nth-child(n + 6) { animation-delay: .6s; }
     .scribble { animation: appear .6s var(--ease) .5s backwards; }
     .arrow path { animation: draw 1s var(--ease) .7s backwards; }
   }
@@ -137,6 +141,7 @@ main.notice { min-height: 100svh; align-content: center; padding-bottom: max(56p
 /* /login's one action, in the stats range toggle's ink */
 .notice .continue { margin-top: 18px; white-space: nowrap; min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 500; cursor: pointer; transition: opacity .2s; }
 .notice .continue:hover { opacity: .85; }
+.notice .btn { width: auto; max-width: 100%; justify-self: center; margin-top: 14px; }
 .signout { margin-top: 48px; text-align: center; }
 .notice .back, .signout button { justify-self: center; margin-top: 10px; padding: 12px 4px; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 4px; }
 

@@ -1,5 +1,5 @@
 import { deviceOf, fromQr, isBot, parseHit, qrSource, refHost } from "@/lib/stats";
-import { addHit, firstProfileId, readLinks } from "@/db";
+import { addHit, firstProfileId, profileByHandle, readLinks } from "@/db";
 
 // One view or click from the page's beacon. No cookies, no IP kept: only the time, what, which link, the sender's host, the device kind.
 export async function POST(req: Request) {
@@ -12,12 +12,12 @@ export async function POST(req: Request) {
   if (isBot(ua)) return new Response(null, { status: 204 });
   // The cheap checks first: a bot or a junk body never reaches the database.
   const raw = safeJSON(body);
-  const { kind, link } = (raw ?? {}) as { kind?: unknown; link?: unknown };
+  const { kind, link, page } = (raw ?? {}) as { kind?: unknown; link?: unknown; page?: unknown };
   const click = kind === "click" && typeof link === "string" && /^\d+$/.test(link); // a link id, or it never reaches the database
   let hit = parseHit(raw, []); // a view needs no link ids
-  if (!hit && !click) return new Response(null, { status: 400 });
+  if ((!hit && !click) || (page !== undefined && typeof page !== "string")) return new Response(null, { status: 400 });
   try {
-    const id = await firstProfileId();
+    const id = page === undefined ? await firstProfileId() : (await profileByHandle(page))?.id; // STAT-1: the page the beacon names; none is the operator's
     // A click counts only for a link the page shows: a hidden link's id, or another profile's, is refused.
     if (id && click) hit = parseHit(raw, (await readLinks(id)).map((l) => String(l.id)));
     if (!id || !hit) return new Response(null, { status: 400 });
