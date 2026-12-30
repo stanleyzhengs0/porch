@@ -162,6 +162,18 @@ test("S6: a second press while the first is on its way doesn't lose the sign-in"
   expect(uses).toBe(1);
 });
 
+test("S6: a press the browser gave up on doesn't leave a dead button", async ({ page }) => {
+  await page.goto(await linkFor(page, `stopped-${Date.now()}@e2e.test`));
+  const uses = /\/api\/auth\/callback\/email/;
+  await page.route(uses, () => {}); // never answered
+  const button = page.getByRole("button", { name: "Sign in", exact: true });
+  await button.evaluate((b: HTMLButtonElement) => { b.click(); setTimeout(() => stop(), 300); });
+  await page.waitForTimeout(5500);
+  await page.unroute(uses);
+  await button.evaluate((b: HTMLButtonElement) => b.click());
+  await expect.poll(() => signedInAs(page)).toBe(true);
+});
+
 test("S6: only its own button uses a link: another site's link or form signs nobody in", async ({ page, request }) => {
   const email = `crafted-${Date.now()}@e2e.test`;
   const link = new URL(await linkFor(page, email));
@@ -195,6 +207,21 @@ test("S5: after sending again, the keyboard is still where it was, not at the to
   await page.clock.runFor(61_000);
   await page.getByRole("button", { name: "Send it again" }).press("Enter");
   await expect(page.getByText("Sent again.")).toBeFocused();
+});
+
+test("S5: told there were too many tries, the keyboard is still on the button", async ({ page }) => {
+  await page.clock.install();
+  await linkFor(page, `keys-often-${Date.now()}@e2e.test`);
+  const again = page.getByRole("button", { name: "Send it again" });
+  for (let i = 0; i < 4; i++) {
+    await page.clock.runFor(61_000);
+    await again.press("Enter");
+    await expect(page.getByText("Sent again.")).toBeFocused();
+  }
+  await page.clock.runFor(61_000);
+  await again.press("Enter");
+  await expect(page.getByText("Too many tries. Wait an hour, then try again.")).toBeVisible();
+  await expect(again).toBeFocused();
 });
 
 test("the 21st address in an hour from one network is told to wait", async ({ page }) => {

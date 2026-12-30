@@ -37,12 +37,13 @@ export function SendAgain({ next, email }: { next: string; email: string }) {
   const again = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (said.sent) again.current?.focus(); }, [said.sent]); // the button that had the keyboard is gone for 60 seconds
   useEffect(() => {
+    if (said.failed) return; // nothing was sent: no wait, and the button stays, with the keyboard on it
     const until = Date.now() + 60_000; // the clock, not a count of ticks: a tab in the background ticks slowly
     const tick = () => setLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [said.sent]);
+  }, [said]);
   return (
     <form className="stack" {...form}>
       <input type="hidden" name="email" value={email} />
@@ -55,16 +56,11 @@ export function SendAgain({ next, email }: { next: string; email: string }) {
   );
 }
 
-// S6's button. The link works once, so a second press would lose the first one's answer: it is ignored, until the page is come back to.
+// S6's button. The link works once, so a second press within 5 seconds would lose the first one's answer: it is ignored.
 export function UseLink({ email, token, next }: { email: string; token: string; next: string }) {
-  const pressed = useRef(false);
-  useEffect(() => {
-    const back = () => { pressed.current = false; };
-    addEventListener("pageshow", back);
-    return () => removeEventListener("pageshow", back);
-  }, []);
+  const pressed = useRef(-Infinity);
   return (
-    <form method="post" action="/api/auth/callback/email" onSubmit={(e) => { if (pressed.current) e.preventDefault(); pressed.current = true; }}>
+    <form method="post" action="/api/auth/callback/email" onSubmit={(e) => { if (e.timeStamp - pressed.current < 5000) e.preventDefault(); else pressed.current = e.timeStamp; }}>
       <input type="hidden" name="email" value={email} />
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="next" value={next} />
