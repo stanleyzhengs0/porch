@@ -10,6 +10,7 @@ import { beaconScript } from "@/lib/beacon-script";
 import { firstProfileId, profileByHandle, readLinks, readProfile } from "@/db";
 import { firstLetter } from "@/lib/first-letter";
 import { ownerHandle } from "@/lib/handle";
+import { linkAddress } from "@/lib/link-address";
 import { signUpOpen } from "@/lib/signin";
 
 export const dynamic = "force-dynamic"; // read per request, so `next build` needs no database and an edit shows on the next load
@@ -31,7 +32,9 @@ const profile = cache(async (asked?: string) => {
   if (!me) notFound();
   // Another case, or a name the page had. shortcut: drops the query (/StanleyZheng?utm_…, an old name's ?qr); HAN-6's story, which lets a handle change, keeps it
   if (asked !== undefined && asked !== me.handle) permanentRedirect(`/${me.handle}`);
-  return { id, me, links };
+  // Whatever the database holds, only an address that passes the check is shown (PAGE-4).
+  const shown = links.flatMap((l) => { const url = linkAddress(l.url); return url ? [{ ...l, url }] : []; });
+  return { id, me, links: shown };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
