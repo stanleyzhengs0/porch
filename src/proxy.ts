@@ -10,7 +10,7 @@ const policy = (nonce: string, login: boolean, closed: boolean) => [
   "frame-src https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'none'",
-  `form-action 'self'${login ? " https://github.com" : ""}`, // before its script loads, the sign-in form is redirected there
+  `form-action 'self'${login ? " https://github.com" : ""}`, // before its script loads, the GitHub form is redirected there
   ...(closed ? ["frame-ancestors 'none'"] : []),
 ].join("; ");
 
@@ -31,9 +31,9 @@ const decoded = (path: string) => { try { return decodeURIComponent(path); } cat
 
 export function proxy(req: NextRequest) {
   const path = decoded(req.nextUrl.pathname);
-  const closed = /^\/(admin|login|ops|api\/auth)(\/|\.|$)/.test(path); // admin, sign-in (Auth.js's own sign-out page too) and the desk
+  const closed = /^\/(admin|login|signup|ops|api\/auth)(\/|\.|$)/.test(path); // admin, sign-in and sign-up (Auth.js's own sign-out page too) and the desk
   const nonce = btoa(crypto.randomUUID());
-  const csp = policy(nonce, path === "/login", closed);
+  const csp = policy(nonce, path === "/login" || path === "/signup", closed);
   const headers = new Headers(req.headers);
   headers.set("content-security-policy", csp); // where Next looks for the nonce
   headers.set("x-nonce", nonce); // for page.tsx's own inline script

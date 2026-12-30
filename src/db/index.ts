@@ -1,16 +1,16 @@
 // Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
 // firstProfileId (finds R1's one profile), ping (/api/health's select 1), authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it),
 // the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle),
-// R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages), and underLimit (a form's sender has no page).
+// R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages), underLimit (a form's sender has no page), and signInLinkLive (a sign-in link has none yet).
 import { createHmac, randomBytes } from "node:crypto";
-import { and, asc, eq, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import type { Hit } from "../lib/stats.ts";
 import { handleProblem, takenWords } from "../lib/handle.ts";
 import { db } from "./client.ts";
 
 export { close } from "./client.ts";
-import { accounts, handles, hits, links, profiles, rateLimits, retiredHandles, sentEmails, sessions, users } from "./schema.ts";
+import { accounts, handles, hits, links, profiles, rateLimits, retiredHandles, sentEmails, sessions, users, verificationTokens } from "./schema.ts";
 
 // shortcut: one owner, so the page's profile is the first one, kept once found; R2's handles look it up by handle instead.
 let first: number | undefined;
@@ -94,9 +94,23 @@ export async function readHits(profileId: number, since: number): Promise<Hit[]>
   return rows.map((r) => ({ ...r, ts: r.ts.getTime() }));
 }
 
-// Auth.js's reads and writes of users, accounts and sessions; none touches a profile's rows. A function, so the client still opens on first query.
-export function authAdapter() {
-  return DrizzleAdapter(db(), { usersTable: users, accountsTable: accounts, sessionsTable: sessions });
+// Auth.js's reads and writes of users, accounts, sessions and sign-in links; none touches a profile's rows. A function, so the client still opens on first query.
+export function authAdapter(): ReturnType<typeof DrizzleAdapter> {
+  return {
+    ...DrizzleAdapter(db(), { usersTable: users, accountsTable: accounts, sessionsTable: sessions, verificationTokensTable: verificationTokens }),
+    // In any case: GitHub gives an address as its holder typed it, a link's is lowercase, and both are one account.
+    async getUserByEmail(email) {
+      const [u] = await db().select().from(users).where(sql`lower(${users.email}) = lower(${email})`);
+      return u ? { ...u, email: u.email! } : null;
+    },
+  };
+}
+
+// Whether a sign-in link still works, without using it up (S6): Auth.js's own useVerificationToken deletes the row it finds.
+export async function signInLinkLive(email: string, tokenHash: string) {
+  const found = await db().select({ expires: verificationTokens.expires }).from(verificationTokens)
+    .where(and(eq(verificationTokens.identifier, email), eq(verificationTokens.token, tokenHash), gt(verificationTokens.expires, new Date())));
+  return found.length > 0;
 }
 
 // MAIL-1: takes the key for one email about the page, true only for the one caller that should send it: the first, or the next after a

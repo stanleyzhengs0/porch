@@ -98,6 +98,13 @@ export const accounts = pgTable("accounts", {
   session_state: text(),
 }, (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })]);
 
+// Sign-in links waiting to be used: the address and a hash of the link's token, for one hour, once.
+export const verificationTokens = pgTable("verification_tokens", {
+  identifier: text().notNull(),
+  token: text().notNull(),
+  expires: timestamp({ mode: "date" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.identifier, t.token] })]);
+
 export const sessions = pgTable("sessions", {
   sessionToken: text("session_token").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

@@ -26,6 +26,9 @@ export async function sendEmail(email: Email, fetch: typeof globalThis.fetch = g
   throw new Error(`email ${kind} not sent: ${res ? res.status : "unreachable"}`);
 }
 
+// The last line of every email.
+export const footer = () => [brand.name, process.env.POSTAL_ADDRESS?.trim(), process.env.SUPPORT_EMAIL?.trim()].filter(Boolean).join(" · ");
+
 const tolerance = 5 * 60; // seconds: an older signed message is a replay
 // The stand-in's signing key (e2e/fakes.ts signs its bounces with it), used only while PORCH_FAKES is on, which production refuses (SYS-9).
 export const standInSecret = `whsec_${Buffer.from("stand-in-only-not-a-real-key").toString("base64")}`;
