@@ -25,6 +25,8 @@ const exempt: Record<string, string> = {
   bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
   // R2.4 (#63)
   underLimit: "a form's sender, an address or a network, has no page: it touches only rate_limits, which has no profile_id; its own test below",
+  // R2.6 (#65)
+  signInLinkLive: "a sign-in link belongs to an address, not a page: it only says yes or no about one link; its own test below",
 };
 
 type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet"; hits: number };
@@ -257,6 +259,21 @@ test("markBounced: a bounce marks only the page whose address it names", async (
 test("underLimit: counting a form's sender changes no page's rows", async () => {
   assert.ok(!owned.includes("rate_limits"));
   await leavesAlone(a, () => leavesAlone(b, () => api.underLimit("test", "a@limit.test", 1, "day")));
+});
+
+// R2.6 (#65): signInLinkLive's exemption. It answers for the one address and token it is given, leaves the link usable, and touches no page.
+test("signInLinkLive: only the link's own address and token, until it expires, changing no page's rows", async () => {
+  assert.ok(!owned.includes("verification_tokens"));
+  await leavesAlone(a, () => leavesAlone(b, async () => {
+    await authAdapter().createVerificationToken!({ identifier: "a@link.test", token: "hash-a", expires: new Date(Date.now() + 60_000) });
+    await authAdapter().createVerificationToken!({ identifier: "b@link.test", token: "hash-b", expires: new Date(Date.now() - 1000) });
+    for (let i = 0; i < 2; i++) assert.equal(await api.signInLinkLive("a@link.test", "hash-a"), true);
+    assert.equal(await api.signInLinkLive("b@link.test", "hash-a"), false);
+    assert.equal(await api.signInLinkLive("a@link.test", "hash-b"), false);
+    assert.equal(await api.signInLinkLive("b@link.test", "hash-b"), false, "expired");
+    assert.equal((await authAdapter().useVerificationToken!({ identifier: "a@link.test", token: "hash-a" }))?.identifier, "a@link.test");
+    assert.equal(await api.signInLinkLive("a@link.test", "hash-a"), false, "used");
+  }));
 });
 
 test("A's stats, with B's hits in the same table, equal A's stats alone", async () => {

@@ -219,6 +219,8 @@ const noProfile: Record<string, string> = {
   bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
   // R2.4 (#63)
   underLimit: "a form's sender, an address or a network, has no page: it touches only rate_limits, which has no profile_id",
+  // R2.6 (#65)
+  signInLinkLive: "a sign-in link belongs to an address, not a page: it reads only verification_tokens, which has no profile_id (the test below)",
 };
 const authTables = { users, accounts, sessions };
 
@@ -227,6 +229,11 @@ test("authAdapter's exemption holds: Auth.js's tables have no profile_id, in the
     assert.ok(!Object.values(getTableColumns(t)).some((c) => c.name === "profile_id") && !("profileId" in t), `${name} gained profile_id: authAdapter's exemption in db.test.ts no longer holds`);
   const owned = (await sql`SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id'`).map((r) => r.table_name);
   for (const name of Object.keys(authTables)) assert.ok(!owned.includes(name), `${name} has a profile_id column: authAdapter's exemption in db.test.ts no longer holds`);
+});
+
+test("signInLinkLive's exemption holds: verification_tokens has no profile_id", async () => {
+  const cols = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'verification_tokens' ORDER BY 1`).map((r) => r.column_name);
+  assert.deepEqual(cols, ["expires", "identifier", "token"]);
 });
 
 test("only src/db talks to the database, and its every function takes the profile first", () => {

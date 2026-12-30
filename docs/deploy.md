@@ -73,6 +73,8 @@ names, with no values); Vercel's own Development environment isn't used.
 | `RESEND_WEBHOOK_SECRET` | unset | unset | the signing secret (`whsec_…`) of the Resend webhook that sends `email.bounced` to `/api/email/events`; the server won't start without it |
 | `SUPPORT_EMAIL` | unset | unset | the address people write to for help, shown on the site; the server won't start without it |
 | `HANDLE_HASH_KEY` | unset | unset | `openssl rand -hex 32`, once; the server won't start without it. **Never change it, and keep a copy**: names of deleted accounts would become claimable again |
+| `PORCH_OPEN` | `1` to try sign-up, else unset (closed) | unset | `0` until sign-up opens (R3), then `1`; the server won't start without one of the two |
+| `POSTAL_ADDRESS` | unset | unset | the postal address every email ends with, on one line; the server won't start without it |
 
 Add `AUTH_SECRET`, `AUTH_GITHUB_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `HANDLE_HASH_KEY` and a hand-set `DATABASE_URL` as type **Secret** (Vercel's former "Sensitive": write-only once
 saved; [Vercel's docs](https://vercel.com/docs/environment-variables/sensitive-environment-variables)); the rest can be

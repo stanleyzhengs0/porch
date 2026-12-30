@@ -1,6 +1,6 @@
 // #22: the env the server needs, checked once at start (src/instrumentation.ts). Names only: a value is never printed.
-export const envNames = ["DATABASE_URL", "AUTH_SECRET", "AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET", "OWNER_GITHUB_ID", "PORCH_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "SUPPORT_EMAIL", "HANDLE_HASH_KEY"] as const;
-const productionOnly = new Set<string>(["PORCH_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "SUPPORT_EMAIL", "HANDLE_HASH_KEY"]); // elsewhere: localhost (layout.tsx, handle.ts), the email stand-in, and an empty key (claimHandle)
+export const envNames = ["DATABASE_URL", "AUTH_SECRET", "AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET", "OWNER_GITHUB_ID", "PORCH_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "SUPPORT_EMAIL", "HANDLE_HASH_KEY", "PORCH_OPEN", "POSTAL_ADDRESS"] as const;
+const productionOnly = new Set<string>(["PORCH_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "SUPPORT_EMAIL", "HANDLE_HASH_KEY", "PORCH_OPEN", "POSTAL_ADDRESS"]); // elsewhere: localhost (layout.tsx, handle.ts), the email stand-in, an empty key (claimHandle), and sign-up closed
 
 const url = (v: string) => { try { return new URL(v); } catch { return undefined; } };
 
@@ -18,6 +18,8 @@ export function envProblems(env: Record<string, string | undefined>): string[] {
     RESEND_WEBHOOK_SECRET: (v) => /^whsec_[A-Za-z0-9+/]+=*$/.test(v),
     SUPPORT_EMAIL: (v) => /^[^\s@]+@[^\s@]+$/.test(v),
     HANDLE_HASH_KEY: (v) => v.length >= 32,
+    PORCH_OPEN: (v) => /^[01]$/.test(v), // said out loud in production, so sign-up never opens or closes by a typo
+    POSTAL_ADDRESS: () => true,
   };
   const bad: string[] = envNames.filter((name) => {
     const v = env[name]?.trim();
