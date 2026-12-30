@@ -37,6 +37,7 @@ export function proxy(req: NextRequest) {
   const headers = new Headers(req.headers);
   headers.set("content-security-policy", csp); // where Next looks for the nonce
   headers.set("x-nonce", nonce); // for page.tsx's own inline script
+  headers.set("x-path", req.nextUrl.pathname); // for not-found.tsx, which Next gives no params
   const res = gate(req, path) ?? NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
   if (closed) {

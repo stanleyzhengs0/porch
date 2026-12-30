@@ -2,6 +2,7 @@
 // Every case runs both ways (A against B, then B against A), so a read that drops its profile filter fails whichever profile comes first.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import postgres from "postgres";
 import { recreate, drop, migrate, withDatabase } from "./fresh.ts";
 import { summarize, type Hit } from "../lib/stats.ts";
@@ -27,6 +28,8 @@ const exempt: Record<string, string> = {
   underLimit: "a form's sender, an address or a network, has no page: it touches only rate_limits, which has no profile_id; its own test below",
   // R2.6 (#65)
   signInLinkLive: "a sign-in link belongs to an address, not a page: it only says yes or no about one link; its own test below",
+  // R2.7 (#66)
+  handleFree: "takes the name in the address, not a page: it only says yes or no about claiming it; its own test below",
 };
 
 type Side = { id: number; handle: string; name: string; links: number[]; device: "phone" | "tablet"; hits: number };
@@ -274,6 +277,18 @@ test("signInLinkLive: only the link's own address and token, until it expires, c
     assert.equal((await authAdapter().useVerificationToken!({ identifier: "a@link.test", token: "hash-a" }))?.identifier, "a@link.test");
     assert.equal(await api.signInLinkLive("a@link.test", "hash-a"), false, "used");
   }));
+});
+
+// R2.7 (#66): handleFree's exemption. A name a page has or had isn't free, nor is a deleted, held, reserved or too short one; asking changes no page's rows.
+test("handleFree: only a name nobody has, had or can't have, changing no page's rows", async () => {
+  const hash = createHmac("sha256", process.env.HANDLE_HASH_KEY ?? "").update("gone-name").digest("hex");
+  await sql`INSERT INTO retired_handles (hash) VALUES (${hash})`;
+  try {
+    await leavesAlone(a, () => leavesAlone(b, async () => {
+      assert.equal(await api.handleFree("free-name"), true);
+      for (const name of ["a-old", "b-old", "gone-name", "instagram", "settings", "ab"]) assert.equal(await api.handleFree(name), false, name);
+    }));
+  } finally { await sql`DELETE FROM retired_handles WHERE hash = ${hash}`; }
 });
 
 test("A's stats, with B's hits in the same table, equal A's stats alone", async () => {

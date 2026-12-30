@@ -15,10 +15,10 @@ Don't ask the owner for requirements the spec answers; where it is silent, do wh
 | File | Owns |
 |---|---|
 | `src/config/porch.ts` | the seed's input only (the first profile, its handle and its links); no app code imports it (`portrait.test.ts`: the photo carries no metadata) |
-| `src/app/page.tsx` | the page, read from the database per request: Polaroid with "About me", name, bio, the visible links; its title and description; also at `/<handle>` (`[handle]/` re-exports it and the share card's files, #52: `ownerHandle` in `src/lib/handle.ts`, which the seed writes; another case redirects, any other handle is the 404 before any database read), whose address is its canonical, the share's and the QR code's |
+| `src/app/page.tsx` | the page, read from the database per request: Polaroid with "About me", name, bio, the visible links; its title and description; every account's at `/<handle>` (#66; `[handle]/` re-exports it and the share card's files; another case or an older name redirects, and an unknown one is the 404; the operator's, `ownerHandle` in `src/lib/handle.ts`, is at `/` too), whose address is its canonical, the share's and the QR code's |
 | `src/app/globals.css` | every style, ported from the mock (tokens, light and dark), and the entrance (CSS animations, no script) |
 | `src/app/layout.tsx` | the font, `metadataBase` |
-| `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line) |
+| `src/app/not-found.tsx`, `error.tsx` | the 404 and 500 screens (`components/notice.tsx`: an empty Polaroid and a line); with sign-up open the 404 is S25, which offers the address's name (the proxy's `x-path`) if `handleFree` says it can be claimed; `e2e/public-page.spec.ts` |
 | `src/app/opengraph-image.tsx` | the share card (`twitter-image.tsx` re-exports it) |
 | `src/components/` | `Share` (client), `AboutMe` (the words as outlines, and the arrow), the platform `marks`, `Notice`; the beacon is `src/lib/beacon-script.ts`, inlined (tested in `beacon-script.test.ts`) |
 | `src/app/qr/`, `src/lib/qr.ts` | the QR code to show in person (#13): drawn on the server from `uqr`, `PORCH_URL/<handle>?qr` (stats' "QR code", `qrSource`), noindex; `apple-icon.tsx` its Home Screen icon; tested by decoding the drawn path (`qr.test.ts`) and the screenshots (`e2e/qr.spec.ts`) |
