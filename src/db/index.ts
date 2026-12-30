@@ -122,11 +122,15 @@ export async function bouncedPages() {
 // The limiter for forms anyone can send: counts one use of the form `what` by `who` (an email address or a network), and says whether it is
 // within `max` for this hour or day (UTC). A form asks it first, and does nothing on false. `who` is stored only as a salted hash.
 // shortcut: clock hours, not a sliding window, so a burst across the turn of the hour can reach twice `max`.
-export async function underLimit(what: string, who: string, max: number, per: "hour" | "day", now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
+export async function underLimit(what: string, who: string, max: number, per: "hour" | "day", at?: Date) {
   return db().transaction(async (tx) => {
-    // One at a time, so a day changes once, whatever each server's clock says; held for a few quick statements.
+    // One at a time, so a day changes once; held for a few quick statements. A server that freezes holding it is cut off, and a call that
+    // can't have it in 2 s throws: the form says so rather than hang.
+    await tx.execute(sql`SELECT set_config('lock_timeout', '2s', true), set_config('idle_in_transaction_session_timeout', '5s', true)`);
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('rate_limits'))`);
+    // The database's clock, the same for every server; `at` is for tests.
+    const now = at ?? new Date(Number((await tx.execute<{ ms: string }>(sql`SELECT extract(epoch FROM clock_timestamp()) * 1000 AS ms`))[0].ms));
+    const today = now.toISOString().slice(0, 10);
     let [row] = await tx.select().from(rateLimits).where(and(gte(rateLimits.day, today), eq(rateLimits.key, "salt")));
     if (!row) {
       // The day's first use: the days before go, salt and all.

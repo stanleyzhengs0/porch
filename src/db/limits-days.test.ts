@@ -31,3 +31,21 @@ test("many calls from both days at once: none throws, and no more than each day'
     assert.deepEqual(await days(), ["2027-01-06"]);
   }
 });
+
+test("a server frozen while it holds the limiter makes the next call fail in seconds, not wait", async () => {
+  const frozen = await sql.reserve();
+  try {
+    await frozen`SELECT pg_advisory_lock(hashtext('rate_limits'))`;
+    const t = Date.now();
+    await assert.rejects(underLimit("signin", "a@b.test", 5, "hour"));
+    assert.ok(Date.now() - t < 5000, "waited too long");
+  } finally { await frozen`SELECT pg_advisory_unlock_all()`; frozen.release(); }
+  assert.equal(await underLimit("signin", "a@b.test", 5, "hour"), true);
+});
+
+test("the day and hour are the database's, not this server's", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2099-01-01T00:00:00Z") });
+  try { await underLimit("signin", "a@b.test", 5, "hour"); } finally { t.mock.timers.reset(); }
+  const [{ today }] = await sql`SELECT (now() AT TIME ZONE 'UTC')::date::text AS today`;
+  assert.deepEqual(await days(), [today]);
+});
