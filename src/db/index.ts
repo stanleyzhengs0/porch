@@ -1,6 +1,6 @@
 // Every read and write of the database. Each takes the profile's id first, so no query can reach another profile's rows; except
 // firstProfileId (finds R1's one profile), ping (/api/health's select 1), authAdapter (Auth.js's users, accounts and sessions, which have no profile; db.test.ts checks it),
-// the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle), handleFree (a name no page has),
+// the three that find a page: from the session's user (profileOfUser, tieFirstProfile) or the address (profileByHandle), makePage (a user's page has no id yet), handleFree (a name no page has),
 // R2.3's two that start from an address or the operator's desk (markBounced, bouncedPages), underLimit (a form's sender has no page), and signInLinkLive (a sign-in link has none yet).
 import { createHmac, randomBytes } from "node:crypto";
 import { and, asc, eq, gt, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
@@ -48,7 +48,7 @@ export async function profileByHandle(name: string) {
 // Only a hash of a deleted account's name is kept (retired_handles). The key is set in production (env.ts).
 const retiredHash = (name: string) => createHmac("sha256", process.env.HANDLE_HASH_KEY ?? "").update(name).digest("hex");
 
-// S25: whether to offer a lowercase name. claimHandle still has the last word.
+// S3, S7 and S25: whether a lowercase name can be claimed. claimHandle still has the last word.
 export async function handleFree(name: string) {
   if (handleProblem(name) || (await profileByHandle(name))) return false;
   return !(await db().select().from(retiredHandles).where(eq(retiredHandles.hash, retiredHash(name)))).length;
@@ -57,18 +57,35 @@ export async function handleFree(name: string) {
 // HAN-1 to HAN-4: gives the page the name, stored lowercase, and returns undefined; or writes nothing and returns S7's words.
 // The primary key settles a race: one insert wins. A name the page already has is still its own.
 export async function claimHandle(profileId: number, typed: string) {
+  return db().transaction((tx) => claim(tx, profileId, typed));
+}
+type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
+async function claim(tx: Tx, profileId: number, typed: string) {
   const problem = handleProblem(typed);
   if (problem) return problem;
   const name = typed.toLowerCase();
+  const won = await tx.insert(handles).values({ name, profileId })
+    .onConflictDoUpdate({ target: handles.name, set: { profileId }, setWhere: eq(handles.profileId, profileId) }).returning({ name: handles.name });
+  if (!won.length) return `Someone just took ${name}. Try another.`;
+  // After the insert, which waits for an account being deleted to let go of the name: by now its hash is there to see.
+  const retired = await tx.select().from(retiredHandles).where(eq(retiredHandles.hash, retiredHash(name)));
+  if (!retired.length) return;
+  await tx.delete(handles).where(and(eq(handles.profileId, profileId), eq(handles.name, name)));
+  return takenWords(name);
+}
+
+// HAN-8: the user's page and its first name, in one transaction; or writes nothing and returns S7's words. A user who has a page keeps it as it is.
+export async function makePage(userId: string, typed: string, name: string) {
   return db().transaction(async (tx) => {
-    const won = await tx.insert(handles).values({ name, profileId })
-      .onConflictDoUpdate({ target: handles.name, set: { profileId }, setWhere: eq(handles.profileId, profileId) }).returning({ name: handles.name });
-    if (!won.length) return `Someone just took ${name}. Try another.`;
-    // After the insert, which waits for an account being deleted to let go of the name: by now its hash is there to see.
-    const retired = await tx.select().from(retiredHandles).where(eq(retiredHandles.hash, retiredHash(name)));
-    if (!retired.length) return;
-    await tx.delete(handles).where(and(eq(handles.profileId, profileId), eq(handles.name, name)));
-    return takenWords(name);
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update"); // one submit at a time, so the second sees the first's page
+    if ((await tx.select({ id: profiles.id }).from(profiles).where(eq(profiles.userId, userId))).length) return;
+    // The name first, so a refused one leaves no page: its foreign key waits for the commit (drizzle/0004).
+    await tx.execute(sql`SET CONSTRAINTS ALL DEFERRED`);
+    const [{ id }] = await tx.execute<{ id: number }>(sql`SELECT nextval(pg_get_serial_sequence('profiles', 'id'))::int AS id`);
+    const problem = await claim(tx, id, typed);
+    if (problem) return problem;
+    // shortcut: every new page counts its days in UTC until S10 lets its creator set the time zone (EDIT-6)
+    await tx.insert(profiles).values({ id, userId, handle: typed.toLowerCase(), name, bio: "", portrait: "", portraitAlt: "", timeZone: "UTC" });
   });
 }
 

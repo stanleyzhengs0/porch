@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { owner, signOut } from "@/auth";
+import { owner, signedIn, signOut } from "@/auth";
 import { marks } from "@/components/marks";
+import { signUpOpen } from "@/lib/signin";
 import { rangeWords, summarize } from "@/lib/stats";
 import { readHits, readLinks, readProfile } from "@/db";
 
@@ -14,7 +15,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const short = (day: string) => new Date(`${day}T00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export default async function Stats({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (!(await owner())) redirect("/login?next=/admin/stats");
+  if (!(await owner())) redirect(signUpOpen() && (await signedIn()) ? "/welcome" : "/login?next=/admin/stats"); // no page yet: S7 makes it
   const params = await searchParams;
   const days = params.days === "30" ? 30 : 7;
   // only ?days is read: any other parameter (an id, a handle) leaves the address, so the page never echoes the request's (SYS-2)
