@@ -6,7 +6,14 @@ const reserved = new Set([
   "account", "dashboard", "www", "static", "assets", "qr", "ops", "welcome", "report", "signups", "me.jpg",
   "_next", "favicon", "favicon.ico", "icon", "icon.svg", "opengraph-image", "twitter-image", "page", "layout", "error", "not-found", "globals",
   "robots", "robots.txt", "sitemap", "sitemap.xml", "manifest", "manifest.webmanifest", "default", "loading", "template", "route",
+  "404", "500", // Next's own error pages
 ]);
 
+// Addresses answered before a page is: the proxy takes "/admin.anything" for admin (and sign-in, the desk), and Next takes "x.rsc" for x's data.
+const answered = /^(admin|login|ops)\.|\.rsc$/;
+
 // `Admin`, `ADMIN` and `admin.` are all /admin to a visitor's eye.
-export const isReserved = (handle: string) => reserved.has(handle.toLowerCase().replace(/^[.-]+|[.-]+$/g, ""));
+export const isReserved = (handle: string) => {
+  const name = handle.toLowerCase().replace(/^[.-]+|[.-]+$/g, "");
+  return reserved.has(name) || answered.test(name);
+};
