@@ -23,6 +23,7 @@ export function MakePage({ asked }: { asked: string }) {
     e.preventDefault();
     if (making) return;
     const form = new FormData(e.currentTarget);
+    setSaid({}); // so the same words again are a new alert
     start(async () => {
       let now: Said;
       try { now = await make({}, form); }

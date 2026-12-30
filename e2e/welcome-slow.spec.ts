@@ -88,6 +88,10 @@ test("a submit that can't get through keeps what was typed and says so; the next
   await expect(page.getByRole("alert").filter({ hasText: "That didn’t save. Try again." })).toBeVisible();
   await expect(handle(page)).toHaveValue("off-line");
   await expect(name(page)).toHaveValue("Olive Line");
+  // a second failure is a new alert, so a screen reader says it again
+  await page.getByRole("alert").filter({ hasText: "That didn’t save" }).evaluate((el) => el.setAttribute("data-first", ""));
+  await make(page).click();
+  await expect(page.locator("[role=alert]:not([data-first])").filter({ hasText: "That didn’t save. Try again." })).toBeVisible();
   await context.setOffline(false);
   await make(page).click();
   await expect(page).toHaveURL(/\/admin/);
