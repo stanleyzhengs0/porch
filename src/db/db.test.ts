@@ -22,10 +22,11 @@ after(async () => { await sql.end(); await close(); await drop(url); });
 test("the migration makes profiles, links and hits, each tied to a profile", async () => {
   const cols = await sql`SELECT table_name, column_name, is_nullable FROM information_schema.columns WHERE table_schema = 'public'`;
   const of = (t: string) => cols.filter((c) => c.table_name === t).map((c) => c.column_name).sort();
-  assert.deepEqual(of("profiles"), ["bio", "handle", "id", "name", "portrait", "portrait_alt", "theme", "time_zone"]);
+  assert.deepEqual(of("profiles"), ["bio", "handle", "id", "name", "portrait", "portrait_alt", "theme", "time_zone", "user_id"]);
   assert.deepEqual(of("links"), ["handle", "id", "label", "platform", "position", "profile_id", "url", "visible"]);
-  assert.deepEqual(of("hits"), ["device", "id", "kind", "link", "profile_id", "source", "ts"]);
-  for (const t of ["links", "hits"]) {
+  assert.deepEqual(of("hits"), ["device", "id", "kind", "link_id", "profile_id", "source", "ts"]);
+  assert.deepEqual(of("handles"), ["created_at", "name", "profile_id"]); // R2.1 (#60)
+  for (const t of ["links", "hits", "handles"]) {
     assert.equal(cols.find((c) => c.table_name === t && c.column_name === "profile_id")!.is_nullable, "NO", `${t}.profile_id`);
     const [fk] = await sql`SELECT ccu.table_name, ccu.column_name FROM information_schema.table_constraints tc
       JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name
@@ -71,6 +72,29 @@ test("the settled look's migration runs on a database with rows, losing only the
   } finally { await sql.end(); await drop(old); }
 });
 
+// R2.1 (#60): a database from before accounts keeps every page's name, in handles, and every click's link, as link_id.
+test("the accounts migrations run on a database with rows: handles from every handle, link_id from every click's own link", async () => {
+  const old = withDatabase(url, `porch_test_${process.pid}_accounts`);
+  await recreate(old);
+  const sql = postgres(old, { onnotice: () => {} });
+  try {
+    const all = readdirSync("drizzle").filter((f) => f.endsWith(".sql")).sort();
+    const at = all.findIndex((f) => f.startsWith("0003"));
+    assert.ok(at > 0, "no migration 0003");
+    const run = async (some: string[]) => { for (const f of some) await sql.unsafe(readFileSync(join("drizzle", f), "utf8")); };
+    await run(all.slice(0, at));
+    const row = { bio: "", portrait: "", portrait_alt: "", time_zone: "UTC" };
+    await sql`INSERT INTO profiles ${sql([{ ...row, name: "S", handle: "Stanley" }, { ...row, name: "O", handle: "other" }])}`;
+    await sql`INSERT INTO links (profile_id, platform, label, handle, url, position) VALUES (1, 'youtube', 'YouTube', '@s', 'https://example.com/', 0)`;
+    // a view, a click on profile 1's own link, and a stray: profile 2's click naming profile 1's link
+    await sql`INSERT INTO hits (profile_id, ts, kind, link, source, device) VALUES (1, now(), 'view', NULL, 'a.test', 'phone'), (1, now(), 'click', '1', 'b.test', 'phone'), (2, now(), 'click', '1', 'c.test', 'phone')`;
+    await run(all.slice(at));
+    assert.deepEqual((await sql`SELECT name, profile_id FROM handles ORDER BY profile_id`).map((r) => ({ ...r })), [{ name: "stanley", profile_id: 1 }, { name: "other", profile_id: 2 }]);
+    assert.deepEqual((await sql`SELECT source, link_id FROM hits ORDER BY id`).map((r) => ({ ...r })), [{ source: "a.test", link_id: null }, { source: "b.test", link_id: 1 }, { source: "c.test", link_id: null }]);
+    assert.deepEqual((await sql`SELECT user_id FROM profiles`).map((r) => r.user_id), [null, null]);
+  } finally { await sql.end(); await drop(old); }
+});
+
 test("migrating again changes nothing and exits 0", async () => {
   const tables = () => sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`;
   const was = await tables();
@@ -106,6 +130,7 @@ test("the seed makes the first profile and its three links from the config, once
   const links = await sql`SELECT platform, label, handle, url, position, visible FROM links ORDER BY position`;
   assert.deepEqual(links.map((l) => ({ ...l })), porch.links.map((l, i) => ({ platform: l.platform, label: l.label, handle: l.handle, url: l.href, position: i, visible: true })));
   assert.equal(await firstProfileId(), profiles[0].id);
+  assert.deepEqual((await sql`SELECT name, profile_id FROM handles`).map((r) => ({ ...r })), [{ name: "stanleyzheng", profile_id: profiles[0].id }]); // its name, in handles too (R2.1)
 });
 
 // #52 QA: a database seeded before the handle changed holds `stanley`; a second seed must not add `stanleyzheng` beside it.
@@ -133,7 +158,7 @@ test("a hit is stored under its profile, and only that profile reads it back", a
   assert.deepEqual(await readHits(mine, ts - 1000), [{ ts, kind: "click", link: yt, ref: "instagram.com", device: "phone" }]);
   assert.deepEqual((await readHits(other, ts - 1000)).map((h) => h.ref), ["other.test"]);
   assert.deepEqual(await readHits(mine, ts + 1), []);
-  const [row] = await sql`SELECT profile_id, source FROM hits WHERE link = ${yt}`;
+  const [row] = await sql`SELECT profile_id, source FROM hits WHERE link_id::text = ${yt}`;
   assert.deepEqual({ ...row }, { profile_id: mine, source: "instagram.com" });
 });
 
@@ -185,6 +210,21 @@ const noProfile: Record<string, string> = {
   firstProfileId: "R1's one owner: finds the page's profile, it reads no profile's rows",
   ping: "/api/health's select 1: reads no table",
   authAdapter: "Auth.js's users, accounts and sessions: logins, not profiles (no profile_id; isolation.test.ts proves it touches no profile's rows)",
+  // R2.1 (#60): the three that find which page, so they can't take it first; isolation.test.ts covers each
+  profileOfUser: "finds the page a signed-in user owns, from the session's user id: the id every /admin read and write then takes",
+  tieFirstProfile: "gives R1's seeded page, while it has no user, to the operator's user, once",
+  profileByHandle: "finds the page an address names, from the name in the URL: only its id and current handle",
+  // R2.3 (#62)
+  markBounced: "takes the address a signed bounce names, not a page; isolation.test.ts proves it marks only that address's page",
+  bouncedPages: "the operator's desk (S20): every page whose address bounces, by handle and time only; its caller checks the operator's session first",
+  // R2.4 (#63)
+  underLimit: "a form's sender, an address or a network, has no page: it touches only rate_limits, which has no profile_id",
+  // R2.6 (#65)
+  signInLinkLive: "a sign-in link belongs to an address, not a page: it reads only verification_tokens, which has no profile_id (the test below)",
+  // R2.7 (#66)
+  handleFree: "takes the name in the address, not a page: whether anyone may claim it, yes or no",
+  // R2.8 (#67)
+  makePage: "makes a signed-in user's page, which has no id until then; isolation.test.ts proves it touches no other page",
 };
 const authTables = { users, accounts, sessions };
 
@@ -193,6 +233,11 @@ test("authAdapter's exemption holds: Auth.js's tables have no profile_id, in the
     assert.ok(!Object.values(getTableColumns(t)).some((c) => c.name === "profile_id") && !("profileId" in t), `${name} gained profile_id: authAdapter's exemption in db.test.ts no longer holds`);
   const owned = (await sql`SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'profile_id'`).map((r) => r.table_name);
   for (const name of Object.keys(authTables)) assert.ok(!owned.includes(name), `${name} has a profile_id column: authAdapter's exemption in db.test.ts no longer holds`);
+});
+
+test("signInLinkLive's exemption holds: verification_tokens has no profile_id", async () => {
+  const cols = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'verification_tokens' ORDER BY 1`).map((r) => r.column_name);
+  assert.deepEqual(cols, ["expires", "identifier", "token"]);
 });
 
 test("only src/db talks to the database, and its every function takes the profile first", () => {

@@ -12,6 +12,9 @@ process.env.PORCH_E2E_EDIT_URL = named("porch_e2e_edit"); // e2e/edit.spec.ts wr
 
 // Auth.js on every test server: no real OAuth app (GitHub is never reached), AUTH_TRUST_HOST for `next start` off Vercel.
 const auth = { AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId };
+// The stand-ins for every outside service (e2e/fakes.ts, docs/app/local-proof.md); each app server points its services there.
+const fakesPort = 3190;
+const fakes = { PORCH_FAKES: `http://127.0.0.1:${fakesPort}` };
 
 // Each of the page's other states on a server and database of its own (`node src/db/fresh.ts <state>`).
 const states = { empty: 3102, long: 3103, bare: 3104, edit: 3105 };
@@ -19,10 +22,11 @@ const states = { empty: 3102, long: 3103, bare: 3104, edit: 3105 };
 export default defineConfig({
   testDir: "e2e",
   webServer: [
+    { command: `node e2e/fakes.ts ${fakesPort}`, url: `http://127.0.0.1:${fakesPort}/_sent`, reuseExistingServer: false },
     {
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "node src/db/fresh.ts && npm run start -- -p 3100",
-      env: { DATABASE_URL: process.env.DATABASE_URL, PORCH_URL: "http://localhost:3100", ...auth }, // the QR code (#13) points back at this server
+      env: { DATABASE_URL: process.env.DATABASE_URL, PORCH_URL: "http://localhost:3100", ...auth, ...fakes }, // the QR code (#13) points back at this server
       url: "http://localhost:3100",
       reuseExistingServer: false,
     },
@@ -30,14 +34,14 @@ export default defineConfig({
     {
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: "npm run start -- -p 3101",
-      env: { DATABASE_URL: "postgres://localhost:1/porch", ...auth },
+      env: { DATABASE_URL: "postgres://localhost:1/porch", ...auth, ...fakes },
       url: "http://localhost:3101/me.jpg",
       reuseExistingServer: false,
     },
     ...Object.entries(states).map(([state, port]) => ({
       timeout: 120_000, // six servers start at once; CI is slower than the Mac
       command: `node src/db/fresh.ts ${state} && npm run start -- -p ${port}`,
-      env: { DATABASE_URL: named(`porch_e2e_${state}`), ...auth },
+      env: { DATABASE_URL: named(`porch_e2e_${state}`), ...auth, ...fakes },
       url: `http://localhost:${port}/me.jpg`,
       reuseExistingServer: false,
     })),
