@@ -9,10 +9,10 @@ const fakes = "http://127.0.0.1:3190";
 const base = "http://localhost:3123", mailDown = "http://localhost:3124";
 const servers: ChildProcess[] = [];
 
-async function serve(at: string, database: string, mail: string) {
+async function serve(at: string, database: string, mail: string, more: Record<string, string> = {}) {
   const { port } = new URL(at);
   const env = { ...process.env, DATABASE_URL: Object.assign(new URL(process.env.DATABASE_URL!), { pathname: `/${database}` }).href, PORCH_URL: at, PORCH_FAKES: mail, PORCH_OPEN: "1",
-    AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId };
+    AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId, ...more };
   execFileSync(process.execPath, ["src/db/fresh.ts"], { env, stdio: ["ignore", "ignore", "inherit"] });
   servers.push(spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", port], { env, detached: true, stdio: "ignore" }));
   await expect.poll(() => fetch(`${at}/me.jpg`).then((r) => r.ok, () => false), { timeout: 60_000 }).toBe(true);
@@ -23,7 +23,7 @@ test.beforeAll(async () => {
   test.skip(test.info().project.name !== "desktop-light", "one project: it has its own ports and databases, and sets the sizes itself");
   test.setTimeout(150_000);
   await serve(base, "porch_e2e_look", fakes);
-  await serve(mailDown, "porch_e2e_maildown", "http://127.0.0.1:1");
+  await serve(mailDown, "porch_e2e_maildown", "http://127.0.0.1:1", { VERCEL: "1" }); // as on Vercel, so the limiter reads the network from its header
 });
 test.afterAll(() => { for (const s of servers) try { process.kill(-s.pid!); } catch {} });
 
@@ -135,4 +135,77 @@ test("the email service down: the form says so and keeps the address", async ({ 
   await expect(page.getByText("We couldn’t send the email. Try again in a minute.")).toBeVisible();
   await expect(page.getByLabel("Your email")).toHaveValue("maya@e2e.test");
   await shoot(page, "signup-mail-down");
+});
+
+// R2.6 QA (#65)
+const linkFor = async (page: Page, email: string) => {
+  await page.goto(`${base}/login`);
+  await press(page, email);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
+  return (await mailTo(email)).at(-1)!.text.match(/http\S+/)![0].replace(/\.$/, "");
+};
+const signedInAs = async (page: Page) => (await page.context().cookies()).some((c) => c.name === "authjs.session-token");
+
+test("S6: a second press while the first is on its way doesn't lose the sign-in", async ({ page }) => {
+  await page.goto(await linkFor(page, `twice-${Date.now()}@e2e.test`));
+  let uses = 0;
+  await page.route(/\/api\/auth\/callback\/email/, async (route) => {
+    uses++;
+    const response = await route.fetch({ maxRedirects: 0 });
+    await new Promise((done) => setTimeout(done, 700)); // a slow answer
+    await route.fulfill({ response }).catch(() => {}); // the browser may have given this one up
+  });
+  // pressed from inside the page: Playwright's own click waits for the first press's answer
+  await page.getByRole("button", { name: "Sign in", exact: true }).evaluate((b: HTMLButtonElement) => { b.click(); setTimeout(() => b.click(), 250); });
+  await page.waitForURL((url) => url.pathname !== "/login/confirm");
+  expect(await signedInAs(page)).toBe(true);
+  expect(uses).toBe(1);
+});
+
+test("S6: only its own button uses a link: another site's link or form signs nobody in", async ({ page, request }) => {
+  const email = `crafted-${Date.now()}@e2e.test`;
+  const link = new URL(await linkFor(page, email));
+  const use = `${base}/api/auth/callback/email?${new URLSearchParams({ token: link.searchParams.get("token")!, email, callbackUrl: "/admin/stats" })}`;
+  const opened = await request.get(use, { maxRedirects: 0 });
+  expect(opened.headers()["set-cookie"] ?? "").not.toContain("session-token");
+  expect(new URL(opened.headers().location, base).pathname).toBe("/login/confirm");
+  const form = { token: link.searchParams.get("token")!, email, next: "/admin/stats" };
+  for (const headers of [{ origin: "https://evil.test", "sec-fetch-site": "cross-site" }, { origin: "https://evil.test" }, { origin: "null" }, {}] as Record<string, string>[]) {
+    const sent = await request.post(use, { form, headers, maxRedirects: 0 });
+    expect(sent.headers()["set-cookie"] ?? "", JSON.stringify(headers)).not.toContain("session-token");
+  }
+  await page.goto(link.href);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click(); // and the link still works
+  await expect.poll(() => signedInAs(page)).toBe(true);
+});
+
+test("S6 works with JavaScript off", async ({ page, browser }) => {
+  const link = await linkFor(page, `plain-${Date.now()}@e2e.test`);
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto(link);
+  await plain.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect.poll(() => signedInAs(plain)).toBe(true);
+  await context.close();
+});
+
+test("S5: after sending again, the keyboard is still where it was, not at the top of the page", async ({ page }) => {
+  await page.clock.install();
+  await linkFor(page, `keys-${Date.now()}@e2e.test`);
+  await page.clock.runFor(61_000);
+  await page.getByRole("button", { name: "Send it again" }).press("Enter");
+  await expect(page.getByText("Sent again.")).toBeFocused();
+});
+
+test("the 21st address in an hour from one network is told to wait", async ({ page }) => {
+  await page.route(`${mailDown}/**`, (route) => route.continue({ headers: { ...route.request().headers(), "x-vercel-forwarded-for": "192.0.2.77" } }));
+  await page.goto(`${mailDown}/login`);
+  for (let i = 1; i <= 21; i++) {
+    const answer = page.waitForResponse((r) => r.request().method() === "POST");
+    await press(page, `n${i}@e2e.test`);
+    await answer;
+    await expect(page.getByRole("button", { name: "Email me a link" })).toBeVisible(); // not "Sending" any more
+    await expect(page.getByText(i <= 20 ? "We couldn’t send the email." : "Too many tries. Wait an hour, then try again.")).toBeVisible();
+    await expect(page.getByLabel("Your email")).toHaveValue(`n${i}@e2e.test`);
+  }
 });
