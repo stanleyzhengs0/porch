@@ -53,7 +53,7 @@ const github = createServer(async (req, res) => {
 });
 
 let server: ChildProcess | undefined;
-const answers = () => fetch(`${base}/me.jpg`).then((r) => r.ok, () => false);
+const answers = () => fetch(`${base}/me.jpg`, { headers: { connection: "close" } }).then((r) => r.ok, () => false);
 test.beforeAll(async () => {
   test.skip(test.info().project.name !== "desktop-light", "one project: it has its own ports and database, and sets the sizes itself");
   test.setTimeout(120_000);
