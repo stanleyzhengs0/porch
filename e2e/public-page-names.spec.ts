@@ -1,5 +1,5 @@
-// R2.7 QA (#66): names in any script, on the page and on the share card, when the outside services the card asks for glyphs can't be reached.
-// Its own server, whose fetch reaches nothing but this machine, and its own database; one project.
+// R2.7 QA (#66): names in any script, on the page and on the share card, which asks no other host for the letters it lacks.
+// Its own server, whose fetch hangs for any other host, and its own database; one project.
 import { test, expect } from "@playwright/test";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { close } from "../src/db/index.ts";
@@ -8,9 +8,10 @@ import { ownerGitHubId } from "./owner.ts";
 
 const base = "http://localhost:3143", shared = process.env.DATABASE_URL!;
 const own = Object.assign(new URL(shared), { pathname: "/porch_e2e_names" }).href;
-const offline = `data:text/javascript,${encodeURIComponent('const f = globalThis.fetch; globalThis.fetch = (u, o) => /^https?:..(localhost|127\\.)/.test(String(u?.url ?? u)) || !/^http/.test(String(u?.url ?? u)) ? f(u, o) : Promise.reject(new TypeError("fetch failed"));')}`;
+const offline = `data:text/javascript,${encodeURIComponent('const f = globalThis.fetch; globalThis.fetch = (u, o) => /^https?:..(localhost|127\\.)/.test(String(u?.url ?? u)) || !/^http/.test(String(u?.url ?? u)) ? f(u, o) : new Promise(() => {});')}`;
 let server: ChildProcess | undefined;
-const people = [["elodie", "Élodie"], ["emoji", "🎨 Maya"], ["sara", "שרה"], ["long-name", "M".repeat(60)]] as const;
+const people = [["elodie", "Élodie"], ["emoji", "🎨 Maya"], ["sara", "שרה"], ["zhanna", "Жанна"], ["long-name", "M".repeat(60)],
+  ["every-letter", String.fromCodePoint(...Array.from({ length: 0x17f - 0x20 }, (_, i) => 0x21 + i).filter((c) => c < 0x7f || c > 0xa0)) + String.fromCodePoint(...Array.from({ length: 0x60 }, (_, i) => 0x400 + i)) + "Ґґ–—‘’“”•…"]] as const;
 
 test.beforeAll(async () => {
   test.skip(test.info().project.name !== "desktop-light", "one project: it has its own port and database");
@@ -21,8 +22,8 @@ test.beforeAll(async () => {
   process.env.DATABASE_URL = own;
   await end(); await close();
   for (const [handle, name] of people) {
-    await makePage({ handle, name, bio: "Pots 🏺, thrown slowly.", time_zone: "UTC" });
-    if (handle !== "long-name") execFileSync(process.execPath, ["src/db/public-page.test.ts", "photo", handle, ""], { env: { ...env, NODE_OPTIONS: "" }, stdio: ["ignore", "ignore", "inherit"] }); // no photo
+    await makePage({ handle, name, bio: handle === "long-name" ? "W".repeat(160) : "Pots 🏺, thrown slowly.", time_zone: "UTC" });
+    if (handle !== "long-name" && handle !== "every-letter") execFileSync(process.execPath, ["src/db/public-page.test.ts", "photo", handle, ""], { env: { ...env, NODE_OPTIONS: "" }, stdio: ["ignore", "ignore", "inherit"] }); // no photo
   }
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3143"], { env, detached: true, stdio: "ignore" });
   await expect.poll(() => fetch(`${base}/me.jpg`).then((r) => r.ok, () => false), { timeout: 60_000 }).toBe(true);
@@ -34,7 +35,7 @@ test.afterAll(async () => {
 });
 
 for (const [handle] of people) test(`the share card of ${handle} is a picture, with no outside service to ask`, async ({ request }) => {
-  const res = await request.get(`${base}/${handle}/opengraph-image`);
+  const res = await request.get(`${base}/${handle}/opengraph-image`, { timeout: 10_000 });
   expect(res.status()).toBe(200);
   const png = await res.body();
   expect(png.subarray(1, 4).toString()).toBe("PNG");
@@ -64,4 +65,16 @@ test("the font's licence is served beside it", async ({ request }) => {
 test("S25 offers a free name whose dash arrived encoded", async ({ page }) => {
   await page.goto(`${base}/free%2Dname`);
   await expect(page.getByRole("link", { name: "Claim free-name" })).toHaveAttribute("href", "/signup?handle=free-name");
+});
+
+test("the longest name and bio stay inside the share card", async ({ page }) => {
+  await page.goto(`${base}/long-name`);
+  const inked = await page.evaluate(async () => {
+    const bmp = await createImageBitmap(await (await fetch("/long-name/opengraph-image")).blob());
+    const c = new OffscreenCanvas(bmp.width, bmp.height).getContext("2d")!;
+    c.drawImage(bmp, 0, 0);
+    const dark = (x: number, y: number, w: number, h: number) => { const d = c.getImageData(x, y, w, h).data; for (let i = 0; i < d.length; i += 4) if (d[i] < 200) return true; return false; };
+    return { top: dark(0, 0, 1200, 24), bottom: dark(0, 606, 1200, 24), right: dark(1160, 0, 40, 630), text: dark(580, 24, 560, 580) };
+  });
+  expect(inked).toEqual({ top: false, bottom: false, right: false, text: true });
 });
