@@ -8,12 +8,13 @@ import { marks } from "@/components/marks";
 import { Share } from "@/components/share";
 import { beaconScript } from "@/lib/beacon-script";
 import { firstProfileId, profileByHandle, readLinks, readProfile } from "@/db";
+import { firstLetter } from "@/lib/first-letter";
 import { ownerHandle } from "@/lib/handle";
 import { signUpOpen } from "@/lib/signin";
 
 export const dynamic = "force-dynamic"; // read per request, so `next build` needs no database and an edit shows on the next load
 
-// The hand lettering (Caveat Brush, OFL 1.1) for a missing photo's letter, declared only on a page that needs it: "About me" is drawn, so no other page has a font to wait for.
+// The hand lettering (Caveat Brush, OFL 1.1: public/hand.ofl.txt; its Latin and Greek capitals and digits, all a first letter needs) for a missing photo's letter, declared only on a page that needs it: "About me" is drawn, so no other page has a font to wait for.
 const handFont = '@font-face { font-family: Hand; src: url(/hand.woff2); }';
 
 // /<handle> is each account's page ([handle]/page.tsx re-exports this one); / is the operator's, until it becomes the product's home.
@@ -59,7 +60,7 @@ export default async function Page({ params }: Props) {
             <div className="slot">
               {me.portrait
                 ? <Image src={me.portrait} alt={me.portraitAlt} width={640} height={640} priority sizes="(max-width: 482px) 50vw, 240px" />
-                : <span className="letter" aria-hidden="true">{[...me.name][0]?.toUpperCase()}</span>}
+                : <span className="letter" aria-hidden="true">{firstLetter(me.name)}</span>}
             </div>
           </figure>
           <AboutMe />

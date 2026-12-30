@@ -7,11 +7,13 @@ import { signUpOpen } from "@/lib/signin";
 
 export const generateMetadata = (): Metadata => ({ title: signUpOpen() ? "No page here" : "Nothing here", robots: { index: false } });
 
+const decoded = (path: string) => { try { return decodeURIComponent(path); } catch { return path; } };
+
 export default async function NotFound() {
   const path = (await headers()).get("x-path") ?? ""; // from the proxy; reading it also keeps this per request
   // S25: the name in the address is offered only if it can be claimed; why it can't be is never said
   if (signUpOpen()) {
-    const name = path.slice(1).toLowerCase();
+    const name = decoded(path).slice(1).toLowerCase();
     const free = await handleFree(name).catch(() => false);
     return (
       <Notice title="No page here" line={free ? "Check the spelling, or make this one yours." : "Check the spelling."}>
