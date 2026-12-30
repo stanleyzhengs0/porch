@@ -16,13 +16,13 @@ export const generateMetadata = (): Metadata => ({ title: signUpOpen() ? "Make y
 export default async function SignUp({ searchParams }: { searchParams: Promise<{ handle?: string | string[] }> }) {
   if (!signUpOpen()) return <Closed />;
   const { handle } = await searchParams;
-  const name = typeof handle === "string" && (await handleFree(handle.toLowerCase())) ? handle.toLowerCase() : undefined;
+  const name = typeof handle === "string" && /^[\w.-]{1,30}$/.test(handle) ? handle.toLowerCase() : undefined; // a taken one too: S7 says so
   const to = name ? `/welcome?handle=${name}` : "/welcome";
   if (await signedIn()) redirect(to);
   return (
     <main className="door">
       <h1>Make your page</h1>
-      {name && <p className="wrap">{brand.address}/{name} is next.</p>}
+      {name && (await handleFree(name)) && <p className="wrap">{brand.address}/{name} is next.</p>}
       <EmailLink next={to} />
       <p className="or">or</p>
       <GitHubButton next={to} className="pill" />

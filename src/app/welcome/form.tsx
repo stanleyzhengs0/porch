@@ -1,29 +1,43 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { brand } from "@/lib/brand";
-import { answer, make, type Answer, type Said } from "./actions";
+import { make, type Said } from "./actions";
 
 export function MakePage({ asked }: { asked: string }) {
-  const [said, action, making] = useActionState<Said, FormData>(make, {});
-  const [handle, setHandle] = useState(said.handle ?? asked); // said: without a script, the form's answer is a new page
-  const [live, setLive] = useState<Answer>(said);
-  useEffect(() => { if (said.bad) setLive(said); }, [said]);
+  const [first, action] = useActionState<Said, FormData>(make, {}); // without a script, the form's answer is a new page
+  const [said, setSaid] = useState(first);
+  const [handle, setHandle] = useState(said.handle ?? asked);
+  const [live, setLive] = useState<Said>(said);
+  const [making, start] = useTransition();
   useEffect(() => {
-    if (!handle) return setLive({});
-    let old = false;
+    if (!handle) return;
+    const old = new AbortController();
     const wait = setTimeout(async () => {
-      const now = await answer(handle).catch(() => ({})); // offline: no answer, and the button still has the last word
-      if (!old) setLive(now);
+      const now = await fetch(`/welcome/answer?${new URLSearchParams({ handle })}`, { signal: old.signal }).then((r) => r.json()).catch(() => ({})); // offline: no answer, and the button still has the last word
+      if (!old.signal.aborted) setLive(now);
     }, 300);
-    return () => { old = true; clearTimeout(wait); };
+    return () => { old.abort(); clearTimeout(wait); };
   }, [handle]);
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (making) return;
+    const form = new FormData(e.currentTarget);
+    start(async () => {
+      let now: Said;
+      try { now = await make({}, form); }
+      catch (error) { unstable_rethrow(error); now = { failed: "That didn’t save. Try again." }; } // rethrown: the redirect to the new page
+      setSaid(now);
+      if (now.bad) setLive(now);
+    });
+  }
   return (
-    <form className="stack" noValidate action={action} onSubmit={(e) => { if (making) e.preventDefault(); }}>
+    <form className="stack" noValidate action={action} onSubmit={submit}>
       <div className="field">
         <label htmlFor="handle">Your name on {brand.name}</label>
         <div className="addr">
           <span aria-hidden="true">{brand.address}/</span>
-          <input id="handle" name="handle" value={handle} onChange={(e) => setHandle(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          <input id="handle" name="handle" value={handle} onChange={(e) => { setHandle(e.target.value); setLive({}); }} autoCapitalize="none" autoCorrect="off" spellCheck={false}
             autoComplete="off" aria-invalid={live.bad ? true : undefined} aria-describedby="answer" />
         </div>
         <p id="answer" role="status" className={`wrap ${live.bad ? "err" : "ok"}`}>{live.bad ?? live.free}</p>
@@ -35,6 +49,7 @@ export function MakePage({ asked }: { asked: string }) {
         {said.noName && <p className="err" id="no-name" role="alert">{said.noName}</p>}
       </div>
       <button className="btn" type="submit" aria-busy={making || undefined}>{making ? "Making it" : "Make my page"}</button>
+      {said.failed && <p className="err" role="alert">{said.failed}</p>}
     </form>
   );
 }
