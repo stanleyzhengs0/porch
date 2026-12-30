@@ -21,7 +21,7 @@ const env = (at: string, database: string) => ({ ...process.env, DATABASE_URL: d
 
 async function serve(at: string, database: string) {
   servers.push(spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", new URL(at).port], { env: env(at, database), detached: true, stdio: "ignore" }));
-  await expect.poll(() => fetch(`${at}/me.jpg`).then((r) => r.ok, () => false), { timeout: 60_000 }).toBe(true);
+  await expect.poll(() => fetch(`${at}/me.jpg`, { headers: { connection: "close" } }).then((r) => r.ok, () => false), { timeout: 60_000 }).toBe(true);
 }
 // The rows testing.ts can't write (src/db/public-page.test.ts).
 const write = (...words: string[]) => execFileSync(process.execPath, ["src/db/public-page.test.ts", ...words], { env: env(base, own), stdio: ["ignore", "ignore", "inherit"] });
@@ -67,7 +67,7 @@ test.afterAll(async () => {
   await close();
   for (const s of servers) try { process.kill(-s.pid!); } catch {}
   // a failed test starts a new worker, which needs the ports back
-  if (servers.length) for (const at of [base, down]) await expect.poll(() => fetch(`${at}/me.jpg`).then(() => true, () => false), { timeout: 15_000 }).toBe(false);
+  if (servers.length) for (const at of [base, down]) await expect.poll(() => fetch(`${at}/me.jpg`, { headers: { connection: "close" } }).then(() => true, () => false), { timeout: 15_000 }).toBe(false);
 });
 
 // The judge looks at these: three sizes, light and dark, each with axe and nothing pushed sideways.

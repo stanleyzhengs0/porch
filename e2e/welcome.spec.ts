@@ -18,7 +18,7 @@ const secret = "e2e-only-secret-e2e-only-secret-0", support = "help@e2e.test";
 const env = { ...process.env, DATABASE_URL: own, PORCH_URL: base, PORCH_FAKES: fakes, PORCH_OPEN: "1", HANDLE_HASH_KEY: "k".repeat(32), SUPPORT_EMAIL: support,
   AUTH_SECRET: secret, AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId };
 let server: ChildProcess | undefined;
-const answers = () => fetch(`${base}/me.jpg`).then((r) => r.ok, () => false);
+const answers = () => fetch(`${base}/me.jpg`, { headers: { connection: "close" } }).then((r) => r.ok, () => false);
 
 test.beforeAll(async () => {
   test.skip(test.info().project.name !== "desktop-light", "one project: it has its own port and database, and sets the sizes itself");

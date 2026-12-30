@@ -12,7 +12,7 @@ const own = Object.assign(new URL(shared), { pathname: "/porch_e2e_welcome_slow"
 const env = { ...process.env, DATABASE_URL: own, PORCH_URL: base, PORCH_FAKES: "http://127.0.0.1:3190", HANDLE_HASH_KEY: "k".repeat(32), SUPPORT_EMAIL: "help@e2e.test",
   AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0", AUTH_TRUST_HOST: "1", AUTH_GITHUB_ID: "e2e-client", AUTH_GITHUB_SECRET: "e2e", OWNER_GITHUB_ID: ownerGitHubId };
 let server: ChildProcess | undefined;
-const up = () => fetch(`${base}/me.jpg`).then((r) => r.ok, () => false);
+const up = () => fetch(`${base}/me.jpg`, { headers: { connection: "close" } }).then((r) => r.ok, () => false);
 async function start(PORCH_OPEN: string) {
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3144"], { env: { ...env, PORCH_OPEN }, detached: true, stdio: "ignore" });
   await expect.poll(up, { timeout: 60_000 }).toBe(true);
