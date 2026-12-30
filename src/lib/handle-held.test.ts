@@ -31,5 +31,5 @@ test("HAN-3: capitals don't get round it", () => {
 });
 
 test("HAN-3: a name that only contains a held one can be claimed", () => {
-  for (const name of ["pineapple", "porchlight", "maya.clay"]) assert.equal(handleProblem(name), undefined, name);
+  for (const name of ["pineapple", "porchswing", "maya.clay"]) assert.equal(handleProblem(name), undefined, name);
 });
